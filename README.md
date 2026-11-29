@@ -371,13 +371,20 @@ Las Semanas 6, 7 y 8 incluyen:
 - diseno responsive para escritorio y movil.
 
 Navegacion por pestañas:
-- la aplicacion se divide en cinco secciones: Inicio, Inmersiones, Mapa,
-  Estadisticas y Perfil,
+- la aplicacion se divide en seis secciones: Inicio, Inmersiones, Mapa,
+  Estadisticas, Aprendizaje y Perfil,
 - cada seccion tiene su direccion (`#/inicio`, `#/inmersiones`, `#/mapa`,
-  `#/estadisticas`, `#/perfil`): atras, recargar y los marcadores funcionan,
+  `#/estadisticas`, `#/aprendizaje`, `#/perfil`): atras, recargar y los
+  marcadores funcionan,
 - un enlace directo sin sesion abierta lleva a esa seccion tras iniciar sesion,
-- en escritorio las pestañas van arriba; en movil, en una barra inferior,
-- las pestañas forman una escala de profundidad (0, 10, 20, 30 y 40 m),
+- en escritorio las pestañas van arriba; en movil, en una barra inferior con
+  objetivos de al menos 44 px (por debajo de 390 px solo la pestaña actual
+  muestra su nombre y por debajo de 360 px solo se ven los iconos),
+- las pestañas forman una escala de profundidad (0, 10, 20, 30, 40 y 50 m),
+- el contenido de los recuadros va centrado (TD-043): por defecto titulos,
+  cifras, etiquetas y acciones; parrafos, listas de datos y formularios
+  conservan su borde izquierdo dentro de un bloque centrado. El atributo
+  `data-centrado` de `<html>` (`equilibrado` o `completo`) elige la variante,
 - Inicio resume la bitacora: saludo, cifras clave, ultima inmersion y las
   cuatro anteriores, con acceso directo a su ficha,
 - al cambiar de pestaña el foco pasa al titulo de la seccion para lectores de
@@ -567,6 +574,12 @@ bien, que se puede mejorar, habilidad practicada, sensacion general, incidencias
 y proximo objetivo. La evolucion aparece como cronologia textual, sin notas,
 rankings ni recomendaciones de seguridad.
 
+El diario tiene su propia pestaña, Aprendizaje (`#/aprendizaje`): cuantas
+reflexiones has escrito, el proximo objetivo y los anteriores, las habilidades
+practicadas, como te sentiste y la cronologia de las ultimas ocho
+reflexiones. Se calcula en el navegador con `GET /dives` (que ya incluye la
+reflexion de cada inmersion) y solo se carga al abrir la pestaña.
+
 El diario se incluye en la ficha, PDF y exportaciones privadas. No se publica
 en las capsulas compartidas. El guion para presentar el producto y sus decisiones
 esta en `docs/DEMO_SCRIPT.md`.
@@ -674,7 +687,8 @@ cualquier escritura. La politica se documenta en `docs/OFFLINE_STRATEGY.md`.
 - `frontend-react-poc/`: vertical React + TypeScript aislada de la Semana 23
 - `frontend/js/api.js`: acceso centralizado a la API
 - `frontend/js/app.js`: arranque, sesion, pestañas y modo sin conexion; crea las vistas
-- `frontend/js/view-*.js`: una vista por seccion (Inicio, Inmersiones, ficha, editor, Estadisticas, mapa, compartir, perfil, cuenta y acceso)
+- `frontend/js/view-*.js`: una vista por seccion (Inicio, Inmersiones, ficha, editor, Estadisticas, Aprendizaje, mapa, compartir, perfil, cuenta y acceso)
+- `frontend/js/learning-summary.js`: resumen del diario de aprendizaje (calculo y marcado)
 - `frontend/js/format.js`, `text.js`, `forms.js`: formatos, textos y comportamiento comun de formularios
 - `frontend/js/dive-pdf.js`: documento editorial A4 y previsualizacion PDF
 - `frontend/js/public-share.js`: ficha publica y acceso mediante contraseña
