@@ -407,7 +407,8 @@ async function getStatsByUserId(userId) {
 
 async function findMapByUserId(userId) {
   const result = await database.query(
-    `SELECT id, name, dive_date, latitude, longitude, location_precision
+    `SELECT id, name, dive_date, latitude, longitude, location_precision,
+            max_depth_meters, dive_center
        FROM dives
       WHERE user_id = $1 AND latitude IS NOT NULL AND longitude IS NOT NULL
       ORDER BY dive_date DESC, id DESC`,

@@ -2818,7 +2818,9 @@
           "date",
           "latitude",
           "longitude",
-          "precision"
+          "precision",
+          "maxDepthMeters",
+          "diveCenter"
         ],
         "properties": {
           "id": {
@@ -2846,6 +2848,16 @@
             "enum": [
               "exact",
               "approximate"
+            ]
+          },
+          "maxDepthMeters": {
+            "type": "number",
+            "minimum": 0
+          },
+          "diveCenter": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         }
