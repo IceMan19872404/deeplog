@@ -23,7 +23,7 @@ const runtimeOperations = [
   "POST /auth/refresh", "POST /auth/logout", "POST /auth/logout-all",
   "POST /auth/forgot-password", "POST /auth/reset-password", "GET /auth/me",
   "POST /dives", "GET /dives", "GET /dives/stats", "GET /dives/map", "GET /dives/insights",
-  "GET /dives/configuration-memory", "GET /dives/{diveId}", "PUT /dives/{diveId}",
+  "GET /dives/configuration-memory", "GET /dives/filter-options", "GET /dives/{diveId}", "PUT /dives/{diveId}",
   "DELETE /dives/{diveId}", "POST /dives/{diveId}/photos",
   "GET /dives/{diveId}/photos/{photoId}/content", "DELETE /dives/{diveId}/photos/{photoId}",
   "PUT /dives/{diveId}/reflection", "DELETE /dives/{diveId}/reflection",

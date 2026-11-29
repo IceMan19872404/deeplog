@@ -68,9 +68,24 @@ test("dive validation enforces physical and product limits", () => {
 
 test("list filters reject inverted ranges and apply pagination defaults", () => {
   const defaults = listDivesSchema.parse({});
-  assert.deepEqual(defaults, { page: 1, limit: 20 });
+  assert.deepEqual(defaults, { page: 1, limit: 20, sort: "date-desc" });
   assert.equal(listDivesSchema.safeParse({ dateFrom: "2025-02-01", dateTo: "2025-01-01" }).success, false);
   assert.equal(listDivesSchema.safeParse({ minDepth: "30", maxDepth: "10" }).success, false);
+  assert.equal(listDivesSchema.safeParse({ minDuration: "60", maxDuration: "30" }).success, false);
+});
+
+test("list search parameters are parsed into typed filters", () => {
+  const parsed = listDivesSchema.parse({
+    q: "  medes  ", hasPhotos: "1", hasReflection: "false", near: "42.04,-3.2,10", minDuration: "30"
+  });
+  assert.equal(parsed.q, "medes");
+  assert.equal(parsed.hasPhotos, true);
+  assert.equal(parsed.hasReflection, false);
+  assert.deepEqual(parsed.near, { latitude: 42.04, longitude: -3.2, radiusKm: 10 });
+  assert.equal(parsed.minDuration, 30);
+  for (const near of ["42,3", "91,0,1", "0,181,1", "0,0,0", "0,0,20001", "1e2,0,1"]) {
+    assert.equal(listDivesSchema.safeParse({ near }).success, false, near);
+  }
 });
 
 test("configuration memory requires context and reflection requires content", () => {
