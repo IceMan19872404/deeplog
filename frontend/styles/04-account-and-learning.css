@@ -176,3 +176,143 @@
   color: var(--ink);
   font-size: 0.92rem;
 }
+
+/* --- Aprendizaje tab ---------------------------------------------------- */
+/* The panel reuses .advanced-insights-panel (box) and .insight-card. */
+.insight-title {
+  margin: 5px 0 16px;
+  font-size: 1.17rem;
+}
+.learning-figures {
+  margin: 22px 0 0;
+}
+.learning-figures small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.learning-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: clamp(24px, 5vw, 44px) 20px;
+  border-radius: 24px;
+  background: var(--c-bg-61);
+  color: var(--muted);
+  text-align: center;
+}
+.learning-empty h2 {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font-size: 1.3rem;
+}
+.learning-empty p {
+  max-width: 52ch;
+  margin: 0;
+  line-height: 1.6;
+}
+.learning-empty-link {
+  margin-top: 10px;
+  border-radius: 999px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.learning-goal {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 18px;
+  border-left: 3px solid var(--aqua-dark);
+  border-radius: 6px 16px 16px 6px;
+  background: var(--c-bg-68);
+}
+.learning-goal p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.learning-goal footer,
+.learning-goal-list small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.insight-card.learning-goals-card h4 {
+  margin: 18px 0 8px;
+  font-size: 0.9rem;
+}
+.learning-goal-list,
+.learning-skills,
+.learning-comfort {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learning-goal-list li {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+.learning-goal-list p {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.learning-skills li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+.insight-card .learning-more {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.learning-skills strong {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.learning-comfort {
+  gap: 12px;
+}
+.learning-comfort li {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+.learning-comfort strong {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.learning-comfort-bar {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+.learning-comfort-bar i {
+  display: block;
+  width: var(--value);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--c-bg-63), var(--c-bg-62));
+}
+@media (max-width: 620px) {
+  .learning-comfort li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+  .learning-comfort-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

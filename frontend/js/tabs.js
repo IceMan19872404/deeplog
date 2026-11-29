@@ -1,13 +1,14 @@
-// Tab navigation for the dashboard: five sections, each with its own address
-// (#/inicio, #/inmersiones, #/mapa, #/estadisticas, #/perfil) so the back
-// button, reloads and shared bookmarks land on the same section.
+// Tab navigation for the dashboard: six sections, each with its own address
+// (#/inicio, #/inmersiones, #/mapa, #/estadisticas, #/aprendizaje, #/perfil)
+// so the back button, reloads and shared bookmarks land on the same section.
 
 export const TABS = [
   { id: "inicio", label: "Inicio", depth: "0 m" },
   { id: "inmersiones", label: "Inmersiones", depth: "10 m" },
   { id: "mapa", label: "Mapa", depth: "20 m" },
   { id: "estadisticas", label: "Estadísticas", depth: "30 m" },
-  { id: "perfil", label: "Perfil", depth: "40 m" }
+  { id: "aprendizaje", label: "Aprendizaje", depth: "40 m" },
+  { id: "perfil", label: "Perfil", depth: "50 m" }
 ];
 
 export const DEFAULT_TAB = TABS[0].id;

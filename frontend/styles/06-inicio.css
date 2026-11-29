@@ -282,10 +282,27 @@
   color: var(--muted);
 }
 
-@media (max-width: 1240px) {
-  .tab-depth,
-  .brand-compact span {
+/* Six tabs fit the top bar from 961 px: the depth marks go first, then the
+   logo text, the pressed theme button's label and some tab padding. */
+@media (max-width: 1499px) {
+  .tab-depth {
     display: none;
+  }
+}
+
+@media (max-width: 1240px) {
+  .brand-compact span,
+  .theme-option[aria-pressed="true"] span {
+    display: none;
+  }
+  .theme-option[aria-pressed="true"] {
+    padding: 0 9px;
+  }
+  .app-header {
+    gap: 16px;
+  }
+  .tab-link {
+    padding-inline: 10px;
   }
 }
 
@@ -318,12 +335,20 @@
     box-shadow: 0 14px 40px var(--c-shadow-10);
   }
 
+  /* Six links, each as wide as its label (at least 44 px) plus an equal
+     share of the spare room. */
   .tab-link {
-    flex: 1;
+    flex: 1 1 auto;
     flex-direction: column;
+    justify-content: center;
     gap: 3px;
-    padding: 8px 4px;
-    font-size: 0.66rem;
+    min-height: 44px;
+    padding: 8px 2px;
+    font-size: 0.62rem;
+  }
+  .tab-label {
+    min-width: 40px;
+    text-align: center;
   }
 
   .tab-icon {
@@ -359,5 +384,51 @@
 @media (max-width: 360px) {
   .brand-compact span {
     display: none;
+  }
+}
+
+/* Phones narrower than 390 px cannot fit six labels with 44 px targets:
+   from 360 px only the current tab shows its label, below that none does.
+   Hidden labels stay as the links' accessible names. */
+@media (max-width: 479px) {
+  .tab-nav {
+    right: 8px;
+    left: 8px;
+  }
+}
+
+@media (max-width: 389px) {
+  .tab-link:not([aria-current="page"]) .tab-label {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tab-link:not([aria-current="page"]) {
+    flex: 1 1 0;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 359px) {
+  .tab-nav {
+    gap: 2px;
+  }
+  .tab-link,
+  .tab-link:not([aria-current="page"]) {
+    flex: 1 1 0;
+    min-width: 44px;
+  }
+  .tab-link[aria-current="page"] .tab-label {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

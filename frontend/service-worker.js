@@ -1,12 +1,12 @@
-const CACHE = "deeplog-shell-v18";
+const CACHE = "deeplog-shell-v19";
 const SHELL = [
   "/", "/index.html",
   "/styles/01-tokens.css?v=20261126-2",
   "/styles/02-base.css?v=20261126-2",
   "/styles/03-auth-and-forms.css?v=20261126-2",
-  "/styles/04-account-and-learning.css?v=20261126-2",
+  "/styles/04-account-and-learning.css?v=20261129-1",
   "/styles/05-app-shell.css?v=20261126-2",
-  "/styles/06-inicio.css?v=20261126-2",
+  "/styles/06-inicio.css?v=20261129-1",
   "/styles/07-profile.css?v=20261126-2",
   "/styles/08-stats.css?v=20261126-2",
   "/styles/09-logbook.css?v=20261126-2",
@@ -19,9 +19,9 @@ const SHELL = [
   "/styles/16-animations.css?v=20261126-2",
   "/styles/17-dive-number.css?v=20261123-2",
   "/styles/18-theme-superficie.css?v=20261126-2",
-  "/js/app.js?v=20261126-2", "/js/api.js?v=20261126-2",
+  "/js/app.js?v=20261129-1", "/js/api.js?v=20261126-2",
   "/js/dive-form.js?v=20261123-2", "/js/dialogs.js?v=20261126-2",
-  "/js/dive-map.js?v=20261123-2", "/js/tabs.js?v=20261123-2", "/js/theme.js?v=20261123-2", "/js/theme-init.js?v=20261123-2", "/js/dive-profile.js?v=20261126-2", "/js/motion.js?v=20261121-1",
+  "/js/dive-map.js?v=20261123-2", "/js/tabs.js?v=20261129-1", "/js/theme.js?v=20261123-2", "/js/theme-init.js?v=20261123-2", "/js/dive-profile.js?v=20261126-2", "/js/motion.js?v=20261121-1",
   "/fonts/sora-latin-variable.woff2", "/fonts/ibm-plex-mono-latin-400.woff2",
   "/fonts/ibm-plex-mono-latin-500.woff2", "/fonts/ibm-plex-mono-latin-600.woff2", "/js/world-map-data.js?v=20261030-1",
   "/js/validation-messages.js?v=20261123-2",
@@ -32,7 +32,7 @@ const SHELL = [
   "/js/view-auth.js?v=20261126-2", "/js/view-account.js?v=20261126-2", "/js/view-profile.js?v=20261126-2",
   "/js/view-home.js?v=20261126-2", "/js/view-logbook.js?v=20261126-2", "/js/view-dive-editor.js?v=20261126-2",
   "/js/view-dive-detail.js?v=20261126-2", "/js/view-share.js?v=20261126-2", "/js/view-map.js?v=20261126-2",
-  "/js/view-stats.js?v=20261126-2",
+  "/js/view-stats.js?v=20261129-1", "/js/view-learning.js?v=20261129-1", "/js/learning-summary.js?v=20261129-1",
   "/manifest.webmanifest"
 ];
 

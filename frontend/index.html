@@ -20,9 +20,9 @@
     <link rel="stylesheet" href="/styles/01-tokens.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/02-base.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/03-auth-and-forms.css?v=20261126-2">
-    <link rel="stylesheet" href="/styles/04-account-and-learning.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/04-account-and-learning.css?v=20261129-1">
     <link rel="stylesheet" href="/styles/05-app-shell.css?v=20261126-2">
-    <link rel="stylesheet" href="/styles/06-inicio.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/06-inicio.css?v=20261129-1">
     <link rel="stylesheet" href="/styles/07-profile.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/08-stats.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/09-logbook.css?v=20261126-2">
@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/styles/16-animations.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/17-dive-number.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/18-theme-superficie.css?v=20261126-2">
-    <script type="module" src="/js/app.js?v=20261126-2"></script>
+    <script type="module" src="/js/app.js?v=20261129-1"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -434,10 +434,15 @@
               <span class="tab-label">Estadísticas</span>
               <span class="tab-depth" aria-hidden="true">30 m</span>
             </a>
+            <a class="tab-link" href="#/aprendizaje" data-tab-link="aprendizaje">
+              <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+              <span class="tab-label">Aprendizaje</span>
+              <span class="tab-depth" aria-hidden="true">40 m</span>
+            </a>
             <a class="tab-link" href="#/perfil" data-tab-link="perfil">
               <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
               <span class="tab-label">Perfil</span>
-              <span class="tab-depth" aria-hidden="true">40 m</span>
+              <span class="tab-depth" aria-hidden="true">50 m</span>
             </a>
           </nav>
           <div class="header-actions">
@@ -676,14 +681,55 @@
                   <div><p class="eyebrow">Memoria de lastre</p><h3>Configuraciones registradas</h3><p class="insight-help">Media y rango observados en cada grupo. Una sola inmersión no constituye una tendencia.</p></div>
                   <div id="ballast-patterns" class="ballast-patterns"></div>
                 </article>
+              </div>
+            </div>
+          </section>
+
+          </section>
+
+          <section id="panel-aprendizaje" class="tab-panel" data-tab-panel="aprendizaje" aria-labelledby="learning-title" hidden>
+          <section class="advanced-insights-panel learning-panel" aria-labelledby="learning-title">
+            <div class="section-heading insights-heading">
+              <div>
+                <p class="eyebrow">Tu diario de buceo</p>
+                <h1 id="learning-title" data-tab-heading>Aprendizaje</h1>
+              </div>
+              <p class="insight-disclaimer">Reúne las reflexiones que escribes en cada inmersión, con tus palabras. Sin notas ni comparaciones.</p>
+            </div>
+            <div id="learning-loading" class="stats-loading" hidden>Leyendo tu diario...</div>
+            <p id="learning-error" class="insight-empty" role="status" hidden></p>
+            <div id="learning-empty" class="learning-empty" hidden>
+              <span class="empty-icon" aria-hidden="true">≈</span>
+              <h2>Tu diario de aprendizaje empieza con una reflexión</h2>
+              <p id="learning-empty-text">Abre cualquier inmersión de tu bitácora y escribe qué practicaste, cómo te sentiste y qué quieres probar la próxima vez. Aquí verás cómo evoluciona tu experiencia.</p>
+              <a class="ghost-button learning-empty-link" href="#/inmersiones">Ir a mis inmersiones</a>
+            </div>
+            <div id="learning-content" hidden>
+              <div class="home-stats learning-figures" aria-label="Tu diario en cifras">
+                <article class="home-stat"><span>Reflexiones</span><strong id="learning-reflections">0</strong><small id="learning-reflections-note"></small></article>
+                <article class="home-stat"><span>Habilidades</span><strong id="learning-skills-total">0</strong><small>distintas</small></article>
+                <article class="home-stat"><span>Objetivos</span><strong id="learning-goals-total">0</strong><small>para próximas inmersiones</small></article>
+              </div>
+              <div class="insight-layout">
+                <article class="insight-card learning-goals-card">
+                  <p class="eyebrow">Próximo objetivo</p><h2 class="insight-title">Lo que quieres probar</h2>
+                  <div id="learning-goals"></div>
+                </article>
+                <article class="insight-card">
+                  <p class="eyebrow">Habilidades</p><h2 class="insight-title">Lo que has practicado</h2>
+                  <div id="learning-skills"></div>
+                </article>
+                <article class="insight-card insight-card-full">
+                  <p class="eyebrow">Sensaciones</p><h2 class="insight-title">Cómo te sentiste</h2>
+                  <div id="learning-comfort"></div>
+                </article>
                 <article class="insight-card insight-card-full learning-timeline-card">
-                  <div><p class="eyebrow">Aprendizaje</p><h3>Cómo evoluciona tu experiencia</h3><p class="insight-help">Una cronología de tus palabras, sin notas ni comparaciones.</p></div>
+                  <div><p class="eyebrow">Cronología</p><h2 class="insight-title">Cómo evoluciona tu experiencia</h2><p class="insight-help">Tus últimas reflexiones, de la más antigua a la más reciente.</p></div>
                   <div id="reflection-evolution" class="reflection-evolution"></div>
                 </article>
               </div>
             </div>
           </section>
-
           </section>
 
           <section id="panel-perfil" class="tab-panel" data-tab-panel="perfil" aria-labelledby="profile-summary-title" hidden>
