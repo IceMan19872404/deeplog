@@ -19,6 +19,7 @@ const SHELL = [
   "/styles/16-animations.css?v=20261126-2",
   "/styles/17-dive-number.css?v=20261123-2",
   "/styles/18-theme-superficie.css?v=20261126-2",
+  "/styles/19-centered-cards.css?v=20261129-1",
   "/js/app.js?v=20261129-1", "/js/api.js?v=20261126-2",
   "/js/dive-form.js?v=20261123-2", "/js/dialogs.js?v=20261126-2",
   "/js/dive-map.js?v=20261123-2", "/js/tabs.js?v=20261129-1", "/js/theme.js?v=20261123-2", "/js/theme-init.js?v=20261123-2", "/js/dive-profile.js?v=20261126-2", "/js/motion.js?v=20261121-1",

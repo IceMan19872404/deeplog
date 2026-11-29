@@ -33,3 +33,10 @@ test("the learning timeline lives in Aprendizaje, not in Estadísticas", () => {
   assert.doesNotMatch(panel("estadisticas"), /reflection-evolution|learning-timeline-card/);
   assert.match(html, /<a class="tab-link" href="#\/aprendizaje" data-tab-link="aprendizaje">/);
 });
+
+test("the centring variant is one attribute on <html> with styles for both values", async () => {
+  const variant = html.match(/<html\b[^>]*\sdata-centrado="([a-z]+)"/)?.[1];
+  assert.ok(["equilibrado", "completo"].includes(variant), `data-centrado="${variant}"`);
+  const css = await readFile(new URL("../styles/19-centered-cards.css", import.meta.url), "utf8");
+  assert.match(css, /:root\[data-centrado="completo"\]/);
+});
