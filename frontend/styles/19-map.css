@@ -104,6 +104,10 @@
 .map-surface.is-dragging {
   cursor: grabbing;
 }
+/* While dragging, the layers slide as composited images until the redraw. */
+.map-surface.is-dragging > :is(.map-canvas, .map-labels, .map-markers) {
+  will-change: transform;
+}
 .map-surface:focus-visible {
   outline: 3px solid var(--map-selected);
   outline-offset: -3px;
@@ -622,6 +626,10 @@
 }
 .map-surface.is-dragging {
   cursor: grabbing;
+}
+/* While dragging, the layers slide as composited images until the redraw. */
+.map-surface.is-dragging > :is(.map-canvas, .map-labels, .map-markers) {
+  will-change: transform;
 }
 .map-surface:focus-visible {
   outline: 3px solid var(--map-selected);

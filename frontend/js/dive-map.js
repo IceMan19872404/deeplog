@@ -388,6 +388,7 @@ export function createDiveMap(container, {
   function render() {
     frame = 0;
     if (!camera) return;
+    for (const layer of movingLayers) layer.style.transform = "";
     measure();
     camera = clampCamera(camera, size.width, size.height);
     const view = viewOf(camera, size.width, size.height);
@@ -580,6 +581,20 @@ export function createDiveMap(container, {
 
   // Input: drag, pinch, wheel, keyboard -------------------------------------
   const pointers = new Map();
+  const movingLayers = [svg, labels, markers, pickMarker];
+  const dragOffset = { px: 0, py: 0 };
+  let dragTimer = 0;
+  function commitDrag() {
+    clearTimeout(dragTimer);
+    if (!dragOffset.px && !dragOffset.py) return;
+    const { px, py } = dragOffset;
+    dragOffset.px = dragOffset.py = 0;
+    panBy(px, py);
+    // Remove the transform in the same frame as the redraw, so nothing jumps.
+    cancelAnimationFrame(frame);
+    frame = 0;
+    render();
+  }
   let gesture = null;
   let suppressClick = false;
 
@@ -600,7 +615,19 @@ export function createDiveMap(container, {
     }
     if (!gesture.moved) return;
     cancelAnimationFrame(animation);
-    panBy(mid.px - gesture.last.px, mid.py - gesture.last.py);
+    if (pointers.size === 1) {
+      // One-finger or mouse drag: slide the drawn layers with a transform
+      // (cheap) and redraw once when the drag ends or pauses.
+      dragOffset.px += mid.px - gesture.last.px;
+      dragOffset.py += mid.py - gesture.last.py;
+      const shift = `translate(${dragOffset.px}px, ${dragOffset.py}px)`;
+      for (const layer of movingLayers) layer.style.transform = shift;
+      clearTimeout(dragTimer);
+      dragTimer = setTimeout(commitDrag, 250);
+      gesture.last = mid;
+      return;
+    }
+    commitDrag();
     if (pointers.size === 2) {
       const distance = pinchDistance();
       if (gesture.distance) {
@@ -613,6 +640,7 @@ export function createDiveMap(container, {
   });
   const endPointer = (event) => {
     pointers.delete(event.pointerId);
+    commitDrag();
     if (gesture?.moved) suppressClick = true;
     if (!pointers.size) {
       surface.classList.remove("is-dragging");
