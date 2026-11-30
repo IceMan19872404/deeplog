@@ -21,6 +21,7 @@ const WORLD_HEIGHT = 180 * WORLD_SCALE;
 const MIN_DEGREES_PER_PX = 0.0012;
 // Narrowest area a fit shows, so one site still shows its stretch of coast.
 const MIN_FIT_DEGREES = 2;
+const SITE_DEGREES_PER_PX = 0.003;
 const PIN_SIZES = [26, 32, 38, 44];
 const GROUP_GAP_PX = 6;
 const LEVELS = [
@@ -702,9 +703,9 @@ export function createDiveMap(container, {
       const site = sites.find((s) => s.id === id);
       if (site && focusView) {
         measure();
-        const close = fitCamera([site.point], size.width, size.height);
-        // Zoom in to the site's stretch of coast, never out.
-        const scaleTo = Math.max(camera.scale, close.scale);
+        // Zoom in to the site's stretch of coast (~330 m per pixel, the same on
+        // a phone and a desktop so nearby sites separate), never out.
+        const scaleTo = Math.min(maxScale(), Math.max(camera.scale, 1 / (SITE_DEGREES_PER_PX * WORLD_SCALE)));
         setCamera({ x: site.point.x - offsetPx / scaleTo, y: site.point.y, scale: scaleTo }, { animate: true });
       } else {
         schedule();

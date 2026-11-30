@@ -438,3 +438,44 @@
   --on-water: var(--muted);
   --on-water-accent: var(--aqua-dark);
 }
+
+/* Map (19-map.css, TD-043). */
+/* Depth bands of the pins: one hue (orange, which stands out on the blue
+   water), light to dark = shallow to deep, chosen per theme and checked for
+   contrast against the sea and the land. Text on each step is picked for
+   contrast too. */
+:root {
+  --map-band-0: #e87a36;
+  --map-band-1: #c95514;
+  --map-band-2: #9c3f0e;
+  --map-band-3: #682807;
+  --map-band-none: #60768a;
+  --map-band-ink-0: #241005;
+  --map-band-ink-1: #ffffff;
+  --map-band-ink-2: #ffffff;
+  --map-band-ink-3: #ffffff;
+  --map-pin-ring: #ffffff;
+  --map-border-line: rgba(16, 92, 120, 0.42);
+  --map-label-sea: #2b6f96;
+  --map-label-land: #3b4a5c;
+  --map-label-halo: rgba(255, 255, 255, 0.85);
+  --map-selected: #142157;
+}
+
+:root[data-theme="dark"] {
+  --map-band-0: #ffd0ab;
+  --map-band-1: #fb9f62;
+  --map-band-2: #ee6a24;
+  --map-band-3: #c24c12;
+  --map-band-none: #8aa4c0;
+  --map-band-ink-0: #241005;
+  --map-band-ink-1: #241005;
+  --map-band-ink-2: #241005;
+  --map-band-ink-3: #ffffff;
+  --map-pin-ring: #02060f;
+  --map-border-line: rgba(84, 192, 232, 0.4);
+  --map-label-sea: #7fc3e6;
+  --map-label-land: #c7d6e6;
+  --map-label-halo: rgba(2, 6, 15, 0.8);
+  --map-selected: #5cf2e3;
+}
