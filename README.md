@@ -691,9 +691,37 @@ La Semana 22 añade coordenadas opcionales con precision exacta o aproximada. La
 opcion aproximada se redondea a dos decimales antes de persistir; el mapa es
 privado, no usa tiles externos y las ubicaciones no se incluyen en capsulas QR.
 El mapa dibuja los continentes con datos de Natural Earth (dominio publico)
-servidos por el propio Nginx, se encuadra solo sobre tus inmersiones y agrupa
-las cercanas: pulsar un grupo acerca la vista y, si son del mismo punto, las
-lista. Para regenerar los datos, ver `ops/build-world-map.js`.
+servidos por el propio Nginx y se encuadra sobre tus inmersiones (TD-033,
+TD-043). Agrupa las inmersiones por sitio (a menos de 500 m, o 1,6 km si la
+ubicacion es aproximada) y muestra junto al mapa la lista de sitios con su
+numero de inmersiones, la ultima fecha y la profundidad maxima; cada sitio
+tiene una ficha con enlace a la bitacora filtrada por cercania. Las chinchetas
+crecen con el numero de inmersiones y se colorean por profundidad maxima (con
+leyenda y texto equivalente). Hay filtros de año, profundidad y centro,
+zoom con botones, rueda, pellizco y teclado, nombres de mares, paises y
+ciudades costeras segun el zoom, escala grafica y un resumen de paises y mares
+calculado en el navegador. El formulario de inmersion permite elegir la
+ubicacion en el mapa.
+
+### Datos del mapa y atribucion
+La cartografia procede de [Natural Earth](https://www.naturalearthdata.com/),
+de dominio publico («Made with Natural Earth»), a traves del paquete
+`world-atlas` y de la version v5.1.2 de `natural-earth-vector`. Se genera con
+`tools/map-data/` (solo en tiempo de construccion, sin dependencias en el
+navegador):
+
+```bash
+cd tools/map-data
+npm ci
+sh fetch-sources.sh
+node build.mjs 20261129-4   # la version ?v= de los datos generados
+```
+
+Genera `frontend/js/world-map-data.js` (vista general, ~103 KB, ~35 KB
+comprimido; antes 137 KB), las teselas de detalle `frontend/assets/map/d1`
+(1:50m, 30°) y `d2` (1:10m, 10°), que solo se descargan al acercar el mapa, y
+`frontend/assets/map/regions.json` (paises y mares para el resumen). Todo se
+sirve desde DeepLog: el navegador no pide nada a proveedores de mapas.
 La PWA guarda el shell y una copia local de consulta, pero exige conexion para
 cualquier escritura. La politica se documenta en `docs/OFFLINE_STRATEGY.md`.
 
