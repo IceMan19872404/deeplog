@@ -1,4 +1,4 @@
-// Logbook search and filters (GET /dives, GET /dives/filter-options, TD-043).
+// Logbook search and filters (GET /dives, GET /dives/filter-options, TD-045).
 const { after, before, test } = require("node:test");
 const assert = require("node:assert/strict");
 const request = require("supertest");

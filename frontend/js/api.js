@@ -198,6 +198,15 @@ export function getDives(page = 1, limit = 6) {
   return apiRequest(`/api/v1/dives?page=${page}&limit=${limit}`);
 }
 
+// `query` is a ready-made query string (see logbook-filters.js apiQuery).
+export function searchDives(query) {
+  return apiRequest(`/api/v1/dives?${query}`);
+}
+
+export function getDiveFilterOptions() {
+  return apiRequest("/api/v1/dives/filter-options");
+}
+
 export function getDiveStats() {
   return apiRequest("/api/v1/dives/stats");
 }

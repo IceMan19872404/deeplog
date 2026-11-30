@@ -171,7 +171,7 @@ test("every dialog has an accessible name and only low-stakes ones light-dismiss
     assert.match(html, new RegExp(`\\bid="${labelledBy}"`), `${id} points at a missing id`);
   }
   const lightDismiss = dialogs.filter((tag) => /\bclosedby="any"/.test(tag)).map((tag) => tag.match(/\bid="([^"]+)"/)[1]);
-  assert.deepEqual(lightDismiss.sort(), ["delete-dialog", "dive-detail-dialog", "share-dialog"]);
+  assert.deepEqual(lightDismiss.sort(), ["delete-dialog", "dive-detail-dialog", "filters-dialog", "share-dialog"]);
 });
 
 test("every aria-labelledby in the page points at an existing id", async () => {

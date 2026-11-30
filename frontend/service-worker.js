@@ -1,4 +1,5 @@
 const CACHE = "deeplog-shell-v20";
+const CACHE = "deeplog-shell-v19";
 const SHELL = [
   "/", "/index.html",
   "/styles/01-tokens.css?v=20261130-1",
@@ -9,7 +10,7 @@ const SHELL = [
   "/styles/06-inicio.css?v=20261129-1",
   "/styles/07-profile.css?v=20261126-2",
   "/styles/08-stats.css?v=20261126-2",
-  "/styles/09-logbook.css?v=20261126-2",
+  "/styles/09-logbook.css?v=20261129-3",
   "/styles/10-dialogs.css?v=20261126-2",
   "/styles/11-keyframes.css?v=20261123-2",
   "/styles/12-responsive.css?v=20261126-2",
@@ -20,20 +21,20 @@ const SHELL = [
   "/styles/17-dive-number.css?v=20261123-2",
   "/styles/18-theme-superficie.css?v=20261126-2",
   "/styles/19-centered-cards.css?v=20261129-1",
-  "/js/app.js?v=20261130-1", "/js/api.js?v=20261126-2",
+  "/js/app.js?v=20261130-1", "/js/api.js?v=20261129-3",
   "/js/dive-form.js?v=20261130-1", "/js/dialogs.js?v=20261126-2",
-  "/js/dive-map.js?v=20261123-2", "/js/tabs.js?v=20261129-1", "/js/theme.js?v=20261123-2", "/js/theme-init.js?v=20261123-2", "/js/dive-profile.js?v=20261126-2", "/js/motion.js?v=20261121-1",
+  "/js/dive-map.js?v=20261123-2", "/js/tabs.js?v=20261129-3", "/js/theme.js?v=20261123-2", "/js/theme-init.js?v=20261123-2", "/js/dive-profile.js?v=20261126-2", "/js/motion.js?v=20261121-1",
   "/fonts/sora-latin-variable.woff2", "/fonts/ibm-plex-mono-latin-400.woff2",
   "/fonts/ibm-plex-mono-latin-500.woff2", "/fonts/ibm-plex-mono-latin-600.woff2", "/js/world-map-data.js?v=20261030-1",
   "/js/validation-messages.js?v=20261130-1",
   "/js/client-monitoring.js?v=20261123-2", "/js/format.js?v=20261126-2", "/js/stats-detail.js?v=20261126-2", "/js/dive-pdf.js?v=20261126-2",
-  "/js/public-share.js?v=20261126-2", "/assets/deeplog-mark.svg",
+  "/js/public-share.js?v=20261129-3", "/assets/deeplog-mark.svg",
   "/js/text.js?v=20261126-2", "/js/dive-labels.js?v=20261126-2", "/js/dive-form-data.js?v=20261130-1",
-  "/js/offline.js?v=20261126-2", "/js/photos.js?v=20261126-2", "/js/forms.js?v=20261130-1",
+  "/js/offline.js?v=20261129-3", "/js/photos.js?v=20261129-3", "/js/forms.js?v=20261130-1",
   "/js/view-auth.js?v=20261130-1", "/js/view-account.js?v=20261130-1", "/js/view-profile.js?v=20261130-1",
   "/js/view-home.js?v=20261126-2", "/js/view-logbook.js?v=20261130-1", "/js/view-dive-editor.js?v=20261130-1",
-  "/js/view-dive-detail.js?v=20261130-1", "/js/view-share.js?v=20261130-1", "/js/view-map.js?v=20261126-2",
-  "/js/view-stats.js?v=20261129-1", "/js/view-learning.js?v=20261129-1", "/js/learning-summary.js?v=20261129-1",
+  "/js/view-dive-detail.js?v=20261130-1", "/js/view-share.js?v=20261130-1", "/js/view-map.js?v=20261129-3",
+  "/js/view-stats.js?v=20261129-3", "/js/view-learning.js?v=20261129-1", "/js/learning-summary.js?v=20261129-1",
   "/js/decimal.js?v=20261130-1", "/js/notice.js?v=20261130-1",
   "/manifest.webmanifest"
 ];

@@ -79,7 +79,7 @@ test("offline mode disables every write control and explains why", () => {
 
 test("the selector covers every control that writes", () => {
   for (const selector of ["[data-open-dive-form]", ".dive-card [data-action]", "#open-share-dialog", "#delete-reflection",
-    "#open-profile", "[data-export-format]", "#logout-all-button", "#open-delete-account", "#refresh-button"]) {
+    "#open-profile", "[data-export-format]", "#logout-all-button", "#open-delete-account"]) {
     assert.ok(ONLINE_ONLY_SELECTOR.split(", ").includes(selector), selector);
   }
 });

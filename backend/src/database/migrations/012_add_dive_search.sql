@@ -1,4 +1,4 @@
--- Logbook search (TD-043): search_fold() lowers text and removes accents, so
+-- Logbook search (TD-045): search_fold() lowers text and removes accents, so
 -- "medes" finds "Illes Medes" and "jose" finds "José". It uses the unaccent
 -- contrib extension (trusted since PostgreSQL 13, so the database owner can
 -- create it; it ships with the postgres:16 images). Where the extension

@@ -10,7 +10,7 @@ import {
   getDive,
   updateDive,
   uploadDivePhotos
-} from "./api.js?v=20261126-2";
+} from "./api.js?v=20261129-3";
 import { createUnsavedChanges, guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
 import { formatDecimalInput, syncDecimalValidity } from "./decimal.js?v=20261130-1";
 import { localIsoDate, populateDiveForm } from "./dive-form.js?v=20261130-1";
@@ -31,7 +31,7 @@ import {
   loadPhotoUrls,
   photoCard,
   photoErrorMarkup
-} from "./photos.js?v=20261126-2";
+} from "./photos.js?v=20261129-3";
 import { countLabel, escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
 const MEMORY_FIELDS = ["waterType", "suitType", "suitThicknessMm", "cylinderMaterial", "cylinderVolumeLiters"];

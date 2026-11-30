@@ -3,7 +3,7 @@
 // evolution, frequent buddies and centres, own vs rented equipment, ballast
 // by configuration. The learning journal has its own tab (view-learning.js).
 
-import { getDiveInsights, getDiveStats } from "./api.js?v=20261126-2";
+import { getDiveInsights, getDiveStats } from "./api.js?v=20261129-3";
 import { configurationName, ownershipLabel } from "./dive-labels.js?v=20261126-2";
 import { formatNumber } from "./format.js?v=20261126-2";
 import { countUp } from "./motion.js?v=20261121-1";

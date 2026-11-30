@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/styles/06-inicio.css?v=20261129-1">
     <link rel="stylesheet" href="/styles/07-profile.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/08-stats.css?v=20261126-2">
-    <link rel="stylesheet" href="/styles/09-logbook.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/09-logbook.css?v=20261129-3">
     <link rel="stylesheet" href="/styles/10-dialogs.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/11-keyframes.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/12-responsive.css?v=20261126-2">
@@ -512,15 +512,43 @@
                 <h1 id="inmersiones-title" data-tab-heading>Mis inmersiones</h1>
               </div>
               <div class="section-actions">
-                <button id="refresh-button" class="ghost-button" type="button">
-                  Actualizar
-                </button>
                 <button class="primary-button section-new-dive" data-open-dive-form type="button">
                   <span>Nueva inmersión</span>
                   <span aria-hidden="true">+</span>
                 </button>
               </div>
             </div>
+
+            <div class="logbook-tools">
+              <search class="logbook-search">
+                <form id="logbook-search-form" method="post" novalidate>
+                  <label for="logbook-search-input" class="visually-hidden">Buscar en la bitácora</label>
+                  <input id="logbook-search-input" name="q" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="Buscar por sitio, centro, compañero o notas">
+                  <button class="ghost-button" type="submit">Buscar</button>
+                </form>
+              </search>
+              <div class="logbook-controls">
+                <button id="open-filters" class="ghost-button filters-button" type="button" aria-haspopup="dialog">
+                  <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+                  <span>Filtros</span>
+                  <span id="filters-count" class="filters-count" hidden></span>
+                </button>
+                <label class="logbook-sort">
+                  <span>Ordenar</span>
+                  <select id="logbook-sort">
+                    <option value="date-desc">Más recientes</option>
+                    <option value="date-asc">Más antiguas</option>
+                    <option value="depth-desc">Más profundas</option>
+                    <option value="duration-desc">Más largas</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div id="active-filters" class="active-filters" hidden>
+              <ul id="filter-chips" class="filter-chips" aria-label="Filtros activos"></ul>
+              <button id="clear-filters" class="text-button" type="button">Quitar filtros</button>
+            </div>
+            <p id="dives-count" class="dives-count" role="status"></p>
 
             <div id="dashboard-message" class="message" role="status" hidden></div>
             <div id="dives-loading" class="loading-state">
@@ -536,6 +564,14 @@
               </p>
               <button class="primary-button empty-action" data-open-dive-form type="button">
                 Registrar mi primera inmersión
+              </button>
+            </div>
+            <div id="dives-no-results" class="empty-state" hidden>
+              <span class="empty-icon" aria-hidden="true">∅</span>
+              <h3>Ninguna inmersión coincide</h3>
+              <p>Prueba con otras palabras o quita algún filtro.</p>
+              <button id="no-results-clear" class="ghost-button empty-action" type="button">
+                Quitar filtros
               </button>
             </div>
             <div id="dives-list" class="dives-list"></div>
@@ -1224,6 +1260,53 @@
         </section>
         <section class="share-history"><h3>Enlaces creados</h3><div id="share-list"><p class="muted">Todavía no hay enlaces.</p></div></section>
         <div class="dialog-actions"><button class="ghost-button" id="cancel-share-dialog" type="button">Cerrar</button><button class="primary-button" type="submit">Crear enlace y QR</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="filters-dialog" class="app-dialog filters-dialog" closedby="any" aria-labelledby="filters-dialog-title">
+      <form id="filters-form" class="dive-form filters-form" method="post" novalidate>
+        <div class="dialog-heading">
+          <div><p class="eyebrow">Bitácora</p><h2 id="filters-dialog-title">Filtrar inmersiones</h2></div>
+          <button id="close-filters" class="dialog-close" type="button" aria-label="Cerrar">×</button>
+        </div>
+        <fieldset class="filter-group">
+          <legend>Fecha</legend>
+          <div class="field-grid">
+            <label>Desde<input name="from" type="date"></label>
+            <label>Hasta<input name="to" type="date"></label>
+          </div>
+        </fieldset>
+        <fieldset class="filter-group">
+          <legend>Profundidad máxima (m)</legend>
+          <div class="field-grid">
+            <label>Mínima<input name="minDepth" type="number" min="0.1" max="150" step="0.1" inputmode="decimal" placeholder="Ej.: 10"></label>
+            <label>Máxima<input name="maxDepth" type="number" min="0.1" max="150" step="0.1" inputmode="decimal" placeholder="Ej.: 30"></label>
+          </div>
+        </fieldset>
+        <fieldset class="filter-group">
+          <legend>Duración (min)</legend>
+          <div class="field-grid">
+            <label>Mínima<input name="minDuration" type="number" min="1" max="300" step="1" inputmode="numeric" placeholder="Ej.: 30"></label>
+            <label>Máxima<input name="maxDuration" type="number" min="1" max="300" step="1" inputmode="numeric" placeholder="Ej.: 60"></label>
+          </div>
+        </fieldset>
+        <div class="field-grid">
+          <label>Centro de buceo
+            <select name="center"><option value="">Todos los centros</option></select>
+          </label>
+          <label>Compañero
+            <select name="buddy"><option value="">Cualquier compañero</option></select>
+          </label>
+        </div>
+        <fieldset class="filter-group filter-checks">
+          <legend>Contenido</legend>
+          <label><input type="checkbox" name="photos" value="1"> Con fotos</label>
+          <label><input type="checkbox" name="reflection" value="1"> Con reflexión</label>
+        </fieldset>
+        <div class="dialog-actions">
+          <button id="reset-filters" class="ghost-button" type="button">Limpiar</button>
+          <button class="primary-button" type="submit">Aplicar filtros</button>
+        </div>
       </form>
     </dialog>
 

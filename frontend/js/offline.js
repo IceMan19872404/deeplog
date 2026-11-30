@@ -8,7 +8,7 @@ export const SNAPSHOT_KEY = "deeplog.offline.v1";
 export const ONLINE_ONLY_SELECTOR = [
   "[data-open-dive-form]", ".dive-card [data-action]", "#open-share-dialog",
   "#reflection-form button[type=\"submit\"]", "#delete-reflection", "#open-profile",
-  "[data-export-format]", "#logout-all-button", "#open-delete-account", "#refresh-button"
+  "[data-export-format]", "#logout-all-button", "#open-delete-account"
 ].join(", ");
 
 const OFFLINE_HINT = "Disponible al recuperar la conexión";

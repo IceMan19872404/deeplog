@@ -1,7 +1,7 @@
 // Perfil › Cuenta: close every session, download the data (JSON, CSV or the
 // full ZIP with photos) and delete the account.
 
-import { deleteAccount, downloadAccountExport, logoutAllSessions } from "./api.js?v=20261126-2";
+import { deleteAccount, downloadAccountExport, logoutAllSessions } from "./api.js?v=20261129-3";
 import { guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
 import {
   formDataToObject,
