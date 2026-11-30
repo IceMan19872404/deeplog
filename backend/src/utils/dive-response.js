@@ -1,3 +1,5 @@
+const { airConsumption, airConsumptionTrend } = require("./air-consumption");
+
 // Maps database rows (snake_case, NUMERIC as strings) to the JSON shapes of the
 // dive endpoints. Every dive-related response goes through these helpers so a
 // field is converted the same way wherever it appears.
@@ -39,6 +41,39 @@ function toEquipmentResponse(dive) {
   };
 }
 
+// "08:30:00" from a TIME column, shown as "08:30".
+function toTimeOnly(value) {
+  return value ? String(value).slice(0, 5) : null;
+}
+
+// Conditions, gas and the air consumption worked out from them (TD-046),
+// shared by the owner's dive, public shares and the account export.
+function toConditionsResponse(dive) {
+  const conditions = {
+    entryTime: toTimeOnly(dive.entry_time),
+    waterTemperatureC: toNumberOrNull(dive.water_temperature_c),
+    airTemperatureC: toNumberOrNull(dive.air_temperature_c),
+    visibilityMeters: toNumberOrNull(dive.visibility_meters),
+    currentStrength: dive.current_strength,
+    entryType: dive.entry_type,
+    startPressureBar: dive.start_pressure_bar,
+    endPressureBar: dive.end_pressure_bar,
+    gasType: dive.gas_type,
+    oxygenPercent: dive.oxygen_percent,
+    averageDepthMeters: toNumberOrNull(dive.average_depth_meters)
+  };
+  return {
+    ...conditions,
+    airConsumption: airConsumption({
+      ...conditions,
+      durationMinutes: dive.duration_minutes,
+      maxDepthMeters: toNumberOrNull(dive.max_depth_meters),
+      cylinderVolumeLiters: toNumberOrNull(dive.cylinder_volume_liters),
+      waterType: dive.water_type
+    })
+  };
+}
+
 function toReflectionResponse(reflection) {
   if (!reflection) return null;
   return {
@@ -72,6 +107,7 @@ function toDiveResponse(dive) {
       precision: dive.location_precision
     },
     comments: dive.comments,
+    ...toConditionsResponse(dive),
     reflection: toReflectionResponse(dive.reflection),
     createdAt: dive.created_at,
     updatedAt: dive.updated_at
@@ -129,6 +165,7 @@ const INSIGHTS_METHODOLOGY = {
   ballast: "Averages group only dives with recorded ballast and matching configuration.",
   ownership: "Averages compare recorded dives, not controlled conditions.",
   evolution: "Shows up to the 12 most recent dives in chronological order.",
+  airConsumption: "Surface consumption (L/min) from cylinder pressures, volume and duration. Without a recorded average depth it is estimated from a schematic profile.",
   warning: "Personal history only. These metrics are not safety recommendations."
 };
 
@@ -165,6 +202,18 @@ function toInsightsResponse(insights) {
       comfort: row.comfort,
       nextGoal: row.next_goal
     })),
+    airConsumption: airConsumptionTrend(insights.air_consumption.map((row) => ({
+      id: row.id,
+      name: row.name,
+      date: toDateOnly(row.dive_date),
+      durationMinutes: row.duration_minutes,
+      maxDepthMeters: Number(row.max_depth_meters),
+      averageDepthMeters: toNumberOrNull(row.average_depth_meters),
+      startPressureBar: row.start_pressure_bar,
+      endPressureBar: row.end_pressure_bar,
+      cylinderVolumeLiters: toNumberOrNull(row.cylinder_volume_liters),
+      waterType: row.water_type
+    }))),
     methodology: INSIGHTS_METHODOLOGY
   };
 }
@@ -174,6 +223,7 @@ module.exports.toDateOnly = toDateOnly;
 module.exports.toNumberOrNull = toNumberOrNull;
 module.exports.toPhotoResponse = toPhotoResponse;
 module.exports.toEquipmentResponse = toEquipmentResponse;
+module.exports.toConditionsResponse = toConditionsResponse;
 module.exports.toMapPointResponse = toMapPointResponse;
 module.exports.toStatsResponse = toStatsResponse;
 module.exports.toInsightsResponse = toInsightsResponse;

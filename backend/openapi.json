@@ -858,6 +858,7 @@
         ],
         "operationId": "getDiveInsights",
         "summary": "Get descriptive personal insights",
+        "description": "Includes airConsumption: sampleSize, estimatedCount, averageLitersPerMinute, latestLitersPerMinute, comparison and the series of the 30 most recent dives with a consumption.",
         "responses": {
           "200": {
             "description": "Personal insights",
@@ -2383,8 +2384,77 @@
           "comments": {
             "type": "string",
             "maxLength": 5000
+          },
+          "entryTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "Local wall-clock time, HH:MM"
+          },
+          "waterTemperatureC": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 40,
+            "multipleOf": 0.1
+          },
+          "airTemperatureC": {
+            "type": "number",
+            "minimum": -40,
+            "maximum": 55,
+            "multipleOf": 0.1
+          },
+          "visibilityMeters": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "multipleOf": 0.1
+          },
+          "currentStrength": {
+            "type": "string",
+            "enum": [
+              "none",
+              "light",
+              "moderate",
+              "strong"
+            ]
+          },
+          "entryType": {
+            "type": "string",
+            "enum": [
+              "shore",
+              "boat",
+              "other"
+            ]
+          },
+          "startPressureBar": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 350
+          },
+          "endPressureBar": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 350
+          },
+          "gasType": {
+            "type": "string",
+            "enum": [
+              "air",
+              "nitrox"
+            ]
+          },
+          "oxygenPercent": {
+            "type": "integer",
+            "minimum": 21,
+            "maximum": 40
+          },
+          "averageDepthMeters": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 150,
+            "multipleOf": 0.01
           }
-        }
+        },
+        "description": "Conditions and gas are optional. startPressureBar and endPressureBar go together and the end must be lower; oxygenPercent is required with nitrox and only allowed with it; averageDepthMeters cannot exceed maxDepthMeters."
       },
       "ReflectionInput": {
         "type": "object",
@@ -2548,6 +2618,113 @@
                   }
                 ]
               },
+              "entryTime": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "description": "Local wall-clock time, HH:MM"
+              },
+              "waterTemperatureC": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -2,
+                "maximum": 40,
+                "multipleOf": 0.1
+              },
+              "airTemperatureC": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -40,
+                "maximum": 55,
+                "multipleOf": 0.1
+              },
+              "visibilityMeters": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100,
+                "multipleOf": 0.1
+              },
+              "currentStrength": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "none",
+                  "light",
+                  "moderate",
+                  "strong",
+                  null
+                ]
+              },
+              "entryType": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "shore",
+                  "boat",
+                  "other",
+                  null
+                ]
+              },
+              "startPressureBar": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 50,
+                "maximum": 350
+              },
+              "endPressureBar": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 350
+              },
+              "gasType": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "air",
+                  "nitrox",
+                  null
+                ]
+              },
+              "oxygenPercent": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 21,
+                "maximum": 40
+              },
+              "averageDepthMeters": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0,
+                "maximum": 150,
+                "multipleOf": 0.01
+              },
+              "airConsumption": {
+                "$ref": "#/components/schemas/AirConsumption"
+              },
               "createdAt": {
                 "type": "string",
                 "format": "date-time"
@@ -2559,6 +2736,29 @@
             }
           }
         ]
+      },
+      "AirConsumption": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Surface air consumption (SAC/RMV). Null unless both pressures, the cylinder volume and the duration exist. Without averageDepthMeters the mean depth is estimated from a schematic profile.",
+        "required": [
+          "litersPerMinute",
+          "averageDepthMeters",
+          "averageDepthEstimated"
+        ],
+        "properties": {
+          "litersPerMinute": {
+            "type": "number"
+          },
+          "averageDepthMeters": {
+            "type": "number"
+          },
+          "averageDepthEstimated": {
+            "type": "boolean"
+          }
+        }
       },
       "DiveEnvelope": {
         "type": "object",
@@ -2818,7 +3018,7 @@
             "properties": {
               "includeDiverName": {
                 "type": "boolean",
-                "default": true
+                "default": false
               },
               "includeCenter": {
                 "type": "boolean",
@@ -2835,6 +3035,11 @@
               "includeComments": {
                 "type": "boolean",
                 "default": true
+              },
+              "includeConditions": {
+                "type": "boolean",
+                "default": false,
+                "description": "Conditions, gas and air consumption"
               },
               "photoIds": {
                 "type": "array",

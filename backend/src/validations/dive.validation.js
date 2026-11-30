@@ -4,6 +4,9 @@ const { positiveIdString } = require("./common.validation");
 const suitTypes = ["wetsuit", "drysuit", "shorty", "none"];
 const cylinderMaterials = ["steel", "aluminum"];
 const waterTypes = ["salt", "fresh"];
+const currentStrengths = ["none", "light", "moderate", "strong"];
+const entryTypes = ["shore", "boat", "other"];
+const gasTypes = ["air", "nitrox"];
 
 function isValidDate(value) {
   const [year, month, day] = value.split("-").map(Number);
@@ -62,9 +65,45 @@ const createDiveSchema = z
     latitude: z.number().min(-90).max(90).multipleOf(0.00001).optional(),
     longitude: z.number().min(-180).max(180).multipleOf(0.00001).optional(),
     locationPrecision: z.enum(["exact", "approximate"]).optional(),
-    comments: z.string().trim().max(5000).optional()
+    comments: z.string().trim().max(5000).optional(),
+    // Conditions and gas (TD-046), all optional.
+    entryTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Entry time must use HH:MM format").optional(),
+    waterTemperatureC: z.number().min(-2).max(40).multipleOf(0.1).optional(),
+    airTemperatureC: z.number().min(-40).max(55).multipleOf(0.1).optional(),
+    visibilityMeters: z.number().min(0).max(100).multipleOf(0.1).optional(),
+    currentStrength: z.enum(currentStrengths).optional(),
+    entryType: z.enum(entryTypes).optional(),
+    startPressureBar: z.number().int().min(50).max(350).optional(),
+    endPressureBar: z.number().int().min(0).max(350).optional(),
+    gasType: z.enum(gasTypes).optional(),
+    oxygenPercent: z.number().int().min(21).max(40).optional(),
+    averageDepthMeters: z
+      .number()
+      .positive()
+      .max(150)
+      .multipleOf(0.01, "Average depth can have at most two decimal places")
+      .optional()
   })
   .strict()
+  .superRefine((value, context) => {
+    const issue = (path, message) => context.addIssue({ code: "custom", path: [path], message });
+    const hasStart = value.startPressureBar !== undefined;
+    const hasEnd = value.endPressureBar !== undefined;
+    if (hasStart !== hasEnd) {
+      issue(hasStart ? "endPressureBar" : "startPressureBar", "Start and end pressures must be provided together");
+    } else if (hasStart && value.endPressureBar >= value.startPressureBar) {
+      issue("endPressureBar", "End pressure must be lower than start pressure");
+    }
+    if (value.gasType === "nitrox" && value.oxygenPercent === undefined) {
+      issue("oxygenPercent", "Nitrox requires the oxygen percentage");
+    }
+    if (value.gasType !== "nitrox" && value.oxygenPercent !== undefined) {
+      issue("oxygenPercent", "Oxygen percentage is only allowed with nitrox");
+    }
+    if (value.averageDepthMeters !== undefined && value.averageDepthMeters > value.maxDepthMeters) {
+      issue("averageDepthMeters", "Average depth cannot exceed maximum depth");
+    }
+  })
   .superRefine((value, context) => {
     const provided = [value.latitude, value.longitude, value.locationPrecision]
       .filter((item) => item !== undefined).length;

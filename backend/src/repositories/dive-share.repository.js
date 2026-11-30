@@ -49,7 +49,10 @@ async function findByTokenHash(tokenHash) {
             d.max_depth_meters, d.ballast_kg, d.equipment_ownership,
             d.suit_type, d.suit_thickness_mm, d.cylinder_material,
             d.cylinder_volume_liters, d.water_type,
-            d.dive_center, d.comments, u.first_name, u.last_name
+            d.dive_center, d.comments, d.entry_time, d.water_temperature_c,
+            d.air_temperature_c, d.visibility_meters, d.current_strength,
+            d.entry_type, d.start_pressure_bar, d.end_pressure_bar, d.gas_type,
+            d.oxygen_percent, d.average_depth_meters, u.first_name, u.last_name
        FROM dive_shares s
        JOIN dives d ON d.id = s.dive_id
        JOIN users u ON u.id = d.user_id

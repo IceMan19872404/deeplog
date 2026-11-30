@@ -9,7 +9,11 @@ async function findDiveBatch(userId, afterId = 0) {
             d.suit_type, d.suit_thickness_mm, d.cylinder_material,
             d.cylinder_volume_liters, d.water_type, d.dive_center,
             d.latitude, d.longitude, d.location_precision,
-            d.comments, d.created_at, d.updated_at,
+            d.comments, d.entry_time, d.water_temperature_c,
+            d.air_temperature_c, d.visibility_meters, d.current_strength,
+            d.entry_type, d.start_pressure_bar, d.end_pressure_bar, d.gas_type,
+            d.oxygen_percent, d.average_depth_meters,
+            d.created_at, d.updated_at,
             COALESCE(
               (SELECT jsonb_agg(b.name ORDER BY b.position)
                  FROM dive_buddies b WHERE b.dive_id = d.id), '[]'::jsonb
