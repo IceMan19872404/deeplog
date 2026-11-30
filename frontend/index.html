@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="/styles/02-base.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/03-auth-and-forms.css?v=20261129-2">
     <link rel="stylesheet" href="/styles/04-account-and-learning.css?v=20261129-1">
-    <link rel="stylesheet" href="/styles/05-app-shell.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/05-app-shell.css?v=20261129-2">
     <link rel="stylesheet" href="/styles/06-inicio.css?v=20261129-1">
     <link rel="stylesheet" href="/styles/07-profile.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/08-stats.css?v=20261126-2">
@@ -809,6 +809,13 @@
           </section>
           </section>
         </div>
+
+        <div id="app-notice" class="app-notice" role="region" aria-label="Avisos">
+          <p id="app-notice-text" class="app-notice-text" role="status"></p>
+          <button id="app-notice-close" class="app-notice-close" type="button" aria-label="Cerrar aviso" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
       </section>
     </main>
 
@@ -1212,7 +1219,7 @@
         <section id="share-result" class="share-result" hidden>
           <img id="share-qr" alt="Código QR del enlace privado" width="190" height="190">
           <div><p class="eyebrow">Enlace creado</p><p>Solo se mostrará ahora. Si lo pierdes, crea uno nuevo.</p>
-            <div class="share-link-row"><input id="share-link" type="text" readonly><button id="copy-share-link" class="ghost-button" type="button">Copiar</button></div>
+            <div class="share-link-row"><input id="share-link" type="text" readonly aria-label="Enlace privado"><button id="copy-share-link" class="ghost-button" type="button">Copiar</button></div>
           </div>
         </section>
         <section class="share-history"><h3>Enlaces creados</h3><div id="share-list"><p class="muted">Todavía no hay enlaces.</p></div></section>

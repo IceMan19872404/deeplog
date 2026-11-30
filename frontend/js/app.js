@@ -12,6 +12,7 @@ import {
 } from "./dialogs.js?v=20261126-2";
 import { installFormBehaviour } from "./forms.js?v=20261129-2";
 import { createMotionPreference } from "./motion.js?v=20261121-1";
+import { createNotice } from "./notice.js?v=20261129-2";
 import {
   clearOfflineSnapshot,
   isNetworkError,
@@ -39,6 +40,7 @@ createMotionPreference();
 installFormBehaviour();
 
 const session = { user: null };
+const notice = createNotice();
 const getUser = () => session.user;
 const authScreen = document.querySelector("#auth-view");
 const dashboard = document.querySelector("#dashboard-view");
@@ -91,6 +93,7 @@ const logbookView = createLogbookView({
   getUser,
   handleUnauthorized,
   home: homeView,
+  notice,
   openDiveDetail: detailView.open,
   openEditDiveForm: (diveId) => diveEditor.openEdit(diveId),
   onChanged: reloadDashboardData
@@ -155,6 +158,7 @@ function showAuth() {
 
 function endSessionLocally() {
   closeAllDialogs();
+  notice.hide();
   clearToken();
   clearOfflineSnapshot();
   showAuth();
