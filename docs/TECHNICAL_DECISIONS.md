@@ -1344,3 +1344,61 @@ Pruebas unitarias del analizador y de `validateForm`; recorrido de
 Playwright en 4 contextos (9,5 se guarda como 9.5, 22,4 kg da error de
 rango, el texto da error, coma al editar, aviso desde Inicio).
 
+## TD-045 - Busqueda y filtros de la bitacora
+
+Contexto:
+La bitacora solo se podia recorrer pagina a pagina (6 tarjetas). Con 20
+inmersiones ya habia 4 paginas y no habia forma de encontrar una por sitio,
+companero o fecha (U2 del informe de usabilidad, A2 del analisis experto).
+`GET /dives` aceptaba fechas, centro y profundidad, pero la web no los usaba.
+
+Decision:
+- API: `GET /dives` suma `q`, `center`, `buddy`, `minDuration`,
+  `maxDuration`, `hasPhotos`, `hasReflection`, `near` y `sort`, validados con
+  zod; los parametros anteriores no cambian (`diveCenter` sigue siendo una
+  coincidencia parcial). `meta.logbookTotal` da el total sin filtros y
+  `diveNumber` se sigue contando sobre la bitacora completa.
+  `GET /dives/filter-options` lista centros y companeros del usuario.
+- Texto: cada palabra de `q` debe aparecer en el nombre, el centro, las notas
+  o un companero. Se compara con `search_fold()` (migracion 012):
+  `lower(unaccent())` con la extension contrib `unaccent`, que es "trusted"
+  desde PostgreSQL 13 (la crea el dueno de la base, sin superusuario) y viene
+  en las imagenes `postgres:16`. Si no se puede crear, `search_fold()` usa
+  `translate()` con las vocales acentuadas, la n con tilde y la c con cedilla.
+  `%`, `_` y `\` se buscan literalmente.
+- Distancia: haversine en SQL (radio 6371 km); solo cuentan las inmersiones con
+  ubicacion. Las aproximadas ya estan redondeadas a 2 decimales (TD-033).
+- Indices: no se anade ninguno. Todo filtra primero por `user_id`
+  (`dives_user_date_idx`) y una bitacora personal tiene cientos de filas;
+  companeros, fotos y reflexion se consultan por `dive_id`, ya indexado. Un
+  indice de trigramas solo compensaria con decenas de miles de inmersiones por
+  usuario.
+- Web: el contrato de direccion `#/inmersiones?q=&from=&to=&minDepth=&maxDepth=
+  &minDuration=&maxDuration=&center=&buddy=&photos=1&reflection=1&near=&sort=
+  &page=` vive en `js/logbook-filters.js` (puro y probado). Escribir busca tras
+  350 ms y reemplaza la misma entrada del historial; Enter usa el envio nativo
+  del formulario (seguro con IME); los filtros, el orden y la pagina crean una
+  entrada nueva, asi que Atras y Adelante recorren las busquedas. Un cambio de
+  consulta dentro de Inmersiones no mueve el foco al titulo (`tabs.js`). La
+  pestana Inmersiones recuerda la ultima busqueda.
+- Panel de filtros: `<dialog>` modal con `closedby="any"` (filtros sin
+  guardar no son datos), que en movil sube desde abajo; desplegables de
+  centro y companero con lo que el usuario ya escribio. Chips con "×" y
+  "Quitar filtros"; contador "7 de 20 inmersiones" en una region de estado;
+  estado "Ninguna inmersion coincide" distinto de la bitacora vacia.
+- Se quita el boton "Actualizar" (X-1): la lista ya se recarga tras crear,
+  editar o borrar, al volver la conexion y, si se filtra por reflexion, al
+  cambiar el diario.
+
+Consecuencias:
+- Inicio y la copia sin conexion usan siempre las inmersiones mas recientes
+  sin filtrar; sin conexion la busqueda no funciona y se avisa.
+- Pagina de 12 tarjetas en lugar de 6.
+
+Validacion:
+Pruebas de integracion de cada filtro, sus combinaciones y el aislamiento
+entre usuarios (`tests/integration/dive-search.test.js`); pruebas unitarias
+del contrato (`frontend/tests/logbook-filters.test.js`); recorrido de
+Playwright con teclado, historial, recarga, foco, region de estado, CSP y
+barrido de 320 a 1440 px. Guias de Modern Web Guidance: `html` (`<search>`),
+`dialog`, `platform-controls-dismiss-dialog`, `ime-safe-enter-submit`.
