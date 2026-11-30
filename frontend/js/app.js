@@ -123,7 +123,7 @@ async function loadDashboardData() {
   await Promise.all([profileView.load(), statsView.loadStats(), statsView.loadInsights(), logbookView.load(), mapView.load()]);
 }
 
-// After a change or «Actualizar»: everything, Aprendizaje included (it loads
+// After a change: everything, Aprendizaje included (it loads
 // on its own the first time its tab is opened).
 function reloadDashboardData() {
   learningView.refresh();
@@ -230,7 +230,6 @@ document.querySelector(".skip-link")?.addEventListener("click", (event) => {
   tabs.focusCurrent();
 });
 document.querySelector("#logout-button").addEventListener("click", logout);
-document.querySelector("#refresh-button").addEventListener("click", reloadDashboardData);
 installLightDismissFallback(document.querySelectorAll('dialog[closedby="any"]'));
 
 const urlParameters = new URLSearchParams(location.search);
