@@ -132,7 +132,7 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
 - **M6.** Usar el ayudante `withTransaction` también en
   `backend/scripts/seed-demo-dives.js`.
 
-### Del mapa (TD-043, rama `mejora/mapa-privado`)
+### Del mapa (TD-047, rama `mejora/mapa-privado`)
 - **M7.** El enlace «Ver en la bitácora» usa el contrato
   `#/inmersiones?near=<lat>,<lng>,<km>`; hasta que se fusione el filtro de la
   bitácora, el router de `main` no reconoce la dirección con parámetros.

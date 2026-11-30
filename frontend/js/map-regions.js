@@ -1,7 +1,7 @@
 // "Where you have dived": countries and seas of the diver's sites, worked out
 // in the browser from Natural Earth areas (assets/map/regions.json, built by
 // tools/map-data/build.mjs). The file comes from DeepLog's own server; no
-// coordinate is sent anywhere to name a place (TD-043).
+// coordinate is sent anywhere to name a place (TD-047).
 
 // A dive just off the coast is in no country polygon (the areas are coarse):
 // it takes the nearest country within this distance.

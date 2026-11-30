@@ -692,7 +692,7 @@ opcion aproximada se redondea a dos decimales antes de persistir; el mapa es
 privado, no usa tiles externos y las ubicaciones no se incluyen en capsulas QR.
 El mapa dibuja los continentes con datos de Natural Earth (dominio publico)
 servidos por el propio Nginx y se encuadra sobre tus inmersiones (TD-033,
-TD-043). Agrupa las inmersiones por sitio (a menos de 500 m, o 1,6 km si la
+TD-047). Agrupa las inmersiones por sitio (a menos de 500 m, o 1,6 km si la
 ubicacion es aproximada) y muestra junto al mapa la lista de sitios con su
 numero de inmersiones, la ultima fecha y la profundidad maxima; cada sitio
 tiene una ficha con enlace a la bitacora filtrada por cercania. Las chinchetas

@@ -1,4 +1,4 @@
-// Dive sites for the private map (TD-043): dives logged at the same place are
+// Dive sites for the private map (TD-047): dives logged at the same place are
 // one site, named from the dives themselves, with the figures the map shows
 // (how many dives, the deepest, the latest) and the depth band of its pin.
 // Pure functions: no DOM, no network.

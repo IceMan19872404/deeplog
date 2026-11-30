@@ -1,4 +1,4 @@
-// The Mapa tab around the map itself (TD-043): filters, the list of sites
+// The Mapa tab around the map itself (TD-047): filters, the list of sites
 // (also the map's text alternative), the site card, the legend and the
 // "where you have dived" summary. Loaded on demand by view-map.js.
 import { createDiveMap } from "./dive-map.js?v=20261129-4";

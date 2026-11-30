@@ -1,4 +1,4 @@
-// Private world map (TD-033, TD-043). Land, borders and place names come from
+// Private world map (TD-033, TD-047). Land, borders and place names come from
 // Natural Earth files served by DeepLog itself: a world overview bundled with
 // this module and detail tiles fetched only when the view zooms in. No tile
 // provider, no third-party request: coordinates never leave DeepLog.

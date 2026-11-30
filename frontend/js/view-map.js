@@ -1,4 +1,4 @@
-// Mapa: the private map of dive sites (TD-030, TD-033, TD-043). The map, its
+// Mapa: the private map of dive sites (TD-030, TD-033, TD-047). The map, its
 // site list and its Natural Earth data are imported only when the Mapa tab is
 // shown with dives to place (they stay in the offline shell), so the app's
 // start-up does not pay for them.

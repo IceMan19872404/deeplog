@@ -2,7 +2,7 @@
 //
 // Everything this writes is served by DeepLog's own Nginx: the browser never
 // asks a map provider for anything, so no coordinate leaves DeepLog (TD-030,
-// TD-033, TD-043). Nothing in tools/ ships to the browser.
+// TD-033, TD-047). Nothing in tools/ ships to the browser.
 //
 // Outputs (all under frontend/):
 //   js/world-map-data.js     world overview, loaded with the Mapa tab: land and

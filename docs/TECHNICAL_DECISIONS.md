@@ -930,7 +930,7 @@ Consecuencias:
 - Funciona sin conexion: el service worker cachea el modulo de datos.
 - No hay detalle a nivel de calle. Si se necesita, la evolucion prevista es
   servir teselas vectoriales propias (Protomaps/PMTiles) desde el mismo Nginx.
-- Ampliada por TD-043: sitios, teselas de detalle bajo demanda y zoom hasta
+- Ampliada por TD-047: sitios, teselas de detalle bajo demanda y zoom hasta
   ~130 m por pixel.
 
 Validacion:
@@ -1405,7 +1405,7 @@ Playwright con teclado, historial, recarga, foco, region de estado, CSP y
 barrido de 320 a 1440 px. Guias de Modern Web Guidance: `html` (`<search>`),
 `dialog`, `platform-controls-dismiss-dialog`, `ime-safe-enter-submit`.
 
-## TD-043 - Mapa por sitios, con detalle bajo demanda y siempre privado
+## TD-047 - Mapa por sitios, con detalle bajo demanda y siempre privado
 
 Fecha: 2026-11-29
 
@@ -1464,7 +1464,10 @@ Consecuencias:
   en total, la mayor ~30 KB (12 KB gzip); `regions.json` 191 KB (71 KB gzip),
   que se descarga con prioridad baja tras dibujar el mapa.
 - El arranque de la app no carga nada del mapa: los modulos se importan al
-  abrir la pestaña Mapa o el selector del formulario.
+  abrir la pestaña Mapa o el selector del formulario. Medido en Chromium sin
+  GPU: chinchetas a ~0,6 s de abrir la pestaña, resumen a ~1,2 s; al
+  arrastrar, las capas se desplazan con `transform` y el mapa se redibuja al
+  soltar (fotograma ~47 ms frente a ~35 ms en reposo en ese entorno).
 - Natural Earth 1:10m tiene un vertice cada 0,5-2 km: el zoom maximo es
   ~130 m por pixel. Para mas detalle seguiria valiendo la evolucion de TD-033.
 
