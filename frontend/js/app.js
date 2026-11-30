@@ -79,11 +79,7 @@ const detailView = createDiveDetail({
   getUser,
   handleUnauthorized,
   confirmDeleteReflection,
-  onReflectionChanged: () => {
-    statsView.loadInsights();
-    learningView.refresh();
-  }
-  onReflectionChanged: () => Promise.all([statsView.loadInsights(), logbookView.reflectionChanged()])
+  onReflectionChanged: () => Promise.all([statsView.loadInsights(), learningView.refresh(), logbookView.reflectionChanged()])
 });
 createShareView({ getDive: () => detailView.dive, getProfile: () => profileView.profile, handleUnauthorized });
 const homeView = createHomeView({
