@@ -1,8 +1,8 @@
 // "Elegir en el mapa" in the dive form (TD-047): a modal dialog with the
 // private map; pressing a point (or one of the diver's sites) fills latitude
 // and longitude. Loaded on demand from view-dive-editor.js.
-import { createDiveMap } from "./dive-map.js?v=20261129-4";
-import { groupSites } from "./map-sites.js?v=20261129-4";
+import { createDiveMap } from "./dive-map.js?v=20261130-4";
+import { groupSites } from "./map-sites.js?v=20261130-4";
 
 let picker = null;
 

@@ -187,7 +187,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
   // The map and its data load only when the diver asks for them (TD-047).
   async function pickOnMap() {
     try {
-      const { openMapPicker } = await import("./map-picker.js?v=20261129-4");
+      const { openMapPicker } = await import("./map-picker.js?v=20261130-4");
       openMapPicker({
         form,
         dives: getMapDives(),

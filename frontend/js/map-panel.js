@@ -1,10 +1,10 @@
 // The Mapa tab around the map itself (TD-047): filters, the list of sites
 // (also the map's text alternative), the site card, the legend and the
 // "where you have dived" summary. Loaded on demand by view-map.js.
-import { createDiveMap } from "./dive-map.js?v=20261129-4";
+import { createDiveMap } from "./dive-map.js?v=20261130-4";
 import {
   DEPTH_BANDS, depthBand, filterChoices, filterDives, groupSites, nearLink, summarizeSites
-} from "./map-sites.js?v=20261129-4";
+} from "./map-sites.js?v=20261130-4";
 import { escapeHtml, formatNumber } from "./format.js?v=20261126-2";
 import { countLabel, formatDate } from "./text.js?v=20261126-2";
 import { prefersReducedMotion } from "./motion.js?v=20261121-1";
@@ -237,8 +237,8 @@ export function createMapPanel({ container, openDiveDetail }) {
   // Travel summary ----------------------------------------------------------------
   function loadRegions() {
     regionsRequest ||= Promise.all([
-      import("./map-regions.js?v=20261129-4"),
-      import("./world-map-data.js?v=20261129-4")
+      import("./map-regions.js?v=20261130-4"),
+      import("./world-map-data.js?v=20261130-4")
     ]).then(async ([module, { MAP_DATA_VERSION }]) => {
       const response = await fetch(new URL(`../assets/map/regions.json?v=${MAP_DATA_VERSION}`, import.meta.url), { priority: "low" });
       if (!response.ok) throw new Error("regions");

@@ -34,7 +34,7 @@ export function createMapView({ getUser, handleUnauthorized, openDiveDetail, isV
     if (!pending) return;
     try {
       if (!panel) {
-        const { createMapPanel } = await import("./map-panel.js?v=20261129-4");
+        const { createMapPanel } = await import("./map-panel.js?v=20261130-4");
         panel ||= createMapPanel({ container, openDiveDetail });
       }
     } catch (_error) {

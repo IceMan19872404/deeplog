@@ -9,8 +9,8 @@
 import {
   COUNTRY_LABELS, DETAIL_TILES, MAP_DATA_VERSION, SEA_LABELS,
   WORLD_BORDERS_PATH, WORLD_LAND_PATH, WORLD_SCALE
-} from "./world-map-data.js?v=20261129-4";
-import { depthBand, sizeStep } from "./map-sites.js?v=20261129-4";
+} from "./world-map-data.js?v=20261130-4";
+import { depthBand, sizeStep } from "./map-sites.js?v=20261130-4";
 import { easeOutCubic, prefersReducedMotion } from "./motion.js?v=20261121-1";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
