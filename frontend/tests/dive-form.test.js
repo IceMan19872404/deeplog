@@ -30,8 +30,10 @@ test("editing a dive with photos preserves fields that follow the gallery data",
 
   assert.equal(form.elements.buddiesText.value, "Ana López, Marcos Ruiz");
   assert.equal(form.elements.diveCenter.value, "Deep Blue Center");
-  assert.equal(form.elements.latitude.value, 41.7);
-  assert.equal(form.elements.longitude.value, 2.99);
+  assert.equal(form.elements.latitude.value, "41,7");
+  assert.equal(form.elements.longitude.value, "2,99");
+  assert.equal(form.elements.maxDepthMeters.value, "24,6");
+  assert.equal(form.elements.durationMinutes.value, "61");
   assert.equal(form.elements.locationPrecision.value, "approximate");
   assert.equal(form.elements.comments.value, "Registro completo");
   assert.equal(form.elements.photos.value, "");

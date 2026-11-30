@@ -1,10 +1,15 @@
 // The dive form's values as the API expects them, and the checks the browser
 // cannot express with constraint validation (buddy names, photo files).
 
+import { parseDecimal } from "./decimal.js?v=20261129-2";
+
 export const MAX_PHOTOS = 5;
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
-const NUMERIC_OPTIONAL_FIELDS = ["suitThicknessMm", "cylinderVolumeLiters", "latitude", "longitude"];
+const NUMERIC_OPTIONAL_FIELDS = ["ballastKg", "suitThicknessMm", "cylinderVolumeLiters", "latitude", "longitude"];
+
+// Numbers come from text fields with a comma or a dot (validated before).
+const toNumber = (text) => parseDecimal(text).value;
 
 // Comma-separated names, trimmed, without empties or repeats (ignoring case).
 export function parseBuddies(value) {
@@ -25,16 +30,15 @@ export function parseBuddies(value) {
 export function divePayload(values) {
   const { buddiesText = "", photos: _photos, ...dive } = values;
   NUMERIC_OPTIONAL_FIELDS.forEach((key) => {
-    if (dive[key] !== undefined) dive[key] = Number(dive[key]);
+    if (dive[key] !== undefined) dive[key] = toNumber(dive[key]);
   });
   if (dive.latitude === undefined && dive.longitude === undefined) {
     delete dive.locationPrecision;
   }
   return {
     ...dive,
-    durationMinutes: Number(values.durationMinutes),
-    maxDepthMeters: Number(values.maxDepthMeters),
-    ...(values.ballastKg !== undefined && { ballastKg: Number(values.ballastKg) }),
+    durationMinutes: toNumber(values.durationMinutes),
+    maxDepthMeters: toNumber(values.maxDepthMeters),
     buddies: parseBuddies(buddiesText)
   };
 }

@@ -17,7 +17,7 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261126-2";
+} from "./forms.js?v=20261129-2";
 
 function passwordConfirmationErrors(form) {
   const password = form.elements.password;

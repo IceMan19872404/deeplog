@@ -6,7 +6,7 @@ import { deleteDive, getDives } from "./api.js?v=20261126-2";
 import { guardDialogClose } from "./dialogs.js?v=20261126-2";
 import { ownershipLabel } from "./dive-labels.js?v=20261126-2";
 import { formatNumber } from "./format.js?v=20261126-2";
-import { setMessage } from "./forms.js?v=20261126-2";
+import { setMessage } from "./forms.js?v=20261129-2";
 import {
   applyOfflineMode,
   readOfflineSnapshot,

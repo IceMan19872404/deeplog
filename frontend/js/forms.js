@@ -2,10 +2,11 @@
 // field errors linked through aria-describedby, validation on submit and when
 // leaving a field, server errors mapped to fields, and the password eye.
 
+import { isDecimalField, syncDecimalValidity } from "./decimal.js?v=20261129-2";
 import {
   apiValidationMessage,
   nativeValidationMessage
-} from "./validation-messages.js?v=20261123-2";
+} from "./validation-messages.js?v=20261129-2";
 
 export function setMessage(element, message, type = "error") {
   element.textContent = message;
@@ -112,6 +113,7 @@ function showErrorOnLeave(event) {
   const input = event.target;
   if (!input.form?.noValidate || !input.matches("input, select, textarea")) return;
   if (input.type === "hidden" || input.getAttribute("aria-invalid") === "true") return;
+  if (isDecimalField(input)) syncDecimalValidity(input);
   if (!input.matches(":user-invalid")) return;
   const message = nativeValidationMessage(input);
   setFieldError(input.form, input.name, message);
@@ -131,6 +133,7 @@ export function validateForm(form, extraErrors = () => []) {
       input instanceof HTMLSelectElement)) {
       return;
     }
+    if (isDecimalField(input)) syncDecimalValidity(input);
     if (input.type === "hidden" || input.checkValidity()) return;
     setFieldError(form, input.name, nativeValidationMessage(input));
     firstInvalid ||= input;
@@ -184,7 +187,12 @@ export function installFormBehaviour(root = document) {
   root.addEventListener("submit", (event) => maskPasswords(event.target), true);
   root.addEventListener("reset", (event) => maskPasswords(event.target), true);
   root.addEventListener("input", (event) => {
+    if (isDecimalField(event.target)) syncDecimalValidity(event.target);
     if (event.target.matches("input, textarea, select")) clearFieldError(event.target);
+  });
+  // After a reset the decimal fields are empty again: drop their old errors.
+  root.addEventListener("reset", (event) => {
+    queueMicrotask(() => event.target.querySelectorAll?.("[data-decimal]").forEach(syncDecimalValidity));
   });
   root.addEventListener("focusout", showErrorOnLeave);
 }

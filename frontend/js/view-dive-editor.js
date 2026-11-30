@@ -12,8 +12,9 @@ import {
   uploadDivePhotos
 } from "./api.js?v=20261126-2";
 import { createUnsavedChanges, guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
-import { localIsoDate, populateDiveForm } from "./dive-form.js?v=20261123-2";
-import { buddiesError, divePayload, photosError } from "./dive-form-data.js?v=20261126-2";
+import { formatDecimalInput, syncDecimalValidity } from "./decimal.js?v=20261129-2";
+import { localIsoDate, populateDiveForm } from "./dive-form.js?v=20261129-2";
+import { buddiesError, divePayload, photosError } from "./dive-form-data.js?v=20261129-2";
 import { formatNumber } from "./format.js?v=20261126-2";
 import {
   clearFieldError,
@@ -23,7 +24,7 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261126-2";
+} from "./forms.js?v=20261129-2";
 import {
   PHOTO_LOADING_MARKUP,
   createUrlPool,
@@ -164,8 +165,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     place.useCurrent.disabled = true;
     place.message.textContent = "Solicitando permiso de ubicación...";
     navigator.geolocation.getCurrentPosition(({ coords }) => {
-      form.elements.latitude.value = coords.latitude.toFixed(5);
-      form.elements.longitude.value = coords.longitude.toFixed(5);
+      setCoordinates(formatDecimalInput(coords.latitude.toFixed(5)), formatDecimalInput(coords.longitude.toFixed(5)));
       place.message.textContent = "Ubicación añadida. Revisa la precisión antes de guardar.";
       place.useCurrent.disabled = false;
     }, () => {
@@ -174,9 +174,17 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   }
 
+  // Values set from code skip the input event, so their old errors go too.
+  function setCoordinates(latitude, longitude) {
+    [[form.elements.latitude, latitude], [form.elements.longitude, longitude]].forEach(([input, value]) => {
+      input.value = value;
+      syncDecimalValidity(input);
+      clearFieldError(input);
+    });
+  }
+
   function clearLocation() {
-    form.elements.latitude.value = "";
-    form.elements.longitude.value = "";
+    setCoordinates("", "");
     form.elements.locationPrecision.value = "approximate";
     place.message.textContent = "La ubicación no se guardará.";
   }

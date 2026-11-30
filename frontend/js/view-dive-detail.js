@@ -18,7 +18,7 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261126-2";
+} from "./forms.js?v=20261129-2";
 import {
   PHOTO_LOADING_MARKUP,
   createUrlPool,

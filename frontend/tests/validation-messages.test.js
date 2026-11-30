@@ -108,3 +108,10 @@ test("profile photo is checked against the API's type and 3 MB limit before savi
   assert.equal(profilePhotoMessage({ type: "image/jpeg", size: 3 * 1024 * 1024 + 1 }), tooBig);
   assert.equal(profilePhotoMessage({ type: "image/heic", size: 1000 }), tooBig);
 });
+
+test("a message set by the field's own parser (customError) is used as is", () => {
+  assert.equal(
+    nativeValidationMessage(input("ballastKg", { customError: true }, { validationMessage: "El lastre utilizado no puede superar 20 kg." })),
+    "El lastre utilizado no puede superar 20 kg."
+  );
+});
