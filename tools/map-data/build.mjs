@@ -10,7 +10,7 @@
 //                            and the index of detail tiles that exist.
 //   assets/map/d1/C-R.json   detail level 1 (Natural Earth 1:50m, 0.01°),
 //                            30° tiles, fetched only when the view zooms in.
-//   assets/map/d2/C-R.json   detail level 2 (Natural Earth 1:10m, 0.001°),
+//   assets/map/d2/C-R.json   detail level 2 (Natural Earth 1:10m, ~0.003°),
 //                            5° tiles, fetched only at close zoom.
 //   assets/map/regions.json  coarse country and sea areas with Spanish names,
 //                            for the "where you have dived" summary.
@@ -53,7 +53,7 @@ const natural = (name) => {
 const OVERVIEW = { k: 10, weight: 0.018 };
 const LEVELS = [
   { id: "d1", land: "land-50m", countries: "countries-50m", weight: 0.0002, k: 100, size: 30, margin: 0.3, placeRank: 2 },
-  { id: "d2", land: "land-10m", countries: "countries-10m", weight: 0.000004, k: 1000, size: 10, margin: 0.05, placeRank: 6 }
+  { id: "d2", land: "land-10m", countries: "countries-10m", weight: 0.000004, k: 300, size: 10, margin: 0.05, placeRank: 6 }
 ];
 const REGIONS = { k: 20, tolerance: 0.12 };
 
