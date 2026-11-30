@@ -56,9 +56,9 @@ export function maxScale() {
 }
 
 // Never zoomed out past the whole width; on tall, narrow screens (phones) a
-// bit more, so the world is not a thin strip: ~230° fit on a phone.
+// bit more, so the world is not a thin strip: ~310° fit on a phone.
 function minScale(width, height = 0) {
-  return Math.max(width / WORLD_WIDTH, height / (WORLD_HEIGHT * 1.6));
+  return Math.max(width / WORLD_WIDTH, height / (WORLD_HEIGHT * 2.2));
 }
 
 // Keeps the camera inside the world: no zooming out past the whole width and

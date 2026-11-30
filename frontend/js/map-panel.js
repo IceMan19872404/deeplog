@@ -7,6 +7,7 @@ import {
 } from "./map-sites.js?v=20261129-4";
 import { escapeHtml, formatNumber } from "./format.js?v=20261126-2";
 import { countLabel, formatDate } from "./text.js?v=20261126-2";
+import { prefersReducedMotion } from "./motion.js?v=20261121-1";
 
 const depthText = (meters) => (meters === null || meters === undefined ? "sin profundidad" : `${formatNumber(meters)} m`);
 const bandText = (meters) => DEPTH_BANDS[depthBand(meters)]?.label.toLocaleLowerCase("es") || "sin profundidad";
@@ -151,7 +152,7 @@ export function createMapPanel({ container, openDiveDetail }) {
     markListSelection();
     if (from === "list") {
       // On a phone the list sits below the map: bring the map back into view.
-      if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start", behavior: "smooth" });
+      if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
       announce(`${site.description}. Ficha abierta encima del mapa.`);
     }
   }
