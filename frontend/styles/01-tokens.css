@@ -2,11 +2,13 @@
 
 :root {
   --ink: #102a43;
-  --muted: #60768a;
+  /* U3: measured on the painted backgrounds (tinted cards, water, tab
+     bar): #60768a gave 3,1-4,4:1; these give at least 4,5:1. */
+  --muted: #4b6074;
   --paper: #f5fbff;
   --foam: rgba(255, 255, 255, 0.82);
   --aqua: #68d8d6;
-  --aqua-dark: #087f9c;
+  --aqua-dark: #056a83;
   --deep: #107acc;
   --abyss: #142157;
   --line: rgba(16, 42, 67, 0.1);
@@ -35,7 +37,7 @@
   --c-line-6: #d86f61;
   --c-shadow-6: rgba(216, 111, 97, 0.13);
   --c-text-2: #9b3526;
-  --c-bg-12: #107acc;
+  --c-bg-12: #0f63ad;
   --c-line-7: rgba(255, 255, 255, 0.35);
   --c-line-8: #ffffff;
   --c-line-9: #ffc1b7;
@@ -56,7 +58,7 @@
   --c-bg-22: rgba(255, 255, 255, 0.6);
   --c-bg-23: rgba(16, 42, 67, 0.05);
   --c-bg-26: rgba(255, 255, 255, 0.14);
-  --c-bg-27: #68d8d6;
+  --c-bg-27: #0a7a8a;
   --c-shadow-10: rgba(16, 42, 67, 0.18);
   --c-line-14: rgba(8, 127, 156, 0.2);
   --c-bg-30: #a8eeea;
@@ -167,7 +169,7 @@
   --c-line-6: rgba(92, 242, 227, 0.34);
   --c-shadow-6: rgba(0, 0, 0, 0.51);
   --c-text-2: #ef7c6c;
-  --c-bg-12: #1890ed;
+  --c-bg-12: #1a5fb4;
   --c-line-7: rgba(92, 242, 227, 0.145);
   --c-line-8: rgba(92, 242, 227, 0.34);
   --c-line-9: rgba(92, 242, 227, 0.34);
@@ -188,7 +190,7 @@
   --c-bg-22: rgba(11, 25, 40, 0.61);
   --c-bg-23: rgba(232, 243, 255, 0.065);
   --c-bg-26: rgba(11, 25, 40, 0.219);
-  --c-bg-27: #65d7d5;
+  --c-bg-27: #0a7380;
   --c-shadow-10: rgba(0, 0, 0, 0.6);
   --c-line-14: rgba(71, 211, 246, 0.32);
   --c-bg-30: rgba(19, 79, 76, 0.95);
@@ -356,10 +358,15 @@
     var(--bubble-clear) 70%
   );
   --bubble-shadow: 0 0 0 1px var(--bubble-edge), 0 4px 14px var(--bubble-edge);
-  --primary-background: linear-gradient(135deg, #0cbccc 0%, #107acc 100%);
+  /* Deep teal to blue: white text keeps 4,5:1 along the whole gradient (U3;
+     the old #0cbccc start gave 2,6:1). */
+  --primary-background: linear-gradient(135deg, #0a7a8a 0%, #0f63ad 100%);
   --primary-ink: var(--c-text-1);
   --primary-shadow: 0 12px 28px rgba(16, 122, 204, 0.24);
+  /* While loading the label hides and only the spinner shows (E15). */
   --primary-loading-ink: transparent;
+  --primary-spinner-track: var(--c-line-7);
+  --primary-spinner-head: var(--c-line-8);
   --accent-glow: none;
   --last-dive-border: 0;
   --last-dive-background: linear-gradient(145deg, #0f6f97, #142157);
@@ -417,7 +424,8 @@
   --primary-background: var(--accent-strong);
   --primary-ink: var(--on-accent-strong);
   --primary-shadow: var(--glow);
-  --primary-loading-ink: var(--on-accent-strong);
+  --primary-spinner-track: rgba(3, 16, 36, 0.25);
+  --primary-spinner-head: var(--on-accent-strong);
   --accent-glow: var(--glow);
   --last-dive-border: 1px solid var(--line);
   --last-dive-background: linear-gradient(

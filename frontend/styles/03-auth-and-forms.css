@@ -313,8 +313,8 @@
   }
 }
 
-/* Abismo keeps the label: the spinner colours are almost invisible on its
-   aqua button (see --primary-loading-ink). */
+/* While loading only the spinner shows, in colours that suit each theme's
+   button (--primary-spinner-*). */
 .primary-button.is-loading {
   color: var(--primary-loading-ink);
 }
@@ -329,6 +329,11 @@
   border-radius: 50%;
   content: "";
   animation: spin 700ms linear infinite;
+}
+
+.primary-button.is-loading::after {
+  border-color: var(--primary-spinner-track);
+  border-top-color: var(--primary-spinner-head);
 }
 
 .message {

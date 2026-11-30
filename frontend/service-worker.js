@@ -1,9 +1,9 @@
 const CACHE = "deeplog-shell-v19";
 const SHELL = [
   "/", "/index.html",
-  "/styles/01-tokens.css?v=20261126-2",
+  "/styles/01-tokens.css?v=20261129-2",
   "/styles/02-base.css?v=20261126-2",
-  "/styles/03-auth-and-forms.css?v=20261126-2",
+  "/styles/03-auth-and-forms.css?v=20261129-2",
   "/styles/04-account-and-learning.css?v=20261129-1",
   "/styles/05-app-shell.css?v=20261126-2",
   "/styles/06-inicio.css?v=20261129-1",
@@ -14,7 +14,7 @@ const SHELL = [
   "/styles/11-keyframes.css?v=20261123-2",
   "/styles/12-responsive.css?v=20261126-2",
   "/styles/13-reduced-motion.css?v=20261123-2",
-  "/styles/14-sharing-and-insights.css?v=20261126-2",
+  "/styles/14-sharing-and-insights.css?v=20261129-2",
   "/styles/15-theme-abismo.css?v=20261126-2",
   "/styles/16-animations.css?v=20261126-2",
   "/styles/17-dive-number.css?v=20261123-2",
