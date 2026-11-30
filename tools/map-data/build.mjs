@@ -53,7 +53,7 @@ const natural = (name) => {
 const OVERVIEW = { k: 10, weight: 0.018 };
 const LEVELS = [
   { id: "d1", land: "land-50m", countries: "countries-50m", weight: 0.0002, k: 100, size: 30, margin: 0.3, placeRank: 2 },
-  { id: "d2", land: "land-10m", countries: "countries-10m", weight: 0.000004, k: 300, size: 10, margin: 0.05, placeRank: 6 }
+  { id: "d2", land: "land-10m", countries: "countries-10m", weight: 0.000004, k: 300, size: 10, margin: 0.05, placeRank: 8 }
 ];
 const REGIONS = { k: 20, tolerance: 0.12 };
 
