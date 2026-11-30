@@ -22,9 +22,9 @@ const SHELL = [
   "/styles/19-centered-cards.css?v=20261129-1",
   "/js/app.js?v=20261130-3", "/js/api.js?v=20261130-3",
   "/js/dive-form.js?v=20261130-1", "/js/dialogs.js?v=20261126-2",
-  "/js/dive-map.js?v=20261123-2", "/js/tabs.js?v=20261130-3", "/js/theme.js?v=20261123-2", "/js/theme-init.js?v=20261123-2", "/js/dive-profile.js?v=20261126-2", "/js/motion.js?v=20261121-1",
+  "/js/dive-map.js?v=20261129-4", "/js/tabs.js?v=20261130-3", "/js/theme.js?v=20261123-2", "/js/theme-init.js?v=20261123-2", "/js/dive-profile.js?v=20261126-2", "/js/motion.js?v=20261121-1",
   "/fonts/sora-latin-variable.woff2", "/fonts/ibm-plex-mono-latin-400.woff2",
-  "/fonts/ibm-plex-mono-latin-500.woff2", "/fonts/ibm-plex-mono-latin-600.woff2", "/js/world-map-data.js?v=20261030-1",
+  "/fonts/ibm-plex-mono-latin-500.woff2", "/fonts/ibm-plex-mono-latin-600.woff2", "/js/world-map-data.js?v=20261129-4",
   "/js/validation-messages.js?v=20261130-1",
   "/js/client-monitoring.js?v=20261123-2", "/js/format.js?v=20261126-2", "/js/stats-detail.js?v=20261126-2", "/js/dive-pdf.js?v=20261126-2",
   "/js/public-share.js?v=20261130-3", "/assets/deeplog-mark.svg",
@@ -35,6 +35,7 @@ const SHELL = [
   "/js/view-dive-detail.js?v=20261130-3", "/js/view-share.js?v=20261130-3", "/js/view-map.js?v=20261130-3",
   "/js/view-stats.js?v=20261130-3", "/js/view-learning.js?v=20261130-3", "/js/learning-summary.js?v=20261129-1",
   "/js/decimal.js?v=20261130-1", "/js/notice.js?v=20261130-1", "/js/logbook-filters.js?v=20261130-3",
+  "/styles/19-map.css?v=20261129-4", "/js/map-panel.js?v=20261129-4", "/js/map-sites.js?v=20261129-4", "/js/map-regions.js?v=20261129-4", "/js/map-picker.js?v=20261129-4",
   "/manifest.webmanifest"
 ];
 

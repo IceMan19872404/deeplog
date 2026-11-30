@@ -99,7 +99,8 @@ const diveEditor = createDiveEditor({
   handleUnauthorized,
   confirmDiscard,
   onCreated: logbookView.resetPage,
-  onSaved: logbookView.afterSave
+  onSaved: logbookView.afterSave,
+  getMapDives: () => mapView.dives()
 });
 const statsView = createStatsView({
   handleUnauthorized,
