@@ -4,7 +4,7 @@
 // offline copy. Saves and deletions are confirmed through the app-wide notice
 // (notice.js), which is seen from any tab.
 
-import { deleteDive, getDiveFilterOptions, getDives, searchDives } from "./api.js?v=20261129-3";
+import { deleteDive, getDiveFilterOptions, getDives, searchDives } from "./api.js?v=20261130-3";
 import { guardDialogClose } from "./dialogs.js?v=20261126-2";
 import { ownershipLabel } from "./dive-labels.js?v=20261126-2";
 import { formatNumber } from "./format.js?v=20261126-2";
@@ -19,13 +19,13 @@ import {
   isLogbookHash,
   sameFilters,
   withoutFilters
-} from "./logbook-filters.js?v=20261129-3";
+} from "./logbook-filters.js?v=20261130-3";
 import {
   applyOfflineMode,
   readOfflineSnapshot,
   setOffline,
   updateOfflineSnapshot
-} from "./offline.js?v=20261129-3";
+} from "./offline.js?v=20261130-3";
 import { countLabel, escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
 const PAGE_SIZE = 12;

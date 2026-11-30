@@ -7,7 +7,7 @@ import {
   requestPasswordReset,
   resetPassword,
   setToken
-} from "./api.js?v=20261129-3";
+} from "./api.js?v=20261130-3";
 import {
   clearFormErrors,
   formDataToObject,

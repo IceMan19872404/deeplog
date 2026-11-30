@@ -2,8 +2,8 @@
 // module brings ~140 KB of coastline data, so it is imported only when the
 // Mapa tab is shown with dives to place (it stays in the offline shell).
 
-import { getDiveMap } from "./api.js?v=20261129-3";
-import { readOfflineSnapshot, updateOfflineSnapshot } from "./offline.js?v=20261129-3";
+import { getDiveMap } from "./api.js?v=20261130-3";
+import { readOfflineSnapshot, updateOfflineSnapshot } from "./offline.js?v=20261130-3";
 import { formatDate } from "./text.js?v=20261126-2";
 
 function describeDive(dive) {

@@ -3,7 +3,7 @@
 // switch and the start-up route (?share=, ?resetToken= or the session).
 // Each section of the page lives in its own view-*.js module.
 
-import { clearToken, logoutUser, restoreUserSession } from "./api.js?v=20261129-3";
+import { clearToken, logoutUser, restoreUserSession } from "./api.js?v=20261130-3";
 import { initializeClientMonitoring } from "./client-monitoring.js?v=20261123-2";
 import {
   closeAllDialogs,
@@ -19,20 +19,20 @@ import {
   isOffline,
   readOfflineSnapshot,
   setOffline
-} from "./offline.js?v=20261129-3";
-import { TABS, createTabs } from "./tabs.js?v=20261129-3";
+} from "./offline.js?v=20261130-3";
+import { TABS, createTabs } from "./tabs.js?v=20261130-3";
 import { createTheme } from "./theme.js?v=20261123-2";
-import { createAccountView } from "./view-account.js?v=20261130-1";
-import { createAuthView } from "./view-auth.js?v=20261130-1";
-import { createDiveDetail } from "./view-dive-detail.js?v=20261130-1";
-import { createDiveEditor } from "./view-dive-editor.js?v=20261130-1";
+import { createAccountView } from "./view-account.js?v=20261130-3";
+import { createAuthView } from "./view-auth.js?v=20261130-3";
+import { createDiveDetail } from "./view-dive-detail.js?v=20261130-3";
+import { createDiveEditor } from "./view-dive-editor.js?v=20261130-3";
 import { createHomeView } from "./view-home.js?v=20261126-2";
-import { createLearningView } from "./view-learning.js?v=20261129-1";
-import { createLogbookView } from "./view-logbook.js?v=20261130-1";
-import { createMapView } from "./view-map.js?v=20261129-3";
-import { createProfileView } from "./view-profile.js?v=20261130-1";
-import { createShareView } from "./view-share.js?v=20261130-1";
-import { createStatsView } from "./view-stats.js?v=20261129-3";
+import { createLearningView } from "./view-learning.js?v=20261130-3";
+import { createLogbookView } from "./view-logbook.js?v=20261130-3";
+import { createMapView } from "./view-map.js?v=20261130-3";
+import { createProfileView } from "./view-profile.js?v=20261130-3";
+import { createShareView } from "./view-share.js?v=20261130-3";
+import { createStatsView } from "./view-stats.js?v=20261130-3";
 
 initializeClientMonitoring();
 createTheme();
@@ -242,7 +242,7 @@ const shareTokenFromUrl = urlParameters.get("share");
 const resetTokenFromUrl = urlParameters.get("resetToken");
 if (shareTokenFromUrl) {
   // Only share recipients need this module; it stays in the offline shell.
-  import("./public-share.js?v=20261129-3")
+  import("./public-share.js?v=20261130-3")
     .then(({ initializePublicShare }) => {
       const loading = initializePublicShare(shareTokenFromUrl); // swaps the views synchronously
       document.documentElement.removeAttribute("data-boot");
