@@ -1264,7 +1264,7 @@ exportacion y sin conexion).
 
 Fecha: 2026-11-29
 
-Estado: Propuesta (pendiente de que el propietario elija la variante de centrado)
+Estado: Aceptada (variante A, centrado completo, elegida por el propietario el 2026-11-30)
 
 Contexto:
 El propietario pidio que la informacion de los recuadros de todas las
