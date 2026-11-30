@@ -1,4 +1,4 @@
-// Decimal numbers typed by people (TD-043). `type="number"` is not used for
+// Decimal numbers typed by people (TD-044). `type="number"` is not used for
 // them: with a Spanish keyboard Chromium drops the comma, so «9,5» became 95
 // without any error. Numeric fields are plain text fields read by this
 // module, which accepts a comma or a dot and rejects anything else.
@@ -22,7 +22,7 @@
 // read values with `parseDecimal(text).value`; fields are filled with
 // `formatDecimalInput(value)`.
 
-import { fieldReference } from "./validation-messages.js?v=20261129-2";
+import { fieldReference } from "./validation-messages.js?v=20261130-1";
 
 // Hyphen-minus, minus sign (U+2212), figure dash, en and em dash, small and
 // full-width hyphen-minus: phone keyboards and copied text use all of them.

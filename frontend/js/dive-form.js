@@ -1,4 +1,4 @@
-import { formatDecimalInput } from "./decimal.js?v=20261129-2";
+import { formatDecimalInput } from "./decimal.js?v=20261130-1";
 
 // Numbers are shown as a person types them in Spanish («9,5»), see decimal.js.
 const numericDiveFields = new Set([

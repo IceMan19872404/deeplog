@@ -1,4 +1,4 @@
-// The app-wide notice (TD-043): one status region outside the tab panels, so
+// The app-wide notice (TD-044): one status region outside the tab panels, so
 // a confirmation such as «Inmersión añadida a tu bitácora.» is seen and read
 // whatever tab is open (Modern Web Guidance «persistent-toast-notifications»).
 //

@@ -2,7 +2,7 @@
 // an optional password and expiry, get the link and its QR, and revoke links.
 
 import { createDiveShare, getDiveShares, revokeDiveShare } from "./api.js?v=20261126-2";
-import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261129-2";
+import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261130-1";
 import { escapeHtml } from "./text.js?v=20261126-2";
 
 const STATUS_LABELS = { active: "Activo", expired: "Caducado", revoked: "Revocado" };
