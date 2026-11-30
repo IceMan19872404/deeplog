@@ -1,9 +1,10 @@
 # Pendientes y errores de DeepLog
 
-Última actualización: 26 de noviembre de 2026, durante la revisión general del
-código (rama `revision/integracion`).
+Última actualización: 30 de noviembre de 2026, con los arreglos rápidos de
+usabilidad (rama `arreglo/usabilidad-rapida`). Antes: revisión general del
+código del 26 de noviembre (rama `revision/integracion`).
 
-Hay tres partes: los errores corregidos en esta revisión, que conviene repasar,
+Hay estas partes: los errores corregidos en esta revisión, que conviene repasar,
 los errores conocidos que siguen sin corregir y las mejoras pendientes.
 
 ---
@@ -22,6 +23,23 @@ los errores conocidos que siguen sin corregir y las mejoras pendientes.
 | C8 | Al superar el límite de avisos de error, el servidor respondía en HTML en lugar del formato JSON documentado. | `backend/src/routes/telemetry.routes.js` | Baja |
 | C9 | Si fallaba una respuesta que ya había empezado a enviarse, el registro mostraba un error desordenado. | `error.middleware.js` | Baja |
 | C10 | Si el navegador bloqueaba el almacenamiento local, al cerrar sesión no aparecía la pantalla de acceso. | `frontend/js/offline.js` (antes en `app.js`) | Baja |
+
+---
+
+## 1 bis. Resueltos en los arreglos rápidos de usabilidad (TD-044)
+
+Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
+29 de noviembre de 2026 (ids U del informe).
+
+| # | Qué pasaba | Arreglo |
+|---|------------|---------|
+| U1 | **La coma decimal se perdía**: «9,5» m se guardaba como 95 m sin avisar. | Campos de texto con `js/decimal.js` (coma o punto, rechaza lo ambiguo, mensajes con unidad). |
+| U3 | Contraste insuficiente en Superficie (botón principal 2,6–3,1:1, círculos de «Recientes» 2,2–2,7:1, `--muted` 3,1–4,4:1). | Tokens de `01-tokens.css`; todo ≥ 4,5:1 medido sobre los píxeles reales. |
+| E15 | En Abismo, el botón principal mientras carga mantenía el texto y el indicador casi no se veía. | Texto oculto en los dos temas e indicador oscuro en Abismo (`--primary-spinner-*`). |
+| U5 | Al guardar desde Inicio no había confirmación visible. | Aviso global (`js/notice.js`) fuera de las pestañas. |
+| U10 | En la última página, «Siguiente» se desactivaba y el foco caía en `body`. | El foco va a la primera tarjeta de la página nueva. |
+| U12 | `#share-link` no tenía nombre accesible. | `aria-label="Enlace privado"`. |
+| U18b | «Editar» y «Eliminar» de las tarjetas sin contexto para lectores. | Su nombre incluye el de la inmersión. |
 
 ---
 
@@ -70,11 +88,6 @@ los errores conocidos que siguen sin corregir y las mejoras pendientes.
   Safari y Firefox. Está en `api.js`, en `downloadAccountExport`.
 - **E13.** Las capturas de comparación del tema Superficie en móvil no siempre
   salen idénticas: hay diferencias mínimas de antialiasing.
-- **E15. Botón principal mientras carga en Abismo.** El texto sigue visible y
-  el indicador de carga casi no se ve sobre el aguamarina. Hay que elegir
-  colores para el indicador en Abismo y después ocultar el texto, como en
-  Superficie. Ahora mismo se mantiene a propósito con
-  `--primary-loading-ink` (`01-tokens.css`).
 - **E16.** En móvil, la regla que daba 120 px de margen inferior al contenido
   nunca se aplicaba, porque ganaba otra de 80 px. Se ha eliminado sin cambiar
   nada visible. Si se quieren de verdad los 120 px, hay que añadirla en
@@ -103,6 +116,12 @@ los errores conocidos que siguen sin corregir y las mejoras pendientes.
 - **M4. Escala de texto del sistema al 200 %:** revisar que todo se lea y que
   nada se corte.
 - **M5. Probar en un iPhone real** el signo menos de las coordenadas y que la
-  pantalla no se amplíe al enfocar un campo.
+  pantalla no se amplíe al enfocar un campo. Con TD-044 conviene probar
+  también en Safari/iOS, Chrome/Android y Firefox los teclados de
+  `inputmode="decimal"` y `"numeric"` (coma o punto según el idioma).
+- **M7. Pendientes del análisis de usabilidad** que no entraron en los
+  arreglos rápidos: «Crear cuenta» y «He olvidado mi contraseña» ya superan
+  4,5:1 por los tokens, pero quedan U2 (búsqueda, en curso en otra rama), U4,
+  U6–U9, U11, U13–U17, U18, U19–U30 del informe.
 - **M6.** Usar el ayudante `withTransaction` también en
   `backend/scripts/seed-demo-dives.js`.
