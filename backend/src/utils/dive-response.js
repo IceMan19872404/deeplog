@@ -121,7 +121,10 @@ function toMapPointResponse(dive) {
     date: toDateOnly(dive.dive_date),
     latitude: Number(dive.latitude),
     longitude: Number(dive.longitude),
-    precision: dive.location_precision
+    precision: dive.location_precision,
+    // For the map's site summary and filters (depth range, dive centre).
+    maxDepthMeters: Number(dive.max_depth_meters),
+    diveCenter: dive.dive_center
   };
 }
 

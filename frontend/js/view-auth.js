@@ -7,7 +7,7 @@ import {
   requestPasswordReset,
   resetPassword,
   setToken
-} from "./api.js?v=20261126-2";
+} from "./api.js?v=20261130-3";
 import {
   clearFormErrors,
   formDataToObject,
@@ -17,7 +17,7 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261130-2";
+} from "./forms.js?v=20261202-1";
 
 function passwordConfirmationErrors(form) {
   const password = form.elements.password;

@@ -13,8 +13,10 @@ export const TABS = [
 
 export const DEFAULT_TAB = TABS[0].id;
 
+// A section may carry its own query after "?" (#/inmersiones?q=medes, see
+// logbook-filters.js); it does not change the section.
 export function tabFromHash(hash = "") {
-  const match = /^#\/([a-z]+)\/?$/.exec(hash);
+  const match = /^#\/([a-z]+)\/?(?:\?.*)?$/.exec(hash);
   const id = match?.[1];
   return TABS.some((tab) => tab.id === id) ? id : DEFAULT_TAB;
 }
@@ -55,9 +57,14 @@ export function createTabs({ root = document, onChange = () => {} } = {}) {
     if (previous !== id) onChange(id, previous);
   }
 
-  function handleHashChange() {
+  // A new query on the same section (a logbook filter, Back/Forward between
+  // searches) keeps focus where it is; the section handles it.
+  function handleHashChange(event) {
     if (!isTabHash(location.hash)) return;
-    show(tabFromHash(location.hash), { focus: true });
+    const id = tabFromHash(location.hash);
+    const oldHash = event?.oldURL ? new URL(event.oldURL).hash : "";
+    const queryOnly = id === current && (location.hash.includes("?") || oldHash.includes("?"));
+    show(id, { focus: !queryOnly });
   }
 
   window.addEventListener("hashchange", handleHashChange);

@@ -1,33 +1,31 @@
-// Mapa: the private world map of dive locations (TD-030, TD-033). The map
-// module brings ~140 KB of coastline data, so it is imported only when the
-// Mapa tab is shown with dives to place (it stays in the offline shell).
+// Mapa: the private map of dive sites (TD-030, TD-033, TD-047). The map, its
+// site list and its Natural Earth data are imported only when the Mapa tab is
+// shown with dives to place (they stay in the offline shell), so the app's
+// start-up does not pay for them.
 
-import { getDiveMap } from "./api.js?v=20261126-2";
-import { readOfflineSnapshot, updateOfflineSnapshot } from "./offline.js?v=20261130-2";
-import { formatDate } from "./text.js?v=20261126-2";
-
-function describeDive(dive) {
-  const precision = dive.precision === "approximate" ? "ubicación aproximada" : "ubicación exacta privada";
-  return `${dive.name} · ${formatDate(dive.date)} · ${precision}`;
-}
+import { getDiveMap } from "./api.js?v=20261130-3";
+import { readOfflineSnapshot, updateOfflineSnapshot } from "./offline.js?v=20261202-1";
 
 // `isVisible()` tells whether the Mapa tab is on screen; `priority()` the
 // fetch priority for its data.
 export function createMapView({ getUser, handleUnauthorized, openDiveDetail, isVisible, priority }) {
   const container = document.querySelector("#dive-map");
   const status = document.querySelector("#map-status");
-  let map = null;
+  let panel = null;
   let pending = null; // dives waiting to be drawn when the tab is shown
+  let latest = [];
 
   function render(dives = []) {
+    latest = dives;
     if (!dives.length) {
       pending = null;
-      map?.update([]);
-      container.innerHTML = '<p class="map-empty">Añade coordenadas a una inmersión para situarla en tu mapa privado.</p>';
-      container.setAttribute("aria-label", "Sin ubicaciones registradas");
+      panel?.update([]);
+      if (!panel) {
+        container.innerHTML = '<p class="map-empty">Añade coordenadas a una inmersión para situarla en tu mapa privado.</p>';
+        container.setAttribute("aria-label", "Sin ubicaciones registradas");
+      }
       return;
     }
-    container.setAttribute("aria-label", `Mapa con ${dives.length} ubicaciones de inmersión registradas`);
     pending = dives;
     if (isVisible()) draw();
   }
@@ -35,9 +33,9 @@ export function createMapView({ getUser, handleUnauthorized, openDiveDetail, isV
   async function draw() {
     if (!pending) return;
     try {
-      if (!map) {
-        const { createDiveMap } = await import("./dive-map.js?v=20261123-2");
-        map ||= createDiveMap(container, { onSelect: openDiveDetail, describe: describeDive });
+      if (!panel) {
+        const { createMapPanel } = await import("./map-panel.js?v=20261130-4");
+        panel ||= createMapPanel({ container, openDiveDetail });
       }
     } catch (_error) {
       status.textContent = "No se pudo cargar el mapa. Inténtalo de nuevo más tarde.";
@@ -45,7 +43,7 @@ export function createMapView({ getUser, handleUnauthorized, openDiveDetail, isV
     }
     // Another call may have drawn these dives while the module loaded.
     if (!pending) return;
-    map.update(pending);
+    panel.update(pending);
     pending = null;
   }
 
@@ -65,5 +63,6 @@ export function createMapView({ getUser, handleUnauthorized, openDiveDetail, isV
     }
   }
 
-  return { load, draw };
+  // The dives with a location, for the editor's "Elegir en el mapa".
+  return { load, draw, dives: () => latest };
 }

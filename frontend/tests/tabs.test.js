@@ -6,6 +6,7 @@ import { DEFAULT_TAB, TABS, createTabs, hashForTab, isTabHash, tabFromHash } fro
 test("each section has its own address and unknown ones fall back to Inicio", () => {
   assert.equal(tabFromHash("#/mapa"), "mapa");
   assert.equal(tabFromHash("#/perfil/"), "perfil");
+  assert.equal(tabFromHash("#/inmersiones?q=medes&photos=1"), "inmersiones");
   assert.equal(tabFromHash("#/no-existe"), DEFAULT_TAB);
   assert.equal(tabFromHash(""), DEFAULT_TAB);
   assert.equal(hashForTab("estadisticas"), "#/estadisticas");
@@ -45,6 +46,35 @@ test("focusCurrent moves focus to the current panel heading and keeps the route"
     assert.deepEqual(focused, ["perfil"]);
     assert.deepEqual(changes, ["perfil"]);
     assert.equal(location.hash, "#/perfil");
+  } finally {
+    delete globalThis.window;
+    delete globalThis.location;
+  }
+});
+
+test("a new query on the same section does not move focus to its heading", () => {
+  const focused = [];
+  const heading = (id) => ({ setAttribute() {}, focus: () => focused.push(id) });
+  const panels = TABS.map(({ id }) => ({ dataset: { tabPanel: id }, hidden: false, querySelector: () => heading(id) }));
+  const links = TABS.map(({ id }) => ({ dataset: { tabLink: id }, setAttribute() {}, removeAttribute() {} }));
+  const root = { querySelectorAll: (selector) => (selector.includes("link") ? links : panels) };
+  let onHashChange;
+  globalThis.window = { addEventListener: (_type, handler) => { onHashChange = handler; }, scrollTo() {} };
+  globalThis.location = { hash: "#/inmersiones" };
+  try {
+    createTabs({ root }).start();
+    const go = (hash, oldHash) => {
+      location.hash = hash;
+      onHashChange({ oldURL: `https://deeplog.test/${oldHash}` });
+    };
+    go("#/inmersiones?q=medes", "#/inmersiones");
+    go("#/inmersiones", "#/inmersiones?q=medes");
+    assert.deepEqual(focused, []);
+    go("#/inmersiones/", "#/inmersiones");
+    assert.deepEqual(focused, ["inmersiones"]);
+    go("#/mapa", "#/inmersiones/");
+    go("#/inmersiones?near=1,2,3", "#/mapa");
+    assert.deepEqual(focused, ["inmersiones", "mapa", "inmersiones"]);
   } finally {
     delete globalThis.window;
     delete globalThis.location;

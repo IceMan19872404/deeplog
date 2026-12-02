@@ -54,6 +54,10 @@ async function listDives(userId, filters) {
   };
 }
 
+async function getFilterOptions(userId) {
+  return diveRepository.findFilterOptions(userId);
+}
+
 async function getDiveStats(userId) {
   return diveRepository.getStatsByUserId(userId);
 }
@@ -116,6 +120,7 @@ module.exports = {
   createDive,
   getDive,
   listDives,
+  getFilterOptions,
   getDiveStats,
   getDiveMap,
   getDiveInsights,

@@ -765,11 +765,42 @@
             }
           },
           {
+            "name": "q",
+            "in": "query",
+            "description": "Words searched in the name, centre, comments and buddies, ignoring case and accents; every word must match",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
             "name": "diveCenter",
             "in": "query",
+            "description": "Partial, case-insensitive match on the centre",
             "schema": {
               "type": "string",
               "maxLength": 120
+            }
+          },
+          {
+            "name": "center",
+            "in": "query",
+            "description": "Exact centre, ignoring case and accents",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "buddy",
+            "in": "query",
+            "description": "Exact buddy name, ignoring case and accents",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
             }
           },
           {
@@ -789,6 +820,74 @@
               "exclusiveMinimum": 0,
               "maximum": 150
             }
+          },
+          {
+            "name": "minDuration",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            }
+          },
+          {
+            "name": "maxDuration",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            }
+          },
+          {
+            "name": "hasPhotos",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false",
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "hasReflection",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false",
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "description": "<latitude>,<longitude>,<radius km>: only dives with a location within that great-circle distance",
+            "schema": {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,\\d+(\\.\\d+)?$"
+            },
+            "example": "42.04,3.22,10"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "date-desc",
+                "date-asc",
+                "depth-desc",
+                "duration-desc"
+              ],
+              "default": "date-desc"
+            }
           }
         ],
         "responses": {
@@ -804,6 +903,38 @@
           },
           "400": {
             "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/dives/filter-options": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "Dives"
+        ],
+        "operationId": "getDiveFilterOptions",
+        "summary": "List the centres and buddies used in the user's dives",
+        "responses": {
+          "200": {
+            "description": "Values for the logbook filters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterOptionsEnvelope"
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -2813,12 +2944,69 @@
                 "type": "integer"
               },
               "total": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Dives that match the filters"
               },
               "totalPages": {
                 "type": "integer"
+              },
+              "logbookTotal": {
+                "type": "integer",
+                "description": "Every dive of the user, whatever the filters"
               }
             }
+          }
+        }
+      },
+      "FilterOptionsEnvelope": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "filterOptions"
+            ],
+            "properties": {
+              "filterOptions": {
+                "type": "object",
+                "required": [
+                  "centers",
+                  "buddies"
+                ],
+                "properties": {
+                  "centers": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/FilterOption"
+                    }
+                  },
+                  "buddies": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/FilterOption"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "FilterOption": {
+        "type": "object",
+        "required": [
+          "name",
+          "total"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
           }
         }
       },
@@ -2830,7 +3018,9 @@
           "date",
           "latitude",
           "longitude",
-          "precision"
+          "precision",
+          "maxDepthMeters",
+          "diveCenter"
         ],
         "properties": {
           "id": {
@@ -2858,6 +3048,16 @@
             "enum": [
               "exact",
               "approximate"
+            ]
+          },
+          "maxDepthMeters": {
+            "type": "number",
+            "minimum": 0
+          },
+          "diveCenter": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         }

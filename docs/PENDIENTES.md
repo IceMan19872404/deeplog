@@ -107,6 +107,12 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
 
 ## 3. Mejoras pendientes
 
+> **U2 resuelto** (informe de usabilidad): la bitácora ya tiene buscador,
+> filtros (fecha, profundidad, duración, centro, compañero, fotos, reflexión y
+> cercanía), orden y 12 inmersiones por página, guardados en la dirección
+> (TD-045). También se ha quitado el botón «Actualizar» (X-1 del análisis
+> experto).
+
 - **M1. Consumo de aire por minuto y su evolución.** Está aparcado en la rama
   `feature/consumo-aire`. Falta decidir cómo obtener la profundidad media,
   porque el Cressi Leonardo no la registra: un campo opcional con una
@@ -125,3 +131,18 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
   U6–U9, U11, U13–U17, U18, U19–U30 del informe.
 - **M6.** Usar el ayudante `withTransaction` también en
   `backend/scripts/seed-demo-dives.js`.
+
+### Del mapa (TD-047, rama `mejora/mapa-privado`)
+- **M7.** El enlace «Ver en la bitácora» usa el contrato
+  `#/inmersiones?near=<lat>,<lng>,<km>`; hasta que se fusione el filtro de la
+  bitácora, el router de `main` no reconoce la dirección con parámetros.
+- **M8.** El mapa no da la vuelta al mundo en horizontal: un sitio a ambos
+  lados del antimeridiano (Fiyi, Tonga) se ve en los dos extremos.
+- **M9.** Natural Earth 1:10m no tiene islotes pequeños (las Medes, por
+  ejemplo) y el zoom se para en ~130 m por píxel. Más detalle exigiría
+  teselas vectoriales propias (TD-033).
+- **M10.** `regions.json` pesa 71 KB comprimido; se podría dividir por zonas
+  y cargar solo las de los sitios del buceador.
+- **M11.** En móvil el mapa captura el arrastre (`touch-action: none`): para
+  desplazar la página hay que tocar fuera del mapa. Probar en un teléfono real
+  el pellizco y valorar el gesto de dos dedos.

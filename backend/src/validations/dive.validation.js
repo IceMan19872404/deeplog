@@ -129,15 +129,52 @@ const divePhotoIdSchema = z
   })
   .strict();
 
+const listSorts = ["date-desc", "date-asc", "depth-desc", "duration-desc"];
+
+// "true"/"1" and "false"/"0"; anything else is a validation error.
+const queryBoolean = z
+  .enum(["true", "false", "1", "0"])
+  .transform((value) => value === "true" || value === "1");
+
+// near=<lat>,<lng>,<km>: dives within that radius of the point.
+const nearSchema = z
+  .string()
+  .trim()
+  .regex(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?,\d+(\.\d+)?$/, "near must be <lat>,<lng>,<km>")
+  .transform((value) => {
+    const [latitude, longitude, radiusKm] = value.split(",").map(Number);
+    return { latitude, longitude, radiusKm };
+  })
+  .refine(({ latitude }) => latitude >= -90 && latitude <= 90, "near latitude must be between -90 and 90")
+  .refine(({ longitude }) => longitude >= -180 && longitude <= 180, "near longitude must be between -180 and 180")
+  .refine(({ radiusKm }) => radiusKm > 0 && radiusKm <= 20000, "near radius must be between 0 and 20000 km");
+
+function orderedRange(minKey, maxKey) {
+  return [
+    (query) => query[minKey] === undefined || query[maxKey] === undefined || query[minKey] <= query[maxKey],
+    { message: `${minKey} cannot be greater than ${maxKey}`, path: [minKey] }
+  ];
+}
+
 const listDivesSchema = z
   .object({
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
+    q: z.string().trim().min(1).max(100).optional(),
     dateFrom: diveDateSchema.optional(),
     dateTo: diveDateSchema.optional(),
+    // Partial match, kept for existing clients; `center` is the exact one.
     diveCenter: z.string().trim().min(1).max(120).optional(),
+    center: z.string().trim().min(1).max(120).optional(),
+    buddy: z.string().trim().min(1).max(80).optional(),
     minDepth: z.coerce.number().positive().max(150).optional(),
-    maxDepth: z.coerce.number().positive().max(150).optional()
+    maxDepth: z.coerce.number().positive().max(150).optional(),
+    minDuration: z.coerce.number().int().min(1).max(300).optional(),
+    maxDuration: z.coerce.number().int().min(1).max(300).optional(),
+    hasPhotos: queryBoolean.optional(),
+    hasReflection: queryBoolean.optional(),
+    near: nearSchema.optional(),
+    sort: z.enum(listSorts).default("date-desc")
   })
   .strict()
   .refine(
@@ -147,16 +184,8 @@ const listDivesSchema = z
       path: ["dateFrom"]
     }
   )
-  .refine(
-    (query) =>
-      query.minDepth === undefined ||
-      query.maxDepth === undefined ||
-      query.minDepth <= query.maxDepth,
-    {
-      message: "minDepth cannot be greater than maxDepth",
-      path: ["minDepth"]
-    }
-  );
+  .refine(...orderedRange("minDepth", "maxDepth"))
+  .refine(...orderedRange("minDuration", "maxDuration"));
 
 const configurationMemorySchema = z.object({
   waterType: z.enum(waterTypes).optional(),
@@ -175,5 +204,6 @@ module.exports = {
   diveIdSchema,
   divePhotoIdSchema,
   listDivesSchema,
+  listSorts,
   configurationMemorySchema
 };

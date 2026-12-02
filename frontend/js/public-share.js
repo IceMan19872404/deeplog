@@ -1,4 +1,4 @@
-import { getPublicDive, getPublicPhotoBlob, unlockPublicDive } from "./api.js?v=20261126-2";
+import { getPublicDive, getPublicPhotoBlob, unlockPublicDive } from "./api.js?v=20261130-3";
 import {
   cylinderSummary,
   formatCalendarDate,
@@ -6,7 +6,7 @@ import {
   suitSummary,
   waterSummary
 } from "./format.js?v=20261126-2";
-import { conditionFacts } from "./conditions.js?v=20261130-2";
+import { conditionFacts } from "./conditions.js?v=20261202-1";
 
 // Read-only page for a share link (?share=<token>, TD-020). The API only
 // returns the fields the owner chose to share, so each optional block is

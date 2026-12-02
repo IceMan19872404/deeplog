@@ -3,14 +3,14 @@
 // switch and the start-up route (?share=, ?resetToken= or the session).
 // Each section of the page lives in its own view-*.js module.
 
-import { clearToken, logoutUser, restoreUserSession } from "./api.js?v=20261126-2";
+import { clearToken, logoutUser, restoreUserSession } from "./api.js?v=20261130-3";
 import { initializeClientMonitoring } from "./client-monitoring.js?v=20261123-2";
 import {
   closeAllDialogs,
   createConfirmDialog,
   installLightDismissFallback
 } from "./dialogs.js?v=20261126-2";
-import { installFormBehaviour } from "./forms.js?v=20261130-2";
+import { installFormBehaviour } from "./forms.js?v=20261202-1";
 import { createMotionPreference } from "./motion.js?v=20261121-1";
 import { createNotice } from "./notice.js?v=20261130-1";
 import {
@@ -19,20 +19,20 @@ import {
   isOffline,
   readOfflineSnapshot,
   setOffline
-} from "./offline.js?v=20261130-2";
-import { TABS, createTabs } from "./tabs.js?v=20261129-1";
+} from "./offline.js?v=20261202-1";
+import { TABS, createTabs } from "./tabs.js?v=20261130-3";
 import { createTheme } from "./theme.js?v=20261123-2";
-import { createAccountView } from "./view-account.js?v=20261130-2";
-import { createAuthView } from "./view-auth.js?v=20261130-2";
-import { createDiveDetail } from "./view-dive-detail.js?v=20261130-2";
-import { createDiveEditor } from "./view-dive-editor.js?v=20261130-2";
+import { createAccountView } from "./view-account.js?v=20261202-1";
+import { createAuthView } from "./view-auth.js?v=20261202-1";
+import { createDiveDetail } from "./view-dive-detail.js?v=20261202-1";
+import { createDiveEditor } from "./view-dive-editor.js?v=20261202-1";
 import { createHomeView } from "./view-home.js?v=20261126-2";
-import { createLearningView } from "./view-learning.js?v=20261130-2";
-import { createLogbookView } from "./view-logbook.js?v=20261130-2";
-import { createMapView } from "./view-map.js?v=20261130-2";
-import { createProfileView } from "./view-profile.js?v=20261130-2";
-import { createShareView } from "./view-share.js?v=20261130-2";
-import { createStatsView } from "./view-stats.js?v=20261130-2";
+import { createLearningView } from "./view-learning.js?v=20261202-1";
+import { createLogbookView } from "./view-logbook.js?v=20261202-1";
+import { createMapView } from "./view-map.js?v=20261202-1";
+import { createProfileView } from "./view-profile.js?v=20261202-1";
+import { createShareView } from "./view-share.js?v=20261202-1";
+import { createStatsView } from "./view-stats.js?v=20261202-1";
 
 initializeClientMonitoring();
 createTheme();
@@ -79,10 +79,7 @@ const detailView = createDiveDetail({
   getUser,
   handleUnauthorized,
   confirmDeleteReflection,
-  onReflectionChanged: () => {
-    statsView.loadInsights();
-    learningView.refresh();
-  },
+  onReflectionChanged: () => Promise.all([statsView.loadInsights(), learningView.refresh(), logbookView.reflectionChanged()]),
   onFillFromNotes: (diveId) => diveEditor.openEdit(diveId, { fillFromNotes: true })
 });
 createShareView({ getDive: () => detailView.dive, getProfile: () => profileView.profile, handleUnauthorized });
@@ -103,7 +100,8 @@ const diveEditor = createDiveEditor({
   handleUnauthorized,
   confirmDiscard,
   onCreated: logbookView.resetPage,
-  onSaved: logbookView.afterSave
+  onSaved: logbookView.afterSave,
+  getMapDives: () => mapView.dives()
 });
 const statsView = createStatsView({
   handleUnauthorized,
@@ -127,7 +125,7 @@ async function loadDashboardData() {
   await Promise.all([profileView.load(), statsView.loadStats(), statsView.loadInsights(), logbookView.load(), mapView.load()]);
 }
 
-// After a change or «Actualizar»: everything, Aprendizaje included (it loads
+// After a change: everything, Aprendizaje included (it loads
 // on its own the first time its tab is opened).
 function reloadDashboardData() {
   learningView.refresh();
@@ -234,7 +232,6 @@ document.querySelector(".skip-link")?.addEventListener("click", (event) => {
   tabs.focusCurrent();
 });
 document.querySelector("#logout-button").addEventListener("click", logout);
-document.querySelector("#refresh-button").addEventListener("click", reloadDashboardData);
 installLightDismissFallback(document.querySelectorAll('dialog[closedby="any"]'));
 
 const urlParameters = new URLSearchParams(location.search);
@@ -242,7 +239,7 @@ const shareTokenFromUrl = urlParameters.get("share");
 const resetTokenFromUrl = urlParameters.get("resetToken");
 if (shareTokenFromUrl) {
   // Only share recipients need this module; it stays in the offline shell.
-  import("./public-share.js?v=20261130-2")
+  import("./public-share.js?v=20261202-1")
     .then(({ initializePublicShare }) => {
       const loading = initializePublicShare(shareTokenFromUrl); // swaps the views synchronously
       document.documentElement.removeAttribute("data-boot");

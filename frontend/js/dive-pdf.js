@@ -8,7 +8,7 @@ import {
   suitSummary,
   waterSummary
 } from "./format.js?v=20261126-2";
-import { conditionFacts } from "./conditions.js?v=20261130-2";
+import { conditionFacts } from "./conditions.js?v=20261202-1";
 
 function equipmentLabel(value) {
   if (value === "owned") return "Material propio";

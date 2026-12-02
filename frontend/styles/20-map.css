@@ -1,0 +1,1249 @@
+/* Mapa tab (TD-033, TD-047): filters, map stage with its controls, labels, pins and site card, legend, site list and travel summary, and the location picker dialog. */
+
+.map-panel {
+  container-type: inline-size;
+  padding: clamp(18px, 4vw, 42px);
+  border: 1px solid var(--c-line-31);
+  border-radius: 32px;
+  background: var(--c-bg-78);
+  box-shadow: var(--shadow);
+}
+
+/* Filters --------------------------------------------------------------- */
+.map-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: end;
+  margin: 0 0 14px;
+}
+.map-filters[hidden] {
+  display: none;
+}
+.map-filters label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.map-filters select {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--c-bg-9);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+}
+.map-filters label:last-of-type select {
+  max-width: min(100%, 16rem);
+}
+.map-filters .text-button {
+  min-height: 40px;
+}
+.map-filter-summary {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+/* Layout: map and list side by side when there is room, list below otherwise. */
+.map-layout {
+  display: grid;
+  gap: 18px;
+}
+@container (width >= 54rem) {
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    align-items: start;
+  }
+  .map-site-list {
+    max-height: min(52vh, 520px);
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (min-width: 1100px) {
+    .map-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+      align-items: start;
+    }
+  }
+}
+.map-stage {
+  position: relative;
+  min-width: 0;
+  scroll-margin-top: 80px;
+}
+
+/* Map ------------------------------------------------------------------- */
+.dive-map {
+  position: relative;
+  overflow: hidden;
+  /* The map has its own tab: let it use the screen. */
+  min-height: clamp(340px, 58vh, 620px);
+  border: 1px solid var(--c-line-32);
+  border-radius: 24px;
+  background: linear-gradient(160deg, var(--c-bg-79), var(--c-bg-80) 55%, var(--c-bg-81));
+}
+.map-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  cursor: grab;
+  /* The map handles drags and pinches itself. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.map-surface.is-dragging {
+  cursor: grabbing;
+}
+/* While dragging, the layers slide as composited images until the redraw. */
+.map-surface.is-dragging > :is(.map-canvas, .map-labels, .map-markers) {
+  will-change: transform;
+}
+.map-surface:focus-visible {
+  outline: 3px solid var(--map-selected);
+  outline-offset: -3px;
+}
+.map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.map-land {
+  fill: var(--c-bg-82);
+  stroke: var(--c-line-33);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.map-border {
+  fill: none;
+  stroke: var(--map-border-line);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.map-graticule {
+  fill: none;
+  stroke: var(--c-line-34);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.map-labels,
+.map-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.map-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  color: var(--map-label-land);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--map-label-halo), 0 0 3px var(--map-label-halo);
+}
+.map-label.is-sea,
+.map-label.is-ocean {
+  color: var(--map-label-sea);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.map-label.is-ocean {
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.map-label.is-country {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.map-label.is-place {
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.map-label.is-place::before {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+  content: "";
+}
+
+/* Pins: size = dives at the site, fill = depth band (with the band's own ink
+   for the number), double ring = several sites grouped at this zoom. */
+.map-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  place-items: center;
+  border: 2px solid var(--map-pin-ring);
+  border-radius: 50%;
+  background: var(--map-band-none);
+  box-shadow: 0 4px 12px var(--c-shadow-21);
+  color: var(--map-band-ink-3);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  forced-color-adjust: none;
+}
+.map-pin[data-size="1"] { width: 32px; height: 32px; font-size: 0.82rem; }
+.map-pin[data-size="2"] { width: 38px; height: 38px; font-size: 0.88rem; }
+.map-pin[data-size="3"] { width: 44px; height: 44px; font-size: 0.94rem; }
+.map-pin[data-band="0"], .map-swatch[data-band="0"] { background: var(--map-band-0); color: var(--map-band-ink-0); }
+.map-pin[data-band="1"], .map-swatch[data-band="1"] { background: var(--map-band-1); color: var(--map-band-ink-1); }
+.map-pin[data-band="2"], .map-swatch[data-band="2"] { background: var(--map-band-2); color: var(--map-band-ink-2); }
+.map-pin[data-band="3"], .map-swatch[data-band="3"] { background: var(--map-band-3); color: var(--map-band-ink-3); }
+.map-pin.is-group {
+  box-shadow: 0 0 0 3px var(--map-band-none), 0 0 0 5px var(--map-pin-ring), 0 4px 12px var(--c-shadow-21);
+  cursor: zoom-in;
+}
+.map-pin.is-selected {
+  z-index: 3;
+  outline: 3px solid var(--map-selected);
+  outline-offset: 2px;
+}
+.map-pin:focus-visible {
+  z-index: 4;
+  outline: 3px solid var(--map-selected);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .map-pin:hover {
+    z-index: 2;
+    filter: brightness(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-pin {
+    transition: outline-offset 160ms ease;
+  }
+}
+
+.map-crosshair,
+.map-picked {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.map-crosshair {
+  display: none;
+}
+.map-picker-map .map-surface:focus-visible .map-crosshair {
+  display: block;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--map-selected);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.map-picked {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--map-pin-ring);
+  border-radius: 50% 50% 50% 0;
+  background: var(--map-selected);
+  box-shadow: 0 4px 12px var(--c-shadow-21);
+  transform: translate(-50%, -100%) rotate(-45deg);
+  transform-origin: 50% 100%;
+  forced-color-adjust: none;
+}
+.map-picked[hidden] {
+  display: none;
+}
+
+/* Controls and scale bar */
+.map-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.map-control {
+  display: grid;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--c-line-4);
+  border-radius: 12px;
+  background: var(--c-bg-9);
+  box-shadow: 0 4px 12px var(--c-shadow-23);
+  color: var(--abyss);
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.map-control[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.map-control:focus-visible {
+  outline: 3px solid var(--map-selected);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .map-control:not([aria-disabled="true"]):hover {
+    background: var(--c-bg-36);
+  }
+}
+.map-scale {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  display: grid;
+  gap: 2px;
+  color: var(--map-label-land);
+  font-size: 0.72rem;
+  font-weight: 600;
+  pointer-events: none;
+  text-shadow: 0 0 3px var(--map-label-halo);
+}
+.map-scale span:first-child {
+  height: 6px;
+  border: 2px solid currentColor;
+  border-top: 0;
+}
+.map-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 30px;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Site card ------------------------------------------------------------- */
+.map-card {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  width: min(330px, calc(100% - 76px));
+  /* Inside the map (the stage also holds the legend below it). */
+  max-height: calc(clamp(340px, 58vh, 620px) - 24px);
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid var(--c-line-4);
+  border-radius: 20px;
+  background: var(--c-bg-36);
+  box-shadow: 0 12px 30px var(--c-shadow-22);
+  overscroll-behavior: contain;
+}
+.map-card[hidden] {
+  display: none;
+}
+/* Narrow maps (phones): the card goes below the map instead of covering it. */
+@container (width < 34rem) {
+  .map-card {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin-top: 12px;
+    box-shadow: none;
+  }
+}
+.map-card-head {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  justify-content: space-between;
+}
+.map-card .eyebrow {
+  margin: 0 0 2px;
+}
+.map-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+.map-card-close {
+  flex: none;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.map-card-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.map-card-facts div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 8px;
+}
+.map-card-facts dt {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.map-card-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.map-card-facts small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.map-card-band {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.map-card-dives {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.map-card-dive {
+  display: grid;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--abyss);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.map-card-dive span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.map-card-dive:focus-visible {
+  background: var(--c-bg-83);
+}
+
+@media (hover: hover) {
+  .map-card-dive:hover {
+    background: var(--c-bg-83);
+  }
+}
+.map-card-more,
+.map-card-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.map-card-link {
+  justify-self: start;
+  text-decoration: none;
+}
+
+/* Legend ---------------------------------------------------------------- */
+.map-legend {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.map-legend[hidden] {
+  display: none;
+}
+.map-legend p {
+  margin: 0;
+}
+.map-legend-title {
+  color: var(--ink);
+  font-weight: 700;
+}
+.map-legend-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.map-legend-bands li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.map-swatch {
+  display: inline-grid;
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  place-items: center;
+  border: 2px solid var(--map-pin-ring);
+  border-radius: 999px;
+  background: var(--map-band-none);
+  box-shadow: 0 0 0 1px var(--c-line-33);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  forced-color-adjust: none;
+}
+.map-legend-sizes {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.map-legend-sizes span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+.map-legend-sizes [data-size="1"] { width: 13px; height: 13px; }
+.map-legend-sizes [data-size="2"] { width: 16px; height: 16px; }
+.map-legend-sizes [data-size="3"] { width: 19px; height: 19px; }
+
+/* Site list and travel summary -------------------------------------------- */
+.map-sites {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.map-sites[hidden] {
+  display: none;
+}
+.map-sites h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.map-travel {
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+.map-travel p {
+  margin: 0;
+}
+.map-travel-pending,
+.map-travel-names span {
+  color: var(--muted);
+}
+.map-travel-names .map-travel-kind {
+  color: var(--ink);
+  font-weight: 700;
+}
+.map-site-list {
+    max-height: min(52vh, 520px);
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (min-width: 1100px) {
+    .map-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+      align-items: start;
+    }
+  }
+}
+.map-stage {
+  position: relative;
+  min-width: 0;
+  scroll-margin-top: 80px;
+}
+
+/* Map ------------------------------------------------------------------- */
+.dive-map {
+  position: relative;
+  overflow: hidden;
+  /* The map has its own tab: let it use the screen. */
+  min-height: clamp(340px, 58vh, 620px);
+  border: 1px solid var(--c-line-32);
+  border-radius: 24px;
+  background: linear-gradient(160deg, var(--c-bg-79), var(--c-bg-80) 55%, var(--c-bg-81));
+}
+.map-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  cursor: grab;
+  /* The map handles drags and pinches itself. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.map-surface.is-dragging {
+  cursor: grabbing;
+}
+/* While dragging, the layers slide as composited images until the redraw. */
+.map-surface.is-dragging > :is(.map-canvas, .map-labels, .map-markers) {
+  will-change: transform;
+}
+.map-surface:focus-visible {
+  outline: 3px solid var(--map-selected);
+  outline-offset: -3px;
+}
+.map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.map-land {
+  fill: var(--c-bg-82);
+  stroke: var(--c-line-33);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.map-border {
+  fill: none;
+  stroke: var(--map-border-line);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.map-graticule {
+  fill: none;
+  stroke: var(--c-line-34);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.map-labels,
+.map-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.map-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  color: var(--map-label-land);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--map-label-halo), 0 0 3px var(--map-label-halo);
+}
+.map-label.is-sea,
+.map-label.is-ocean {
+  color: var(--map-label-sea);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.map-label.is-ocean {
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.map-label.is-country {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.map-label.is-place {
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.map-label.is-place::before {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+  content: "";
+}
+
+/* Pins: size = dives at the site, fill = depth band (with the band's own ink
+   for the number), double ring = several sites grouped at this zoom. */
+.map-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  place-items: center;
+  border: 2px solid var(--map-pin-ring);
+  border-radius: 50%;
+  background: var(--map-band-none);
+  box-shadow: 0 4px 12px var(--c-shadow-21);
+  color: var(--map-band-ink-3);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  forced-color-adjust: none;
+}
+.map-pin[data-size="1"] { width: 32px; height: 32px; font-size: 0.82rem; }
+.map-pin[data-size="2"] { width: 38px; height: 38px; font-size: 0.88rem; }
+.map-pin[data-size="3"] { width: 44px; height: 44px; font-size: 0.94rem; }
+.map-pin[data-band="0"], .map-swatch[data-band="0"] { background: var(--map-band-0); color: var(--map-band-ink-0); }
+.map-pin[data-band="1"], .map-swatch[data-band="1"] { background: var(--map-band-1); color: var(--map-band-ink-1); }
+.map-pin[data-band="2"], .map-swatch[data-band="2"] { background: var(--map-band-2); color: var(--map-band-ink-2); }
+.map-pin[data-band="3"], .map-swatch[data-band="3"] { background: var(--map-band-3); color: var(--map-band-ink-3); }
+.map-pin.is-group {
+  box-shadow: 0 0 0 3px var(--map-band-none), 0 0 0 5px var(--map-pin-ring), 0 4px 12px var(--c-shadow-21);
+  cursor: zoom-in;
+}
+.map-pin.is-selected {
+  z-index: 3;
+  outline: 3px solid var(--map-selected);
+  outline-offset: 2px;
+}
+.map-pin:focus-visible {
+  z-index: 4;
+  outline: 3px solid var(--map-selected);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .map-pin:hover {
+    z-index: 2;
+    filter: brightness(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-pin {
+    transition: outline-offset 160ms ease;
+  }
+}
+
+.map-crosshair,
+.map-picked {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.map-crosshair {
+  display: none;
+}
+.map-picker-map .map-surface:focus-visible .map-crosshair {
+  display: block;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--map-selected);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.map-picked {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--map-pin-ring);
+  border-radius: 50% 50% 50% 0;
+  background: var(--map-selected);
+  box-shadow: 0 4px 12px var(--c-shadow-21);
+  transform: translate(-50%, -100%) rotate(-45deg);
+  transform-origin: 50% 100%;
+  forced-color-adjust: none;
+}
+.map-picked[hidden] {
+  display: none;
+}
+
+/* Controls and scale bar */
+.map-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.map-control {
+  display: grid;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--c-line-4);
+  border-radius: 12px;
+  background: var(--c-bg-9);
+  box-shadow: 0 4px 12px var(--c-shadow-23);
+  color: var(--abyss);
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.map-control[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.map-control:focus-visible {
+  outline: 3px solid var(--map-selected);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .map-control:not([aria-disabled="true"]):hover {
+    background: var(--c-bg-36);
+  }
+}
+.map-scale {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  display: grid;
+  gap: 2px;
+  color: var(--map-label-land);
+  font-size: 0.72rem;
+  font-weight: 600;
+  pointer-events: none;
+  text-shadow: 0 0 3px var(--map-label-halo);
+}
+.map-scale span:first-child {
+  height: 6px;
+  border: 2px solid currentColor;
+  border-top: 0;
+}
+.map-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 30px;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Site card ------------------------------------------------------------- */
+.map-card {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  width: min(330px, calc(100% - 76px));
+  /* Inside the map (the stage also holds the legend below it). */
+  max-height: calc(clamp(340px, 58vh, 620px) - 24px);
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid var(--c-line-4);
+  border-radius: 20px;
+  background: var(--c-bg-36);
+  box-shadow: 0 12px 30px var(--c-shadow-22);
+  overscroll-behavior: contain;
+}
+.map-card[hidden] {
+  display: none;
+}
+/* Narrow maps (phones): the card goes below the map instead of covering it. */
+@container (width < 34rem) {
+  .map-card {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin-top: 12px;
+    box-shadow: none;
+  }
+}
+.map-card-head {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  justify-content: space-between;
+}
+.map-card .eyebrow {
+  margin: 0 0 2px;
+}
+.map-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+.map-card-close {
+  flex: none;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.map-card-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.map-card-facts div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 8px;
+}
+.map-card-facts dt {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.map-card-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.map-card-facts small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.map-card-band {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.map-card-dives {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.map-card-dive {
+  display: grid;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--abyss);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.map-card-dive span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.map-card-dive:focus-visible {
+  background: var(--c-bg-83);
+}
+
+@media (hover: hover) {
+  .map-card-dive:hover {
+    background: var(--c-bg-83);
+  }
+}
+.map-card-more,
+.map-card-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.map-card-link {
+  justify-self: start;
+  text-decoration: none;
+}
+
+/* Legend ---------------------------------------------------------------- */
+.map-legend {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.map-legend[hidden] {
+  display: none;
+}
+.map-legend p {
+  margin: 0;
+}
+.map-legend-title {
+  color: var(--ink);
+  font-weight: 700;
+}
+.map-legend-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.map-legend-bands li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.map-swatch {
+  display: inline-grid;
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  place-items: center;
+  border: 2px solid var(--map-pin-ring);
+  border-radius: 999px;
+  background: var(--map-band-none);
+  box-shadow: 0 0 0 1px var(--c-line-33);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  forced-color-adjust: none;
+}
+.map-legend-sizes {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.map-legend-sizes span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+.map-legend-sizes [data-size="1"] { width: 13px; height: 13px; }
+.map-legend-sizes [data-size="2"] { width: 16px; height: 16px; }
+.map-legend-sizes [data-size="3"] { width: 19px; height: 19px; }
+
+/* Site list and travel summary -------------------------------------------- */
+.map-sites {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.map-sites[hidden] {
+  display: none;
+}
+.map-sites h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.map-travel {
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+.map-travel p,
+.map-travel h3 {
+  margin: 0;
+}
+.map-travel h3 {
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.map-travel-pending {
+  color: var(--muted);
+}
+.map-travel-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.map-travel-list li {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--c-bg-9);
+  font-weight: 600;
+}
+.map-travel-list span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.map-site-list {
+  /* Contains the visually hidden text of its items, so it scrolls with them. */
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+.map-site {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.map-site .map-swatch {
+  min-width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+.map-site-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.map-site-text strong {
+  overflow-wrap: anywhere;
+}
+.map-site-text span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.map-site[aria-current="true"] {
+  border-color: var(--map-selected);
+  background: var(--c-bg-83);
+}
+.map-site:focus-visible {
+  outline: 3px solid var(--map-selected);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .map-site:hover {
+    background: var(--c-bg-83);
+  }
+}
+.map-site-empty {
+  padding: 10px;
+  color: var(--muted);
+}
+/* It sits on the water below the map card, so it uses the water ink (TD-038). */
+.map-privacy-note {
+  margin: 14px 0 0;
+  color: var(--on-water);
+  font-size: 0.88rem;
+}
+
+/* Location picker dialog ------------------------------------------------ */
+.map-picker-dialog {
+  width: min(960px, calc(100% - 20px));
+}
+.map-picker-content {
+  display: grid;
+  gap: 10px;
+  padding: clamp(16px, 4vw, 32px);
+}
+.map-picker-content h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  letter-spacing: -0.04em;
+}
+.map-picker-content p {
+  margin: 0;
+}
+#map-picker-description {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.map-picker-content .dialog-actions {
+  margin-top: 4px;
+}
+.map-picker-map {
+  min-height: clamp(280px, 56vh, 560px);
+}
+.map-picker-status {
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .map-pin,
+  .map-swatch,
+  .map-picked {
+    border-color: CanvasText;
+  }
+  .map-pin.is-selected,
+  .map-pin:focus-visible,
+  .map-site[aria-current="true"] {
+    outline: 3px solid Highlight;
+  }
+  .map-control,
+  .map-card {
+    border-color: CanvasText;
+  }
+  .map-label {
+    text-shadow: none;
+  }
+}

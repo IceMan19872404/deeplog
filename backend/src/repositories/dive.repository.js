@@ -92,7 +92,7 @@ const numberedDives = `
   (SELECT ${diveColumns},
           ROW_NUMBER() OVER (ORDER BY dive_date, id)::INTEGER AS dive_number
      FROM dives
-    WHERE user_id = $1) AS numbered`;
+    WHERE user_id = $1) AS d`;
 
 async function findByIdAndUserId(diveId, userId) {
   const result = await database.query(
@@ -106,16 +106,21 @@ async function findByIdAndUserId(diveId, userId) {
 }
 
 // Collects "column op $n" conditions for one user's dives; `add` takes SQL with
-// a single "?" that becomes the next numbered parameter.
+// a single "?" that becomes the next numbered parameter, and `param` returns
+// the placeholder of a new parameter for SQL that uses several.
 function userConditions(userId) {
   const conditions = ["user_id = $1"];
   const values = [userId];
+  const param = (value) => {
+    values.push(value);
+    return `$${values.length}`;
+  };
   return {
     conditions,
     values,
+    param,
     add(sql, value) {
-      values.push(value);
-      conditions.push(sql.replace("?", `$${values.length}`));
+      conditions.push(sql.replace("?", param(value)));
     },
     get whereClause() {
       return conditions.join(" AND ");
@@ -144,33 +149,99 @@ async function lockForUser(diveId, userId, client) {
   return result.rowCount > 0;
 }
 
+// LIKE treats %, _ and \ as special: a search for "50%" means the text.
+const likeContains = (text) => `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+
+// Each word of `q` must appear (accents and case ignored, see search_fold in
+// migration 012) in the name, the centre, the comments or a buddy's name.
+const MAX_SEARCH_TERMS = 8;
+function addTextSearch(where, q) {
+  const terms = q.split(/\s+/).filter(Boolean).slice(0, MAX_SEARCH_TERMS);
+  for (const term of terms) {
+    const pattern = `search_fold(${where.param(likeContains(term))})`;
+    where.conditions.push(`(
+      search_fold(d.name) LIKE ${pattern}
+      OR search_fold(d.dive_center) LIKE ${pattern}
+      OR search_fold(d.comments) LIKE ${pattern}
+      OR EXISTS (SELECT 1 FROM dive_buddies b
+                  WHERE b.dive_id = d.id AND search_fold(b.name) LIKE ${pattern})
+    )`);
+  }
+}
+
+// Great-circle distance (haversine, Earth radius 6371 km) from the point to
+// each dive's stored location; dives without a location never match.
+function addNear(where, { latitude, longitude, radiusKm }) {
+  const lat = where.param(latitude);
+  const lng = where.param(longitude);
+  where.conditions.push(`(
+    d.latitude IS NOT NULL AND d.longitude IS NOT NULL
+    AND 6371 * 2 * ASIN(LEAST(1, SQRT(
+      POWER(SIN(RADIANS(d.latitude - ${lat}::NUMERIC) / 2), 2)
+      + COS(RADIANS(${lat}::NUMERIC)) * COS(RADIANS(d.latitude))
+        * POWER(SIN(RADIANS(d.longitude - ${lng}::NUMERIC) / 2), 2)
+    ))) <= ${where.param(radiusKm)}
+  )`);
+}
+
+const existsIn = (table) => `EXISTS (SELECT 1 FROM ${table} related WHERE related.dive_id = d.id)`;
+
+// Every filter of GET /dives. The outer relation is always aliased `d`.
 function buildListQuery(userId, filters) {
   const where = userConditions(userId);
 
-  if (filters.dateFrom) where.add("dive_date >= ?", filters.dateFrom);
-  if (filters.dateTo) where.add("dive_date <= ?", filters.dateTo);
+  if (filters.q) addTextSearch(where, filters.q);
+  if (filters.dateFrom) where.add("d.dive_date >= ?", filters.dateFrom);
+  if (filters.dateTo) where.add("d.dive_date <= ?", filters.dateTo);
   if (filters.diveCenter) {
-    where.add("dive_center ILIKE ?", `%${filters.diveCenter}%`);
+    where.add("d.dive_center ILIKE ?", `%${filters.diveCenter}%`);
   }
-  if (filters.minDepth !== undefined) {
-    where.add("max_depth_meters >= ?", filters.minDepth);
+  if (filters.center) {
+    where.add("search_fold(d.dive_center) = search_fold(?)", filters.center);
   }
-  if (filters.maxDepth !== undefined) {
-    where.add("max_depth_meters <= ?", filters.maxDepth);
+  if (filters.buddy) {
+    where.add(
+      `EXISTS (SELECT 1 FROM dive_buddies b
+                WHERE b.dive_id = d.id AND search_fold(b.name) = search_fold(?))`,
+      filters.buddy
+    );
   }
+  if (filters.minDepth !== undefined) where.add("d.max_depth_meters >= ?", filters.minDepth);
+  if (filters.maxDepth !== undefined) where.add("d.max_depth_meters <= ?", filters.maxDepth);
+  if (filters.minDuration !== undefined) where.add("d.duration_minutes >= ?", filters.minDuration);
+  if (filters.maxDuration !== undefined) where.add("d.duration_minutes <= ?", filters.maxDuration);
+  if (filters.hasPhotos !== undefined) {
+    where.conditions.push(`${filters.hasPhotos ? "" : "NOT "}${existsIn("dive_photos")}`);
+  }
+  if (filters.hasReflection !== undefined) {
+    where.conditions.push(`${filters.hasReflection ? "" : "NOT "}${existsIn("dive_reflections")}`);
+  }
+  if (filters.near) addNear(where, filters.near);
 
   return {
     whereClause: where.whereClause,
+    // The filters alone, without the user condition (always the first).
+    filterClause: where.conditions.slice(1).join(" AND ") || "TRUE",
     values: where.values
   };
 }
 
+// Ties always fall back to the newest logged first, so pages never overlap.
+const LIST_ORDER = {
+  "date-desc": "d.dive_date DESC, d.id DESC",
+  "date-asc": "d.dive_date ASC, d.id ASC",
+  "depth-desc": "d.max_depth_meters DESC, d.dive_date DESC, d.id DESC",
+  "duration-desc": "d.duration_minutes DESC, d.dive_date DESC, d.id DESC"
+};
+
+// `total` counts the dives that match; `logbookTotal` every dive of the user.
 async function findAllByUserId(userId, filters) {
-  const { whereClause, values } = buildListQuery(userId, filters);
+  const { whereClause, filterClause, values } = buildListQuery(userId, filters);
   const countResult = await database.query(
-    `SELECT COUNT(*)::INTEGER AS total
-       FROM dives
-      WHERE ${whereClause}`,
+    `SELECT COUNT(*) FILTER (WHERE ${filterClause})::INTEGER AS total,
+            COUNT(*)::INTEGER AS logbook_total
+       FROM dives d
+      WHERE d.user_id = $1`,
     values
   );
 
@@ -181,15 +252,40 @@ async function findAllByUserId(userId, filters) {
     `SELECT *
        FROM ${numberedDives}
       WHERE ${whereClause}
-      ORDER BY dive_date DESC, id DESC
+      ORDER BY ${LIST_ORDER[filters.sort] || LIST_ORDER["date-desc"]}
       LIMIT $${paginatedValues.length - 1} OFFSET $${paginatedValues.length}`,
     paginatedValues
   );
 
   return {
     dives: result.rows,
-    total: countResult.rows[0].total
+    total: countResult.rows[0].total,
+    logbookTotal: countResult.rows[0].logbook_total
   };
+}
+
+// The centres and buddies the user has written, for the logbook filters.
+async function findFilterOptions(userId) {
+  const [centers, buddies] = await Promise.all([
+    database.query(
+      `SELECT dive_center AS name, COUNT(*)::INTEGER AS total
+         FROM dives
+        WHERE user_id = $1 AND dive_center IS NOT NULL
+        GROUP BY dive_center
+        ORDER BY dive_center`,
+      [userId]
+    ),
+    database.query(
+      `SELECT b.name, COUNT(*)::INTEGER AS total
+         FROM dive_buddies b
+         JOIN dives d ON d.id = b.dive_id
+        WHERE d.user_id = $1
+        GROUP BY b.name
+        ORDER BY b.name`,
+      [userId]
+    )
+  ]);
+  return { centers: centers.rows, buddies: buddies.rows };
 }
 
 // Depth bands follow common recreational certification limits (Open Water 18 m,
@@ -337,7 +433,8 @@ async function getStatsByUserId(userId) {
 
 async function findMapByUserId(userId) {
   const result = await database.query(
-    `SELECT id, name, dive_date, latitude, longitude, location_precision
+    `SELECT id, name, dive_date, latitude, longitude, location_precision,
+            max_depth_meters, dive_center
        FROM dives
       WHERE user_id = $1 AND latitude IS NOT NULL AND longitude IS NOT NULL
       ORDER BY dive_date DESC, id DESC`,
@@ -506,6 +603,7 @@ module.exports = {
   existsForUser,
   lockForUser,
   findAllByUserId,
+  findFilterOptions,
   getStatsByUserId,
   findMapByUserId,
   getInsightsByUserId,

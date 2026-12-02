@@ -3,8 +3,8 @@
 // evolution, frequent buddies and centres, own vs rented equipment, ballast
 // by configuration, air consumption (TD-046). The learning journal has its own tab (view-learning.js).
 
-import { averageText, consumptionChartMarkup, trendSentence } from "./air-consumption-chart.js?v=20261130-2";
-import { getDiveInsights, getDiveStats } from "./api.js?v=20261126-2";
+import { averageText, consumptionChartMarkup, trendSentence } from "./air-consumption-chart.js?v=20261202-1";
+import { getDiveInsights, getDiveStats } from "./api.js?v=20261130-3";
 import { configurationName, ownershipLabel } from "./dive-labels.js?v=20261126-2";
 import { formatNumber } from "./format.js?v=20261126-2";
 import { countUp } from "./motion.js?v=20261121-1";

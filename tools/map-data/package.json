@@ -1,0 +1,18 @@
+{
+  "name": "deeplog-map-data",
+  "private": true,
+  "description": "Build-time only: regenerates the private map data in frontend/ from Natural Earth (public domain). Nothing here ships to the browser.",
+  "type": "module",
+  "scripts": {
+    "fetch": "sh fetch-sources.sh",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "lineclip": "2.0.0",
+    "polylabel": "1.1.0",
+    "topojson-client": "3.1.0",
+    "topojson-server": "3.0.1",
+    "topojson-simplify": "3.0.3",
+    "world-atlas": "2.0.2"
+  }
+}

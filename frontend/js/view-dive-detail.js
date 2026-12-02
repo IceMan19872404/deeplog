@@ -3,14 +3,14 @@
 // (TD-024) saved per dive. Conditions, gas and air consumption (TD-046), with
 // an offer to fill them from the notes in the edit form.
 
-import { deleteDiveReflection, getDive, saveDiveReflection } from "./api.js?v=20261126-2";
+import { deleteDiveReflection, getDive, saveDiveReflection } from "./api.js?v=20261130-3";
 import {
   conditionFacts,
   consumptionMethod,
   consumptionMissing,
   consumptionText,
   hasConditions
-} from "./conditions.js?v=20261130-2";
+} from "./conditions.js?v=20261202-1";
 import {
   WATER_LABELS,
   cylinderDescription,
@@ -18,7 +18,7 @@ import {
   ownershipLabel,
   suitDescription
 } from "./dive-labels.js?v=20261126-2";
-import { openDivePrintPreview } from "./dive-pdf.js?v=20261130-2";
+import { openDivePrintPreview } from "./dive-pdf.js?v=20261202-1";
 import { formatNumber } from "./format.js?v=20261126-2";
 import {
   formDataToObject,
@@ -26,15 +26,15 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261130-2";
+} from "./forms.js?v=20261202-1";
 import {
   PHOTO_LOADING_MARKUP,
   createUrlPool,
   loadPhotoUrls,
   photoCard,
   photoErrorMarkup
-} from "./photos.js?v=20261126-2";
-import { notesSuggestions, suggestionSummary } from "./notes-parser.js?v=20261130-2";
+} from "./photos.js?v=20261130-3";
+import { notesSuggestions, suggestionSummary } from "./notes-parser.js?v=20261202-1";
 import { escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
 function reflectionErrors(form) {

@@ -234,7 +234,7 @@ inmersion y foto antes de servir el contenido.
 `GET http://localhost:3000/api/v1/dives`
 
 La ruta requiere autenticacion y solo devuelve las inmersiones asociadas al
-usuario del JWT, ordenadas desde la mas reciente.
+usuario del JWT, ordenadas desde la mas reciente salvo que se pida otro orden.
 
 ```json
 {
@@ -245,21 +245,41 @@ usuario del JWT, ordenadas desde la mas reciente.
     "page": 1,
     "limit": 20,
     "total": 0,
-    "totalPages": 0
+    "totalPages": 0,
+    "logbookTotal": 0
   }
 }
 ```
 
-Filtros disponibles:
+`total` cuenta las inmersiones que cumplen los filtros y `logbookTotal` todas
+las del usuario. `diveNumber` es siempre el numero en la bitacora completa,
+aunque haya filtros.
+
+Busqueda, filtros y orden (TD-045):
 
 ```text
 GET /api/v1/dives?page=1&limit=20
+GET /api/v1/dives?q=medes%20jose            # cada palabra en nombre, centro, notas o companeros; sin tildes ni mayusculas
 GET /api/v1/dives?dateFrom=2025-01-01&dateTo=2025-12-31
-GET /api/v1/dives?diveCenter=costa
+GET /api/v1/dives?diveCenter=costa          # parte del centro (como antes)
+GET /api/v1/dives?center=Unisub%20L%27Estartit   # centro exacto
+GET /api/v1/dives?buddy=Laura%20Ferrer      # companero exacto
 GET /api/v1/dives?minDepth=10&maxDepth=30
+GET /api/v1/dives?minDuration=30&maxDuration=60
+GET /api/v1/dives?hasPhotos=true&hasReflection=true
+GET /api/v1/dives?near=42.04,3.22,10        # a 10 km o menos del punto; solo inmersiones con ubicacion
+GET /api/v1/dives?sort=depth-desc           # date-desc (defecto), date-asc, depth-desc, duration-desc
 ```
 
 Los filtros pueden combinarse. `limit` acepta entre 1 y 100 resultados.
+`GET /api/v1/dives/filter-options` devuelve los centros y companeros que el
+usuario ya ha escrito, para los desplegables de la web.
+
+En la web, la busqueda y los filtros viven en la direccion
+(`#/inmersiones?q=medes&photos=1&sort=depth-desc&page=2`), asi que Atras,
+Adelante, recargar y los favoritos los conservan. Parametros: `q`, `from`,
+`to`, `minDepth`, `maxDepth`, `minDuration`, `maxDuration`, `center`, `buddy`,
+`photos=1`, `reflection=1`, `near=<lat>,<lng>,<km>`, `sort` y `page`.
 
 ## Consultar una inmersion
 
@@ -359,7 +379,9 @@ Las Semanas 6, 7 y 8 incluyen:
 - login,
 - restauracion de sesion,
 - cierre de sesion,
-- listado paginado de inmersiones,
+- listado paginado de inmersiones (12 por pagina) con buscador, panel de
+  filtros, chips de filtros activos y orden, todo guardado en la direccion
+  (TD-045),
 - ficha completa de solo lectura al pulsar cualquier inmersion,
 - alta y edicion mediante un formulario reutilizable,
 - registro de hasta 10 companeros por inmersion,
@@ -669,9 +691,37 @@ La Semana 22 añade coordenadas opcionales con precision exacta o aproximada. La
 opcion aproximada se redondea a dos decimales antes de persistir; el mapa es
 privado, no usa tiles externos y las ubicaciones no se incluyen en capsulas QR.
 El mapa dibuja los continentes con datos de Natural Earth (dominio publico)
-servidos por el propio Nginx, se encuadra solo sobre tus inmersiones y agrupa
-las cercanas: pulsar un grupo acerca la vista y, si son del mismo punto, las
-lista. Para regenerar los datos, ver `ops/build-world-map.js`.
+servidos por el propio Nginx y se encuadra sobre tus inmersiones (TD-033,
+TD-047). Agrupa las inmersiones por sitio (a menos de 500 m, o 1,6 km si la
+ubicacion es aproximada) y muestra junto al mapa la lista de sitios con su
+numero de inmersiones, la ultima fecha y la profundidad maxima; cada sitio
+tiene una ficha con enlace a la bitacora filtrada por cercania. Las chinchetas
+crecen con el numero de inmersiones y se colorean por profundidad maxima (con
+leyenda y texto equivalente). Hay filtros de año, profundidad y centro,
+zoom con botones, rueda, pellizco y teclado, nombres de mares, paises y
+ciudades costeras segun el zoom, escala grafica y un resumen de paises y mares
+calculado en el navegador. El formulario de inmersion permite elegir la
+ubicacion en el mapa.
+
+### Datos del mapa y atribucion
+La cartografia procede de [Natural Earth](https://www.naturalearthdata.com/),
+de dominio publico («Made with Natural Earth»), a traves del paquete
+`world-atlas` y de la version v5.1.2 de `natural-earth-vector`. Se genera con
+`tools/map-data/` (solo en tiempo de construccion, sin dependencias en el
+navegador):
+
+```bash
+cd tools/map-data
+npm ci
+sh fetch-sources.sh
+node build.mjs 20261129-4   # la version ?v= de los datos generados
+```
+
+Genera `frontend/js/world-map-data.js` (vista general, ~103 KB, ~35 KB
+comprimido; antes 137 KB), las teselas de detalle `frontend/assets/map/d1`
+(1:50m, 30°) y `d2` (1:10m, 10°), que solo se descargan al acercar el mapa, y
+`frontend/assets/map/regions.json` (paises y mares para el resumen). Todo se
+sirve desde DeepLog: el navegador no pide nada a proveedores de mapas.
 La PWA guarda el shell y una copia local de consulta, pero exige conexion para
 cualquier escritura. La politica se documenta en `docs/OFFLINE_STRATEGY.md`.
 
@@ -705,6 +755,8 @@ cualquier escritura. La politica se documenta en `docs/OFFLINE_STRATEGY.md`.
 - `docs/OFFLINE_STRATEGY.md`: cache local, privacidad y resolucion de conflictos
 - `docs/FRONTEND_EVOLUTION_ADR.md`: metricas y decision sobre React/Next/Tailwind
 - `docs/PENDIENTES.md`: errores conocidos y mejoras pendientes
+- `docs/TRASPASO.md`: estado de las ramas y PR en curso y próximos pasos
+- `tools/e2e/`: pruebas en el navegador con Playwright (solo contra una instancia de pruebas)
 
 ## Siguiente paso
 Preparar la Semana 24: produccion, portfolio y validacion con buceadores. La POC

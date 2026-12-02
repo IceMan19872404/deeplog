@@ -8,9 +8,9 @@ import {
   getProfilePhotoBlob,
   updateProfile,
   uploadProfilePhoto
-} from "./api.js?v=20261126-2";
+} from "./api.js?v=20261130-3";
 import { createUnsavedChanges, guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
-import { parseDecimal, syncDecimalValidity } from "./decimal.js?v=20261130-2";
+import { parseDecimal, syncDecimalValidity } from "./decimal.js?v=20261202-1";
 import { CERTIFICATION_LABELS } from "./dive-labels.js?v=20261126-2";
 import {
   clearFieldError,
@@ -21,8 +21,8 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261130-2";
-import { profilePhotoMessage } from "./validation-messages.js?v=20261130-2";
+} from "./forms.js?v=20261202-1";
+import { profilePhotoMessage } from "./validation-messages.js?v=20261202-1";
 
 function profileFormErrors(form) {
   const photoMessage = profilePhotoMessage(form.elements.photo.files[0]);

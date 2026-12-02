@@ -1,8 +1,8 @@
 // Private share links for one dive (TD-020): choose what the recipient sees,
 // an optional password and expiry, get the link and its QR, and revoke links.
 
-import { createDiveShare, getDiveShares, revokeDiveShare } from "./api.js?v=20261126-2";
-import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261130-2";
+import { createDiveShare, getDiveShares, revokeDiveShare } from "./api.js?v=20261130-3";
+import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261202-1";
 import { escapeHtml } from "./text.js?v=20261126-2";
 
 const STATUS_LABELS = { active: "Activo", expired: "Caducado", revoked: "Revocado" };

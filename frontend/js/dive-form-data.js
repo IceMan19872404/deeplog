@@ -1,7 +1,7 @@
 // The dive form's values as the API expects them, and the checks the browser
 // cannot express with constraint validation (buddy names, photo files).
 
-import { parseDecimal } from "./decimal.js?v=20261130-2";
+import { parseDecimal } from "./decimal.js?v=20261202-1";
 
 export const MAX_PHOTOS = 5;
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);

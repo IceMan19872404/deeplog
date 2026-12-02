@@ -11,13 +11,13 @@ import {
   getDive,
   updateDive,
   uploadDivePhotos
-} from "./api.js?v=20261126-2";
+} from "./api.js?v=20261130-3";
 import { createUnsavedChanges, guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
-import { formatDecimalInput, syncDecimalValidity } from "./decimal.js?v=20261130-2";
-import { localIsoDate, populateDiveForm } from "./dive-form.js?v=20261130-2";
-import { CONDITION_FIELDS, hasConditions } from "./conditions.js?v=20261130-2";
-import { buddiesError, conditionsErrors, divePayload, photosError } from "./dive-form-data.js?v=20261130-2";
-import { notesSuggestions, suggestionSummary } from "./notes-parser.js?v=20261130-2";
+import { formatDecimalInput, syncDecimalValidity } from "./decimal.js?v=20261202-1";
+import { localIsoDate, populateDiveForm } from "./dive-form.js?v=20261202-1";
+import { CONDITION_FIELDS, hasConditions } from "./conditions.js?v=20261202-1";
+import { buddiesError, conditionsErrors, divePayload, photosError } from "./dive-form-data.js?v=20261202-1";
+import { notesSuggestions, suggestionSummary } from "./notes-parser.js?v=20261202-1";
 import { formatNumber } from "./format.js?v=20261126-2";
 import {
   clearFieldError,
@@ -27,21 +27,21 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261130-2";
+} from "./forms.js?v=20261202-1";
 import {
   PHOTO_LOADING_MARKUP,
   createUrlPool,
   loadPhotoUrls,
   photoCard,
   photoErrorMarkup
-} from "./photos.js?v=20261126-2";
+} from "./photos.js?v=20261130-3";
 import { countLabel, escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
 const MEMORY_FIELDS = ["waterType", "suitType", "suitThicknessMm", "cylinderMaterial", "cylinderVolumeLiters"];
 
 // `onCreated()` runs as soon as a new dive exists (before its photos upload);
 // `onSaved({ isEditing, savedId })` once the dialog has closed.
-export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated, onSaved }) {
+export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated, onSaved, getMapDives = () => [] }) {
   const dialog = document.querySelector("#dive-dialog");
   const form = document.querySelector("#dive-form");
   const title = document.querySelector("#dive-form-title");
@@ -58,6 +58,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
   const place = {
     useCurrent: document.querySelector("#use-current-location"),
     clear: document.querySelector("#clear-location"),
+    pick: document.querySelector("#pick-location-on-map"),
     message: document.querySelector("#location-message")
   };
   const conditions = {
@@ -193,6 +194,20 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
       syncDecimalValidity(input);
       clearFieldError(input);
     });
+  }
+
+  // The map and its data load only when the diver asks for them (TD-047).
+  async function pickOnMap() {
+    try {
+      const { openMapPicker } = await import("./map-picker.js?v=20261130-4");
+      openMapPicker({
+        form,
+        dives: getMapDives(),
+        onPicked: () => { place.message.textContent = "Ubicación elegida en el mapa. Revisa la precisión antes de guardar."; }
+      });
+    } catch (_error) {
+      place.message.textContent = "No se pudo abrir el mapa. Puedes escribir la ubicación.";
+    }
   }
 
   function clearLocation() {
@@ -393,6 +408,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
   conditions.apply.addEventListener("click", applyNotesSuggestion);
   place.useCurrent.addEventListener("click", useCurrentLocation);
   place.clear.addEventListener("click", clearLocation);
+  place.pick.addEventListener("click", pickOnMap);
   existingPhotos.addEventListener("click", handlePhotoDelete);
   guardDialogClose(dialog, {
     isBusy: () => isFormBusy(form),
