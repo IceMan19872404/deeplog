@@ -302,3 +302,248 @@
   box-shadow: 0 0 10px var(--particle-glow);
   content: "";
 }
+
+/* --- Search, filters and sort (TD-045) ----------------------------- */
+.logbook-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.logbook-search {
+  display: block;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.logbook-search form {
+  display: flex;
+  gap: 8px;
+}
+
+.logbook-search input,
+.logbook-sort select {
+  min-width: 0;
+  padding: 11px 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--c-bg-36);
+  color: var(--ink);
+}
+
+.logbook-search input {
+  flex: 1;
+}
+
+.logbook-search input:focus,
+.logbook-sort select:focus {
+  border-color: var(--aqua);
+}
+
+.logbook-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.filters-button {
+  gap: 8px;
+}
+
+.filters-button .tab-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.filters-count {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--primary-background);
+  color: var(--primary-ink);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters-count[hidden] {
+  display: none;
+}
+
+.logbook-sort {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.active-filters[hidden] {
+  display: none;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-chips:empty {
+  display: none;
+}
+
+.filter-chip {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--c-line-19);
+  border-radius: 999px;
+  background: var(--c-bg-47);
+  color: var(--aqua-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.filter-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-chip-remove {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-bg-36);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+@media (hover: hover) {
+  .filter-chip:hover .filter-chip-remove {
+    background: var(--c-bg-13);
+  }
+}
+
+.dives-count {
+  min-height: 1.3em;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters-dialog {
+  width: min(620px, calc(100% - 28px));
+}
+
+.filters-form .filter-group {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.filters-form .filter-group legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.filters-form input {
+  min-width: 0;
+}
+
+.filters-form .filter-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+
+.filters-form .filter-checks label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.filters-form .filter-checks input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--aqua-dark);
+}
+
+/* «Aplicar filtros» stays in reach while the form scrolls. */
+.filters-form .dialog-actions {
+  position: sticky;
+  bottom: calc(-1 * clamp(24px, 5vw, 48px));
+  margin: 18px calc(-1 * clamp(24px, 5vw, 48px)) calc(-1 * clamp(24px, 5vw, 48px));
+  padding: 18px clamp(24px, 5vw, 48px) clamp(24px, 5vw, 48px);
+  background: var(--c-bg-49);
+}
+
+@media (max-width: 620px) {
+  .logbook-controls {
+    flex: 1 1 100%;
+  }
+
+  .logbook-controls > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* The select's options say what it does; the label stays for screen readers. */
+  .logbook-sort span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .logbook-sort select {
+    flex: 1;
+    width: 100%;
+  }
+
+  /* Minimum and maximum stay side by side. */
+  .dive-form.filters-form .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* On phones the filters rise from the bottom edge as a sheet. */
+  .filters-dialog:modal {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+  }
+}

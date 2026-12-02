@@ -2,7 +2,7 @@
 // with the photos chosen for the PDF (TD-019), and the learning journal
 // (TD-024) saved per dive.
 
-import { deleteDiveReflection, getDive, saveDiveReflection } from "./api.js?v=20261126-2";
+import { deleteDiveReflection, getDive, saveDiveReflection } from "./api.js?v=20261130-3";
 import {
   WATER_LABELS,
   cylinderDescription,
@@ -25,7 +25,7 @@ import {
   loadPhotoUrls,
   photoCard,
   photoErrorMarkup
-} from "./photos.js?v=20261126-2";
+} from "./photos.js?v=20261130-3";
 import { escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
 function reflectionErrors(form) {

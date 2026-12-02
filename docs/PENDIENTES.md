@@ -107,6 +107,12 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
 
 ## 3. Mejoras pendientes
 
+> **U2 resuelto** (informe de usabilidad): la bitácora ya tiene buscador,
+> filtros (fecha, profundidad, duración, centro, compañero, fotos, reflexión y
+> cercanía), orden y 12 inmersiones por página, guardados en la dirección
+> (TD-045). También se ha quitado el botón «Actualizar» (X-1 del análisis
+> experto).
+
 - **M1. Consumo de aire por minuto y su evolución.** Está aparcado en la rama
   `feature/consumo-aire`. Falta decidir cómo obtener la profundidad media,
   porque el Cressi Leonardo no la registra: un campo opcional con una

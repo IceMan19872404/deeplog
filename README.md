@@ -234,7 +234,7 @@ inmersion y foto antes de servir el contenido.
 `GET http://localhost:3000/api/v1/dives`
 
 La ruta requiere autenticacion y solo devuelve las inmersiones asociadas al
-usuario del JWT, ordenadas desde la mas reciente.
+usuario del JWT, ordenadas desde la mas reciente salvo que se pida otro orden.
 
 ```json
 {
@@ -245,21 +245,41 @@ usuario del JWT, ordenadas desde la mas reciente.
     "page": 1,
     "limit": 20,
     "total": 0,
-    "totalPages": 0
+    "totalPages": 0,
+    "logbookTotal": 0
   }
 }
 ```
 
-Filtros disponibles:
+`total` cuenta las inmersiones que cumplen los filtros y `logbookTotal` todas
+las del usuario. `diveNumber` es siempre el numero en la bitacora completa,
+aunque haya filtros.
+
+Busqueda, filtros y orden (TD-045):
 
 ```text
 GET /api/v1/dives?page=1&limit=20
+GET /api/v1/dives?q=medes%20jose            # cada palabra en nombre, centro, notas o companeros; sin tildes ni mayusculas
 GET /api/v1/dives?dateFrom=2025-01-01&dateTo=2025-12-31
-GET /api/v1/dives?diveCenter=costa
+GET /api/v1/dives?diveCenter=costa          # parte del centro (como antes)
+GET /api/v1/dives?center=Unisub%20L%27Estartit   # centro exacto
+GET /api/v1/dives?buddy=Laura%20Ferrer      # companero exacto
 GET /api/v1/dives?minDepth=10&maxDepth=30
+GET /api/v1/dives?minDuration=30&maxDuration=60
+GET /api/v1/dives?hasPhotos=true&hasReflection=true
+GET /api/v1/dives?near=42.04,3.22,10        # a 10 km o menos del punto; solo inmersiones con ubicacion
+GET /api/v1/dives?sort=depth-desc           # date-desc (defecto), date-asc, depth-desc, duration-desc
 ```
 
 Los filtros pueden combinarse. `limit` acepta entre 1 y 100 resultados.
+`GET /api/v1/dives/filter-options` devuelve los centros y companeros que el
+usuario ya ha escrito, para los desplegables de la web.
+
+En la web, la busqueda y los filtros viven en la direccion
+(`#/inmersiones?q=medes&photos=1&sort=depth-desc&page=2`), asi que Atras,
+Adelante, recargar y los favoritos los conservan. Parametros: `q`, `from`,
+`to`, `minDepth`, `maxDepth`, `minDuration`, `maxDuration`, `center`, `buddy`,
+`photos=1`, `reflection=1`, `near=<lat>,<lng>,<km>`, `sort` y `page`.
 
 ## Consultar una inmersion
 
@@ -359,7 +379,9 @@ Las Semanas 6, 7 y 8 incluyen:
 - login,
 - restauracion de sesion,
 - cierre de sesion,
-- listado paginado de inmersiones,
+- listado paginado de inmersiones (12 por pagina) con buscador, panel de
+  filtros, chips de filtros activos y orden, todo guardado en la direccion
+  (TD-045),
 - ficha completa de solo lectura al pulsar cualquier inmersion,
 - alta y edicion mediante un formulario reutilizable,
 - registro de hasta 10 companeros por inmersion,

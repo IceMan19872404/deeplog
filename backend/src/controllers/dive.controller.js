@@ -36,9 +36,19 @@ async function list(req, res, next) {
         page: req.query.page,
         limit: req.query.limit,
         total: result.total,
-        totalPages
+        totalPages,
+        logbookTotal: result.logbookTotal
       }
     });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function filterOptions(req, res, next) {
+  try {
+    const options = await diveService.getFilterOptions(req.auth.userId);
+    return res.status(200).json({ data: { filterOptions: options } });
   } catch (error) {
     return next(error);
   }
@@ -191,6 +201,7 @@ async function removeReflection(req, res, next) {
 module.exports = {
   create,
   list,
+  filterOptions,
   stats,
   map,
   configurationMemory,

@@ -172,12 +172,24 @@ const spec = {
           { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } },
           { name: "dateFrom", in: "query", schema: { type: "string", format: "date" } },
           { name: "dateTo", in: "query", schema: { type: "string", format: "date" } },
-          { name: "diveCenter", in: "query", schema: { type: "string", maxLength: 120 } },
+          { name: "q", in: "query", description: "Words searched in the name, centre, comments and buddies, ignoring case and accents; every word must match", schema: { type: "string", minLength: 1, maxLength: 100 } },
+          { name: "diveCenter", in: "query", description: "Partial, case-insensitive match on the centre", schema: { type: "string", maxLength: 120 } },
+          { name: "center", in: "query", description: "Exact centre, ignoring case and accents", schema: { type: "string", minLength: 1, maxLength: 120 } },
+          { name: "buddy", in: "query", description: "Exact buddy name, ignoring case and accents", schema: { type: "string", minLength: 1, maxLength: 80 } },
           { name: "minDepth", in: "query", schema: { type: "number", exclusiveMinimum: 0, maximum: 150 } },
-          { name: "maxDepth", in: "query", schema: { type: "number", exclusiveMinimum: 0, maximum: 150 } }
+          { name: "maxDepth", in: "query", schema: { type: "number", exclusiveMinimum: 0, maximum: 150 } },
+          { name: "minDuration", in: "query", schema: { type: "integer", minimum: 1, maximum: 300 } },
+          { name: "maxDuration", in: "query", schema: { type: "integer", minimum: 1, maximum: 300 } },
+          { name: "hasPhotos", in: "query", schema: { type: "string", enum: ["true", "false", "1", "0"] } },
+          { name: "hasReflection", in: "query", schema: { type: "string", enum: ["true", "false", "1", "0"] } },
+          { name: "near", in: "query", description: "<latitude>,<longitude>,<radius km>: only dives with a location within that great-circle distance", schema: { type: "string", pattern: "^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,\\d+(\\.\\d+)?$" }, example: "42.04,3.22,10" },
+          { name: "sort", in: "query", schema: { type: "string", enum: ["date-desc", "date-asc", "depth-desc", "duration-desc"], default: "date-desc" } }
         ],
         responses: { "200": json("Paginated dives", ref("DiveListEnvelope")), ...validationError, ...bearerErrors }
       })
+    },
+    "/dives/filter-options": {
+      get: secured({ tags: ["Dives"], operationId: "getDiveFilterOptions", summary: "List the centres and buddies used in the user's dives", responses: { "200": json("Values for the logbook filters", ref("FilterOptionsEnvelope")), ...bearerErrors } })
     },
     "/dives/stats": {
       get: secured({ tags: ["Dives"], operationId: "getDiveStats", summary: "Get dashboard statistics", responses: { "200": json("Aggregated statistics", ref("StatsEnvelope")), ...bearerErrors } })
@@ -297,7 +309,9 @@ const spec = {
       Photo: { type: "object", required: ["id", "originalName", "mimeType", "sizeBytes", "url", "createdAt"], properties: { id: { type: "integer" }, originalName: { type: "string" }, mimeType: { type: "string", enum: ["image/jpeg", "image/png", "image/webp"] }, sizeBytes: { type: "integer" }, url: { type: "string" }, createdAt: { type: "string", format: "date-time" } } },
       Dive: { allOf: [ref("DiveInput"), { type: "object", required: ["id", "buddies", "photos", "createdAt", "updatedAt"], properties: { id: { type: "integer" }, diveNumber: { type: "integer", minimum: 1, description: "Position in the diver logbook, 1 = oldest dive. Counted over all dives, so filters and pages do not change it. Present on list and detail reads." }, ballastKg: { type: ["number", "null"] }, buddies: { type: "array", items: { type: "string" } }, photos: { type: "array", items: ref("Photo") }, reflection: { oneOf: [ref("Reflection"), { type: "null" }] }, createdAt: { type: "string", format: "date-time" }, updatedAt: { type: "string", format: "date-time" } } }] },
       DiveEnvelope: { type: "object", required: ["data"], properties: { data: { type: "object", required: ["dive"], properties: { dive: ref("Dive") } } } },
-      DiveListEnvelope: { type: "object", required: ["data", "meta"], properties: { data: { type: "object", properties: { dives: { type: "array", items: ref("Dive") } } }, meta: { type: "object", required: ["page", "limit", "total", "totalPages"], properties: { page: { type: "integer" }, limit: { type: "integer" }, total: { type: "integer" }, totalPages: { type: "integer" } } } } },
+      DiveListEnvelope: { type: "object", required: ["data", "meta"], properties: { data: { type: "object", properties: { dives: { type: "array", items: ref("Dive") } } }, meta: { type: "object", required: ["page", "limit", "total", "totalPages"], properties: { page: { type: "integer" }, limit: { type: "integer" }, total: { type: "integer", description: "Dives that match the filters" }, totalPages: { type: "integer" }, logbookTotal: { type: "integer", description: "Every dive of the user, whatever the filters" } } } } },
+      FilterOptionsEnvelope: { type: "object", required: ["data"], properties: { data: { type: "object", required: ["filterOptions"], properties: { filterOptions: { type: "object", required: ["centers", "buddies"], properties: { centers: { type: "array", items: ref("FilterOption") }, buddies: { type: "array", items: ref("FilterOption") } } } } } } },
+      FilterOption: { type: "object", required: ["name", "total"], properties: { name: { type: "string" }, total: { type: "integer" } } },
       DiveMapPoint: {"type": "object", "required": ["id", "name", "date", "latitude", "longitude", "precision"], "properties": {"id": {"type": "integer"}, "name": {"type": "string"}, "date": {"type": "string", "format": "date"}, "latitude": {"type": "number", "minimum": -90, "maximum": 90}, "longitude": {"type": "number", "minimum": -180, "maximum": 180}, "precision": {"type": "string", "enum": ["exact", "approximate"]}}},
       StatsEnvelope: { type: "object", required: ["data"], properties: { data: { type: "object", properties: { stats: { type: "object", required: ["totalDives", "totalMinutes", "monthlyActivity"], properties: { totalDives: { type: "integer" }, totalMinutes: { type: "integer" }, maxDepthMeters: { type: ["number", "null"] }, averageDepthMeters: { type: ["number", "null"] }, longestDurationMinutes: { type: ["integer", "null"] }, divesThisYear: { type: "integer" }, favoriteCenter: { type: ["object", "null"], additionalProperties: true }, monthlyActivity: { type: "array", items: { type: "object", additionalProperties: true } }, averageDurationMinutes: { type: ["integer", "null"] }, deepestDive: { type: ["object", "null"], additionalProperties: true }, longestDive: { type: ["object", "null"], additionalProperties: true }, depthRanges: { type: "array", items: { type: "object", properties: { label: { type: "string" }, total: { type: "integer" } } } }, durationRanges: { type: "array", items: { type: "object", properties: { label: { type: "string" }, total: { type: "integer" } } } }, yearActivity: { type: "object", properties: { months: { type: "array", items: { type: "object", additionalProperties: true } }, previousYearTotal: { type: "integer" } } } } } } } } },
       PhotoListEnvelope: { type: "object", required: ["data"], properties: { data: { type: "object", properties: { photos: { type: "array", items: ref("Photo") } } } } },

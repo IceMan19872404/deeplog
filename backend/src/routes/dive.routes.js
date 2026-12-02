@@ -24,6 +24,7 @@ const router = express.Router();
 router.use(authenticate);
 router.post("/", validate(createDiveSchema), diveController.create);
 router.get("/", validate(listDivesSchema, "query"), diveController.list);
+router.get("/filter-options", diveController.filterOptions);
 router.get("/stats", diveController.stats);
 router.get("/map", diveController.map);
 router.get("/insights", diveController.insights);
