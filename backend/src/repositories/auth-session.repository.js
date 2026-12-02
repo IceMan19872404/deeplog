@@ -12,6 +12,14 @@ const userColumns = `
   u.created_at AS account_created_at, u.updated_at AS account_updated_at
 `;
 
+async function familyIsActive(client, familyId) {
+  const result = await client.query(
+    "SELECT 1 FROM auth_sessions WHERE family_id = $1 AND revoked_at IS NULL AND expires_at > NOW() LIMIT 1",
+    [familyId]
+  );
+  return result.rowCount === 1;
+}
+
 async function create(session) {
   await pool.query(
     `INSERT INTO auth_sessions (
@@ -21,13 +29,22 @@ async function create(session) {
   );
 }
 
+// A browser can present a token it has just rotated: a reload aborts the
+// request before its new cookie is stored, the answer is lost with the network,
+// or two tabs renew at once (TD-048).
+const ROTATION_GRACE_SECONDS = 30;
+
 // Exchanges a refresh session for `replacement` under a row lock. A session
 // that was already rotated or revoked means the token was reused: the whole
-// family is revoked (TD-026).
+// family is revoked (TD-026), unless it was rotated within the grace period
+// and the family is still active (never after a logout).
 async function rotate(currentTokenHash, csrfHash, replacement) {
   return withTransaction(async (client) => {
     const result = await client.query(
-      `SELECT s.*, ${userColumns}
+      `SELECT s.*, ${userColumns},
+              s.replaced_by IS NOT NULL
+                AND s.revoked_at > clock_timestamp() - make_interval(secs => ${ROTATION_GRACE_SECONDS})
+                AS recently_rotated
          FROM auth_sessions s
          JOIN users u ON u.id = s.user_id
         WHERE s.token_hash = $1
@@ -39,7 +56,8 @@ async function rotate(currentTokenHash, csrfHash, replacement) {
     if (!session || !secretsMatch(session.csrf_hash, csrfHash)) {
       return { status: "invalid" };
     }
-    if (session.revoked_at || session.replaced_by) {
+    const inGrace = session.recently_rotated && await familyIsActive(client, session.family_id);
+    if ((session.revoked_at || session.replaced_by) && !inGrace) {
       await client.query(
         "UPDATE auth_sessions SET revoked_at = COALESCE(revoked_at, NOW()) WHERE family_id = $1",
         [session.family_id]
@@ -57,12 +75,15 @@ async function rotate(currentTokenHash, csrfHash, replacement) {
        ) VALUES ($1, $2, $3, $4, $5, $6)`,
       [replacement.id, session.family_id, session.user_id, replacement.tokenHash, replacement.csrfHash, replacement.expiresAt]
     );
-    await client.query(
-      `UPDATE auth_sessions
-          SET revoked_at = NOW(), replaced_by = $1, last_used_at = NOW()
-        WHERE id = $2`,
-      [replacement.id, session.id]
-    );
+    // In grace the first rotation stays on record, so the period never extends.
+    if (!inGrace) {
+      await client.query(
+        `UPDATE auth_sessions
+            SET revoked_at = clock_timestamp(), replaced_by = $1, last_used_at = NOW()
+          WHERE id = $2`,
+        [replacement.id, session.id]
+      );
+    }
     return {
       status: "rotated",
       session,
