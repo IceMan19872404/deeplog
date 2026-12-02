@@ -1524,7 +1524,7 @@ desbordamiento.
 
 Fecha: 2026-12-02
 
-Estado: Propuesta (amplia TD-026 y TD-030)
+Estado: Aceptada (amplia TD-026 y TD-030)
 
 Contexto:
 Reproducido con `tools/e2e/sesion-flujo.js`. Recargar con una renovacion en

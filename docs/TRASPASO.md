@@ -143,7 +143,7 @@ de 2026; y fusionada en `main` con la PR #16.
 
 ## 6. Documentos de referencia
 
-- `README.md`, `docs/TECHNICAL_DECISIONS.md` (TD-001 a TD-047) y
+- `README.md`, `docs/TECHNICAL_DECISIONS.md` (TD-001 a TD-048) y
   `docs/PENDIENTES.md`.
 - `tools/e2e/README.md`: pruebas en el navegador.
 - «DeepLog: análisis de usabilidad y producto», en la cuenta del propietario:
