@@ -466,8 +466,23 @@
   font-size: 0.8rem;
 }
 
-.conditions-grid {
+/* Each label takes four rows of the grid (name, field, hint, error) so the
+   fields of a row line up even when a name wraps or a hint appears. */
+.dive-form .field-grid.conditions-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+.dive-form .field-grid.conditions-grid label {
+  grid-row: span 4;
+  grid-template-rows: auto;
+  grid-template-rows: subgrid;
+  row-gap: 6px;
+  margin-bottom: 12px;
+}
+
+.conditions-grid .field-name {
+  align-self: end;
 }
 
 .notes-suggestion[data-active] {
@@ -541,8 +556,19 @@
   margin: 12px 0 0;
 }
 
+/* Two columns on phones; one where a field would not fit (narrow screens or
+   large text). */
 @media (max-width: 760px) {
-  .conditions-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .conditions-body {
+    padding-inline: 14px;
+  }
+
+  .dive-form .field-grid.conditions-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    column-gap: 10px;
+  }
+
+  .conditions-grid :is(input, select) {
+    padding-inline: 11px;
   }
 }

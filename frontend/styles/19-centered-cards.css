@@ -262,3 +262,14 @@
   align-items: center;
   text-align: center;
 }
+
+/* «Consumo de aire» (TD-046): title, figure and note centered like the rest. */
+.dashboard-content .consumption-heading {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.dashboard-content .consumption-figure {
+  justify-items: center;
+  margin: 0;
+}

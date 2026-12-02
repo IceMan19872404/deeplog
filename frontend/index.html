@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="/styles/16-animations.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/17-dive-number.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/18-theme-superficie.css?v=20261126-2">
-    <link rel="stylesheet" href="/styles/19-centered-cards.css?v=20261129-1">
+    <link rel="stylesheet" href="/styles/19-centered-cards.css?v=20261202-1">
     <link rel="stylesheet" href="/styles/20-map.css?v=20261130-4">
     <script type="module" src="/js/app.js?v=20261202-1"></script>
   </head>
@@ -1105,12 +1105,12 @@
             <p>Lo que anota tu ordenador o tu memoria. Con las presiones, la capacidad de la botella y la duración calculamos tu consumo de aire.</p>
             <div class="field-grid conditions-grid">
               <label>
-                Hora de entrada
+                <span class="field-name">Hora de entrada</span>
                 <input name="entryTime" type="time" aria-describedby="dive-entry-time-example">
                 <small id="dive-entry-time-example" class="field-example" data-disappearing-example aria-hidden="true">Ej.: 09:30</small>
               </label>
               <label>
-                Tipo de entrada
+                <span class="field-name">Tipo de entrada</span>
                 <select name="entryType">
                   <option value="">Ej.: desde barco</option>
                   <option value="shore">Desde costa</option>
@@ -1119,19 +1119,19 @@
                 </select>
               </label>
               <label>
-                Temperatura del agua <span class="field-unit">°C</span>
+                <span class="field-name">Temperatura del agua <span class="field-unit">°C</span></span>
                 <input name="waterTemperatureC" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-decimal data-min="-2" data-max="40" data-step="0.1" data-unit="°C" placeholder="Ej.: 19">
               </label>
               <label>
-                Temperatura del aire <span class="field-unit">°C</span>
+                <span class="field-name">Temperatura del aire <span class="field-unit">°C</span></span>
                 <input name="airTemperatureC" type="text" autocomplete="off" spellcheck="false" data-decimal data-min="-40" data-max="55" data-step="0.1" data-unit="°C" placeholder="Ej.: 24">
               </label>
               <label>
-                Visibilidad <span class="field-unit">metros</span>
+                <span class="field-name">Visibilidad <span class="field-unit">metros</span></span>
                 <input name="visibilityMeters" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="0" data-max="100" data-step="0.1" data-unit="m" placeholder="Ej.: 20">
               </label>
               <label>
-                Corriente
+                <span class="field-name">Corriente</span>
                 <select name="currentStrength">
                   <option value="">Ej.: suave</option>
                   <option value="none">Sin corriente</option>
@@ -1143,15 +1143,15 @@
             </div>
             <div class="field-grid conditions-grid">
               <label>
-                Presión inicial <span class="field-unit">bar</span>
+                <span class="field-name">Presión inicial <span class="field-unit">bar</span></span>
                 <input name="startPressureBar" type="text" inputmode="numeric" autocomplete="off" data-decimal data-min="50" data-max="350" data-step="1" data-unit="bar" placeholder="Ej.: 200">
               </label>
               <label>
-                Presión final <span class="field-unit">bar</span>
+                <span class="field-name">Presión final <span class="field-unit">bar</span></span>
                 <input name="endPressureBar" type="text" inputmode="numeric" autocomplete="off" data-decimal data-min="0" data-max="350" data-step="1" data-unit="bar" placeholder="Ej.: 60">
               </label>
               <label>
-                Gas
+                <span class="field-name">Gas</span>
                 <select name="gasType">
                   <option value="">Ej.: aire</option>
                   <option value="air">Aire</option>
@@ -1159,11 +1159,11 @@
                 </select>
               </label>
               <label id="oxygen-percent-field" hidden>
-                Oxígeno <span class="field-unit">%</span>
+                <span class="field-name">Oxígeno <span class="field-unit">%</span></span>
                 <input name="oxygenPercent" type="text" inputmode="numeric" autocomplete="off" data-decimal data-min="21" data-max="40" data-step="1" data-unit="%" placeholder="Ej.: 32" required disabled>
               </label>
               <label>
-                Profundidad media <span class="field-unit">metros</span>
+                <span class="field-name">Profundidad media <span class="field-unit">metros</span></span>
                 <input name="averageDepthMeters" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="0.01" data-max="150" data-step="0.01" data-unit="m" placeholder="Ej.: 12,4" aria-describedby="average-depth-hint">
                 <small id="average-depth-hint" class="field-example" aria-hidden="true">Si tu ordenador la da. Si no, la estimamos.</small>
               </label>
