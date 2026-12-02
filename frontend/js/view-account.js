@@ -11,7 +11,7 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261130-1";
+} from "./forms.js?v=20261130-2";
 
 // `endSession(message, { showLogin })` signs out locally and tells the user
 // why on the login screen.

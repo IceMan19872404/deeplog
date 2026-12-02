@@ -6,6 +6,7 @@ import {
   suitSummary,
   waterSummary
 } from "./format.js?v=20261126-2";
+import { conditionFacts } from "./conditions.js?v=20261130-2";
 
 // Read-only page for a share link (?share=<token>, TD-020). The API only
 // returns the fields the owner chose to share, so each optional block is
@@ -68,6 +69,10 @@ async function renderDive(dive, accessToken) {
       fact("Botella", cylinderSummary(dive)),
       fact("Agua", waterSummary(dive.waterType))
     );
+  }
+  // Present only when the owner shared the conditions (TD-046).
+  if (Object.hasOwn(dive, "airConsumption")) {
+    facts.append(...conditionFacts(dive).map(([label, value]) => fact(label, value)));
   }
   byId("public-buddies-section").hidden = !Object.hasOwn(dive, "buddies");
   byId("public-buddies").textContent = dive.buddies?.length ? dive.buddies.join(", ") : "No se indicaron compañeros.";

@@ -27,17 +27,17 @@
     <link rel="stylesheet" href="/styles/07-profile.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/08-stats.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/09-logbook.css?v=20261126-2">
-    <link rel="stylesheet" href="/styles/10-dialogs.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/10-dialogs.css?v=20261130-2">
     <link rel="stylesheet" href="/styles/11-keyframes.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/12-responsive.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/13-reduced-motion.css?v=20261123-2">
-    <link rel="stylesheet" href="/styles/14-sharing-and-insights.css?v=20261130-1">
+    <link rel="stylesheet" href="/styles/14-sharing-and-insights.css?v=20261130-2">
     <link rel="stylesheet" href="/styles/15-theme-abismo.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/16-animations.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/17-dive-number.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/18-theme-superficie.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/19-centered-cards.css?v=20261129-1">
-    <script type="module" src="/js/app.js?v=20261130-1"></script>
+    <script type="module" src="/js/app.js?v=20261130-2"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -671,6 +671,15 @@
                   <div id="evolution-chart" class="evolution-chart" role="img"></div>
                   <div class="chart-legend"><span><i class="legend-depth"></i>Profundidad máxima</span><span><i class="legend-duration"></i>Duración</span></div>
                 </article>
+                <article class="insight-card insight-card-wide consumption-card" aria-labelledby="air-consumption-title">
+                  <div class="consumption-heading">
+                    <div><p class="eyebrow">Consumo de aire</p><h3 id="air-consumption-title">Litros por minuto en superficie</h3></div>
+                    <p class="consumption-figure"><strong id="air-consumption-average">—</strong><span>de media</span></p>
+                  </div>
+                  <p id="air-consumption-summary" class="insight-help"></p>
+                  <div id="air-consumption-chart"></div>
+                  <div id="air-consumption-legend" class="chart-legend" hidden><span><i class="legend-consumption"></i>Una inmersión</span><span><i class="legend-consumption is-estimated"></i>Profundidad media estimada</span><span><i class="legend-consumption-trend"></i>Media de 3 seguidas</span></div>
+                </article>
                 <article class="insight-card">
                   <p class="eyebrow">Equipo</p><h3>Propio frente a alquiler</h3>
                   <div id="ownership-comparison" class="ownership-comparison"></div>
@@ -1002,6 +1011,86 @@
           </section>
         </fieldset>
 
+        <!-- Optional and closed by default so the form stays short (TD-046).
+             Opened from code when editing a dive that has any of these values,
+             when a field inside is invalid and when filling from the notes. -->
+        <!-- The live region stays in the page; only its text and the button change. -->
+        <div id="notes-suggestion" class="notes-suggestion">
+          <p id="notes-suggestion-text" role="status"></p>
+          <button id="apply-notes-suggestion" class="ghost-button" type="button" hidden>Rellenar</button>
+        </div>
+        <details id="conditions-section" class="conditions-section">
+          <summary>Condiciones y gas <span class="optional">(opcional)</span></summary>
+          <div class="conditions-body">
+            <p>Lo que anota tu ordenador o tu memoria. Con las presiones, la capacidad de la botella y la duración calculamos tu consumo de aire.</p>
+            <div class="field-grid conditions-grid">
+              <label>
+                Hora de entrada
+                <input name="entryTime" type="time" aria-describedby="dive-entry-time-example">
+                <small id="dive-entry-time-example" class="field-example" data-disappearing-example aria-hidden="true">Ej.: 09:30</small>
+              </label>
+              <label>
+                Tipo de entrada
+                <select name="entryType">
+                  <option value="">Ej.: desde barco</option>
+                  <option value="shore">Desde costa</option>
+                  <option value="boat">Desde barco</option>
+                  <option value="other">Otra</option>
+                </select>
+              </label>
+              <label>
+                Temperatura del agua <span class="field-unit">°C</span>
+                <input name="waterTemperatureC" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-decimal data-min="-2" data-max="40" data-step="0.1" data-unit="°C" placeholder="Ej.: 19">
+              </label>
+              <label>
+                Temperatura del aire <span class="field-unit">°C</span>
+                <input name="airTemperatureC" type="text" autocomplete="off" spellcheck="false" data-decimal data-min="-40" data-max="55" data-step="0.1" data-unit="°C" placeholder="Ej.: 24">
+              </label>
+              <label>
+                Visibilidad <span class="field-unit">metros</span>
+                <input name="visibilityMeters" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="0" data-max="100" data-step="0.1" data-unit="m" placeholder="Ej.: 20">
+              </label>
+              <label>
+                Corriente
+                <select name="currentStrength">
+                  <option value="">Ej.: suave</option>
+                  <option value="none">Sin corriente</option>
+                  <option value="light">Suave</option>
+                  <option value="moderate">Moderada</option>
+                  <option value="strong">Fuerte</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-grid conditions-grid">
+              <label>
+                Presión inicial <span class="field-unit">bar</span>
+                <input name="startPressureBar" type="text" inputmode="numeric" autocomplete="off" data-decimal data-min="50" data-max="350" data-step="1" data-unit="bar" placeholder="Ej.: 200">
+              </label>
+              <label>
+                Presión final <span class="field-unit">bar</span>
+                <input name="endPressureBar" type="text" inputmode="numeric" autocomplete="off" data-decimal data-min="0" data-max="350" data-step="1" data-unit="bar" placeholder="Ej.: 60">
+              </label>
+              <label>
+                Gas
+                <select name="gasType">
+                  <option value="">Ej.: aire</option>
+                  <option value="air">Aire</option>
+                  <option value="nitrox">Nitrox</option>
+                </select>
+              </label>
+              <label id="oxygen-percent-field" hidden>
+                Oxígeno <span class="field-unit">%</span>
+                <input name="oxygenPercent" type="text" inputmode="numeric" autocomplete="off" data-decimal data-min="21" data-max="40" data-step="1" data-unit="%" placeholder="Ej.: 32" required disabled>
+              </label>
+              <label>
+                Profundidad media <span class="field-unit">metros</span>
+                <input name="averageDepthMeters" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="0.01" data-max="150" data-step="0.01" data-unit="m" placeholder="Ej.: 12,4" aria-describedby="average-depth-hint">
+                <small id="average-depth-hint" class="field-example" aria-hidden="true">Si tu ordenador la da. Si no, la estimamos.</small>
+              </label>
+            </div>
+          </div>
+        </details>
+
         <fieldset class="companions-section">
           <legend>Compañeros de inmersión</legend>
           <p>Añade hasta 10 personas separando sus nombres con comas.</p>
@@ -1127,6 +1216,22 @@
             <div><dt>Ubicación</dt><dd id="detail-location"></dd></div>
           </dl>
 
+          <section class="detail-section conditions-detail" aria-labelledby="detail-conditions-title">
+            <p class="eyebrow">Condiciones y gas</p>
+            <h3 id="detail-conditions-title" class="visually-hidden">Condiciones y gas</h3>
+            <div id="detail-consumption" class="consumption-highlight" hidden>
+              <span>Consumo de aire</span>
+              <strong id="detail-consumption-value"></strong>
+              <small id="detail-consumption-method"></small>
+            </div>
+            <dl id="detail-conditions" class="detail-facts conditions-facts"></dl>
+            <p id="detail-conditions-empty" class="detail-conditions-empty"></p>
+            <div id="detail-notes-suggestion" class="notes-suggestion" data-active hidden>
+              <p id="detail-notes-suggestion-text"></p>
+              <button id="detail-fill-from-notes" class="ghost-button" type="button">Revisar y rellenar</button>
+            </div>
+          </section>
+
           <section class="detail-section">
             <p class="eyebrow">Compañeros</p>
             <p id="detail-buddies"></p>
@@ -1199,6 +1304,7 @@
           <label><input type="checkbox" name="includeEquipment" checked> Lastre y material</label>
           <label><input type="checkbox" name="includeBuddies" checked> Compañeros</label>
           <label><input type="checkbox" name="includeComments" checked> Notas</label>
+          <label><input type="checkbox" name="includeConditions"> Condiciones, gas y consumo</label>
         </fieldset>
         <fieldset id="share-photo-options" class="share-options" hidden>
           <legend>Fotografías visibles</legend>

@@ -2,11 +2,11 @@
 // field errors linked through aria-describedby, validation on submit and when
 // leaving a field, server errors mapped to fields, and the password eye.
 
-import { isDecimalField, syncDecimalValidity } from "./decimal.js?v=20261130-1";
+import { isDecimalField, syncDecimalValidity } from "./decimal.js?v=20261130-2";
 import {
   apiValidationMessage,
   nativeValidationMessage
-} from "./validation-messages.js?v=20261130-1";
+} from "./validation-messages.js?v=20261130-2";
 
 export function setMessage(element, message, type = "error") {
   element.textContent = message;
@@ -120,6 +120,15 @@ function showErrorOnLeave(event) {
   announceFieldError(input, message);
 }
 
+// A field inside a closed <details> (the dive form's «Condiciones y gas»)
+// cannot take focus: open its sections first so the error is seen.
+export function focusField(input) {
+  for (let details = input?.closest("details"); details; details = details.parentElement?.closest("details")) {
+    details.open = true;
+  }
+  input?.focus();
+}
+
 // Native constraint validation first, then the form's own rules, given as
 // `extraErrors(form)` returning [field, message] pairs. Focuses the first
 // invalid field and returns whether the form is valid.
@@ -144,7 +153,7 @@ export function validateForm(form, extraErrors = () => []) {
     firstInvalid ||= form.elements[field];
   });
 
-  firstInvalid?.focus();
+  focusField(firstInvalid);
   return !firstInvalid;
 }
 
@@ -157,7 +166,7 @@ export function showApiFieldErrors(form, details = []) {
     setFieldError(form, field, apiValidationMessage(field, message));
     firstInvalid ||= form.elements[field];
   });
-  firstInvalid?.focus();
+  focusField(firstInvalid);
   return Boolean(firstInvalid);
 }
 

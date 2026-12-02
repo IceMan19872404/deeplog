@@ -3,7 +3,7 @@
 // Mapa tab is shown with dives to place (it stays in the offline shell).
 
 import { getDiveMap } from "./api.js?v=20261126-2";
-import { readOfflineSnapshot, updateOfflineSnapshot } from "./offline.js?v=20261126-2";
+import { readOfflineSnapshot, updateOfflineSnapshot } from "./offline.js?v=20261130-2";
 import { formatDate } from "./text.js?v=20261126-2";
 
 function describeDive(dive) {

@@ -143,6 +143,102 @@
 .legend-duration {
   background: var(--c-bg-67);
 }
+/* Estadísticas: «Consumo de aire» (TD-046). */
+.consumption-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: end;
+  justify-content: space-between;
+}
+.consumption-figure {
+  display: grid;
+  justify-items: end;
+}
+.consumption-figure strong {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.consumption-figure span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.consumption-card .insight-help {
+  margin-top: 10px;
+}
+.consumption-chart-frame {
+  position: relative;
+  margin-top: 16px;
+  padding-inline-start: 4.5rem;
+}
+.consumption-chart {
+  display: block;
+  width: 100%;
+  height: 170px;
+  overflow: visible;
+}
+.consumption-axis {
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.consumption-axis-high {
+  top: 0;
+}
+.consumption-axis-low {
+  bottom: 0;
+}
+.consumption-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.consumption-trend {
+  fill: none;
+  stroke: var(--c-bg-67);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.consumption-point {
+  stroke: var(--c-bg-66);
+  stroke-width: 11;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.consumption-point-hole {
+  stroke: var(--paper);
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.consumption-dates {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-inline-start: 4.5rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.legend-consumption {
+  border-radius: 50%;
+  background: var(--c-bg-66);
+}
+.legend-consumption.is-estimated {
+  border: 3px solid var(--c-bg-66);
+  background: var(--paper);
+}
+.chart-legend .legend-consumption-trend {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--c-bg-67);
+}
+.chart-legend[hidden] {
+  display: none;
+}
+
 .ownership-comparison {
   display: grid;
   gap: 10px;

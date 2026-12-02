@@ -1,7 +1,8 @@
 // The dive form dialog, for a new dive and for editing one: photos (new
 // previews and saved ones that can be removed), the ballast memory for the
-// chosen configuration (TD-021), the current location and the disappearing
-// examples under each field.
+// chosen configuration (TD-021), the current location, the disappearing
+// examples under each field and the folded «Condiciones y gas» section with
+// its offer to fill it from the notes (TD-046).
 
 import {
   createDive,
@@ -12,9 +13,11 @@ import {
   uploadDivePhotos
 } from "./api.js?v=20261126-2";
 import { createUnsavedChanges, guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
-import { formatDecimalInput, syncDecimalValidity } from "./decimal.js?v=20261130-1";
-import { localIsoDate, populateDiveForm } from "./dive-form.js?v=20261130-1";
-import { buddiesError, divePayload, photosError } from "./dive-form-data.js?v=20261130-1";
+import { formatDecimalInput, syncDecimalValidity } from "./decimal.js?v=20261130-2";
+import { localIsoDate, populateDiveForm } from "./dive-form.js?v=20261130-2";
+import { CONDITION_FIELDS, hasConditions } from "./conditions.js?v=20261130-2";
+import { buddiesError, conditionsErrors, divePayload, photosError } from "./dive-form-data.js?v=20261130-2";
+import { notesSuggestions, suggestionSummary } from "./notes-parser.js?v=20261130-2";
 import { formatNumber } from "./format.js?v=20261126-2";
 import {
   clearFieldError,
@@ -24,7 +27,7 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261130-1";
+} from "./forms.js?v=20261130-2";
 import {
   PHOTO_LOADING_MARKUP,
   createUrlPool,
@@ -57,10 +60,18 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     clear: document.querySelector("#clear-location"),
     message: document.querySelector("#location-message")
   };
+  const conditions = {
+    section: document.querySelector("#conditions-section"),
+    oxygenField: document.querySelector("#oxygen-percent-field"),
+    suggestion: document.querySelector("#notes-suggestion"),
+    suggestionText: document.querySelector("#notes-suggestion-text"),
+    apply: document.querySelector("#apply-notes-suggestion")
+  };
   const changes = createUnsavedChanges(form);
   const urls = { selected: createUrlPool(), existing: createUrlPool() };
   let editingDiveId = null;
   let savedPhotos = [];
+  let pendingSuggestions = {};
 
   function formErrors() {
     const errors = [];
@@ -68,6 +79,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     if (buddies) errors.push(["buddiesText", buddies]);
     const photos = photosError([...form.elements.photos.files], savedPhotos.length);
     if (photos) errors.push(["photos", photos]);
+    errors.push(...conditionsErrors(Object.fromEntries(new FormData(form))));
     return errors;
   }
 
@@ -189,6 +201,49 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     place.message.textContent = "La ubicación no se guardará.";
   }
 
+  // The oxygen percentage only exists for nitrox. A disabled field is left
+  // out of the payload and of constraint validation.
+  function syncGasFields() {
+    const nitrox = form.elements.gasType.value === "nitrox";
+    conditions.oxygenField.hidden = !nitrox;
+    form.elements.oxygenPercent.disabled = !nitrox;
+    if (!nitrox) clearFieldError(form.elements.oxygenPercent);
+  }
+
+  function conditionValues() {
+    return Object.fromEntries(CONDITION_FIELDS.map((field) => [field, form.elements[field].value]));
+  }
+
+  // Offers what the notes say for the conditions that are still empty.
+  function updateNotesSuggestion() {
+    pendingSuggestions = notesSuggestions(form.elements.comments.value, conditionValues());
+    const summary = suggestionSummary(pendingSuggestions);
+    conditions.apply.hidden = !summary;
+    conditions.suggestion.toggleAttribute("data-active", Boolean(summary));
+    conditions.suggestionText.textContent = summary
+      ? `Hemos encontrado datos en tus notas: ${summary}. ¿Rellenar?`
+      : "";
+  }
+
+  // Fills the fields (never saves): the diver reviews them and saves.
+  function applyNotesSuggestion() {
+    const fields = Object.keys(pendingSuggestions);
+    if (fields.length === 0) return;
+    fields.forEach((field) => {
+      const input = form.elements[field];
+      const value = pendingSuggestions[field];
+      input.value = typeof value === "number" ? formatDecimalInput(value) : value;
+      if (input.dataset.decimal !== undefined) syncDecimalValidity(input);
+      clearFieldError(input);
+    });
+    pendingSuggestions = {};
+    conditions.section.open = true;
+    conditions.apply.hidden = true;
+    conditions.suggestionText.textContent = "Datos copiados de tus notas. Revísalos y guarda los cambios.";
+    syncDisappearingExamples();
+    form.elements[fields[0]].focus();
+  }
+
   function setBusy(busy) {
     form.classList.toggle("is-busy", busy);
     setFormBusy(form, busy);
@@ -211,6 +266,12 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     memory.message.textContent = "";
     memory.results.replaceChildren();
     place.message.textContent = "";
+    conditions.section.open = false;
+    syncGasFields();
+    pendingSuggestions = {};
+    conditions.suggestion.removeAttribute("data-active");
+    conditions.suggestionText.textContent = "";
+    conditions.apply.hidden = true;
     setMessage(message, "");
     syncDisappearingExamples();
     changes.markClean();
@@ -222,7 +283,8 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     form.elements.name.focus();
   }
 
-  async function openEdit(diveId) {
+  // `fillFromNotes` comes from the dive sheet's «Revisar y rellenar».
+  async function openEdit(diveId, { fillFromNotes = false } = {}) {
     reset();
     editingDiveId = diveId;
     title.textContent = "Editar inmersión";
@@ -236,9 +298,14 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
       const response = await getDive(diveId);
       const dive = response.data.dive;
       populateDiveForm(form, dive);
+      syncGasFields();
+      conditions.section.open = hasConditions(dive);
+      updateNotesSuggestion();
       await renderSavedPhotos(dive.photos, dive.id);
       changes.markClean();
-      form.elements.name.focus();
+      syncDisappearingExamples();
+      if (fillFromNotes && Object.keys(pendingSuggestions).length) applyNotesSuggestion();
+      else form.elements.name.focus();
     } catch (error) {
       if (handleUnauthorized(error)) return;
       setMessage(message, "No se pudo cargar la inmersión para editarla.");
@@ -321,6 +388,9 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
   form.addEventListener("input", syncDisappearingExamples);
   form.addEventListener("change", syncDisappearingExamples);
   memory.button.addEventListener("click", searchConfigurationMemory);
+  form.elements.gasType.addEventListener("change", syncGasFields);
+  form.elements.comments.addEventListener("change", updateNotesSuggestion);
+  conditions.apply.addEventListener("click", applyNotesSuggestion);
   place.useCurrent.addEventListener("click", useCurrentLocation);
   place.clear.addEventListener("click", clearLocation);
   existingPhotos.addEventListener("click", handlePhotoDelete);

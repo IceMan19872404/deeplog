@@ -1,8 +1,16 @@
 // The read-only dive sheet (TD-014): every recorded field, the private gallery
 // with the photos chosen for the PDF (TD-019), and the learning journal
-// (TD-024) saved per dive.
+// (TD-024) saved per dive. Conditions, gas and air consumption (TD-046), with
+// an offer to fill them from the notes in the edit form.
 
 import { deleteDiveReflection, getDive, saveDiveReflection } from "./api.js?v=20261126-2";
+import {
+  conditionFacts,
+  consumptionMethod,
+  consumptionMissing,
+  consumptionText,
+  hasConditions
+} from "./conditions.js?v=20261130-2";
 import {
   WATER_LABELS,
   cylinderDescription,
@@ -10,7 +18,7 @@ import {
   ownershipLabel,
   suitDescription
 } from "./dive-labels.js?v=20261126-2";
-import { openDivePrintPreview } from "./dive-pdf.js?v=20261126-2";
+import { openDivePrintPreview } from "./dive-pdf.js?v=20261130-2";
 import { formatNumber } from "./format.js?v=20261126-2";
 import {
   formDataToObject,
@@ -18,7 +26,7 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261130-1";
+} from "./forms.js?v=20261130-2";
 import {
   PHOTO_LOADING_MARKUP,
   createUrlPool,
@@ -26,6 +34,7 @@ import {
   photoCard,
   photoErrorMarkup
 } from "./photos.js?v=20261126-2";
+import { notesSuggestions, suggestionSummary } from "./notes-parser.js?v=20261130-2";
 import { escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
 function reflectionErrors(form) {
@@ -33,8 +42,9 @@ function reflectionErrors(form) {
   return values.some((value) => String(value).trim()) ? [] : [["wentWell", "Escribe al menos una reflexión."]];
 }
 
-// `onReflectionChanged()` refreshes what depends on the journal (Estadísticas).
-export function createDiveDetail({ getUser, handleUnauthorized, confirmDeleteReflection, onReflectionChanged }) {
+// `onReflectionChanged()` refreshes what depends on the journal (Estadísticas);
+// `onFillFromNotes(diveId)` opens the edit form filled from the notes.
+export function createDiveDetail({ getUser, handleUnauthorized, confirmDeleteReflection, onReflectionChanged, onFillFromNotes }) {
   const dialog = document.querySelector("#dive-detail-dialog");
   const heading = document.querySelector("#detail-name");
   const subtitle = document.querySelector("#detail-subtitle");
@@ -54,6 +64,15 @@ export function createDiveDetail({ getUser, handleUnauthorized, confirmDeleteRef
     location: document.querySelector("#detail-location"),
     buddies: document.querySelector("#detail-buddies"),
     comments: document.querySelector("#detail-comments")
+  };
+  const conditions = {
+    consumption: document.querySelector("#detail-consumption"),
+    consumptionValue: document.querySelector("#detail-consumption-value"),
+    consumptionMethod: document.querySelector("#detail-consumption-method"),
+    facts: document.querySelector("#detail-conditions"),
+    empty: document.querySelector("#detail-conditions-empty"),
+    suggestion: document.querySelector("#detail-notes-suggestion"),
+    suggestionText: document.querySelector("#detail-notes-suggestion-text")
   };
   const gallerySection = document.querySelector("#detail-gallery-section");
   const gallery = document.querySelector("#detail-photos");
@@ -104,6 +123,30 @@ export function createDiveDetail({ getUser, handleUnauthorized, confirmDeleteRef
     facts.comments.textContent = current.comments || "Sin notas registradas.";
   }
 
+  function renderConditions(current) {
+    const facts = conditionFacts(current).filter(([label]) => label !== "Consumo de aire");
+    conditions.facts.replaceChildren(...facts.map(([label, value]) => {
+      const item = document.createElement("div");
+      const term = document.createElement("dt");
+      const detail = document.createElement("dd");
+      term.textContent = label;
+      detail.textContent = value;
+      item.append(term, detail);
+      return item;
+    }));
+    conditions.facts.hidden = facts.length === 0;
+    conditions.consumption.hidden = !current.airConsumption;
+    conditions.consumptionValue.textContent = consumptionText(current.airConsumption);
+    conditions.consumptionMethod.textContent = consumptionMethod(current.airConsumption);
+    conditions.empty.textContent = hasConditions(current)
+      ? consumptionMissing(current)
+      : "Sin datos de condiciones ni de gas. Puedes añadirlos al editar la inmersión.";
+    conditions.empty.hidden = !conditions.empty.textContent;
+    const summary = suggestionSummary(notesSuggestions(current.comments, current));
+    conditions.suggestion.hidden = !summary;
+    conditions.suggestionText.textContent = summary ? `Hemos encontrado datos en tus notas: ${summary}. ¿Rellenar?` : "";
+  }
+
   function renderReflection(current) {
     reflectionForm.reset();
     Object.entries(current.reflection || {}).forEach(([key, value]) => {
@@ -129,6 +172,7 @@ export function createDiveDetail({ getUser, handleUnauthorized, confirmDeleteRef
       const response = await getDive(diveId);
       dive = response.data.dive;
       renderFacts(dive);
+      renderConditions(dive);
       renderReflection(dive);
       content.hidden = false;
       await renderGallery(dive.photos);
@@ -203,6 +247,12 @@ export function createDiveDetail({ getUser, handleUnauthorized, confirmDeleteRef
 
   document.querySelector("#close-dive-detail").addEventListener("click", () => dialog.close());
   document.querySelector("#export-dive-pdf").addEventListener("click", exportPdf);
+  document.querySelector("#detail-fill-from-notes").addEventListener("click", () => {
+    if (!dive) return;
+    const diveId = dive.id;
+    dialog.close();
+    onFillFromNotes?.(diveId);
+  });
   reflectionForm.addEventListener("submit", handleReflectionSubmit);
   deleteReflectionButton.addEventListener("click", handleReflectionDelete);
   // One `close` listener holds the cleanup, whatever closed the dialog.

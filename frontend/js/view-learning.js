@@ -5,7 +5,7 @@
 // dashboard does not wait for it.
 
 import { getDives } from "./api.js?v=20261126-2";
-import { isNetworkError } from "./offline.js?v=20261126-2";
+import { isNetworkError } from "./offline.js?v=20261130-2";
 import { comfortMarkup, goalsMarkup, skillsMarkup, summarizeLearning, timelineMarkup } from "./learning-summary.js?v=20261129-1";
 import { countLabel } from "./text.js?v=20261126-2";
 

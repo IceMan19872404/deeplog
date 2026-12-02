@@ -22,7 +22,8 @@ test("the dive form gives an example for every data field", async () => {
     ...diveForm.matchAll(/data-disappearing-example/g)
   ];
 
-  assert.equal(fields.length, 18);
-  assert.equal(examples.length, 18);
+  // 18 fields plus the 11 of «Condiciones y gas» (TD-046).
+  assert.equal(fields.length, 29);
+  assert.equal(examples.length, 29);
   assert.match(diveForm, /name="locationPrecision"[\s\S]*?<option value="approximate">Ej\.:/);
 });
