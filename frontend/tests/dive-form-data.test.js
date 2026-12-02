@@ -35,3 +35,13 @@ test("the payload converts numbers and drops what the API does not take", () => 
   assert.deepEqual(located, { latitude: 41.7, longitude: 2.99, locationPrecision: "exact", durationMinutes: 30, maxDepthMeters: 10, buddies: [] });
   assert.ok(!("ballastKg" in located));
 });
+
+test("the payload reads numbers written with a decimal comma or a minus sign", () => {
+  assert.deepEqual(divePayload({
+    durationMinutes: "52", maxDepthMeters: "9,5", ballastKg: "1,5", suitThicknessMm: "6,5",
+    cylinderVolumeLiters: "12,2", latitude: "\u22123,70210", longitude: "-0,5", locationPrecision: "exact"
+  }), {
+    durationMinutes: 52, maxDepthMeters: 9.5, ballastKg: 1.5, suitThicknessMm: 6.5, cylinderVolumeLiters: 12.2,
+    latitude: -3.7021, longitude: -0.5, locationPrecision: "exact", buddies: []
+  });
+});

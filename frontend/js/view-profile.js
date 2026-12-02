@@ -10,6 +10,7 @@ import {
   uploadProfilePhoto
 } from "./api.js?v=20261126-2";
 import { createUnsavedChanges, guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
+import { parseDecimal, syncDecimalValidity } from "./decimal.js?v=20261130-1";
 import { CERTIFICATION_LABELS } from "./dive-labels.js?v=20261126-2";
 import {
   clearFieldError,
@@ -20,8 +21,8 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261126-2";
-import { profilePhotoMessage } from "./validation-messages.js?v=20261123-2";
+} from "./forms.js?v=20261130-1";
+import { profilePhotoMessage } from "./validation-messages.js?v=20261130-1";
 
 function profileFormErrors(form) {
   const photoMessage = profilePhotoMessage(form.elements.photo.files[0]);
@@ -110,7 +111,8 @@ export function createProfileView({ getUser, handleUnauthorized, confirmDiscard 
     form.elements.bio.value = current.bio || "";
     form.elements.certificationLevel.value = current.certificationLevel || "";
     form.elements.divingSince.value = current.divingSince || "";
-    form.elements.divingSince.max = new Date().getFullYear();
+    form.elements.divingSince.dataset.max = new Date().getFullYear();
+    syncDecimalValidity(form.elements.divingSince);
     form.elements.shareNameByDefault.checked = Boolean(current.shareNameByDefault);
     form.elements.photo.value = "";
     setMessage(message, "");
@@ -134,7 +136,7 @@ export function createProfileView({ getUser, handleUnauthorized, confirmDiscard 
       const response = await updateProfile({
         bio: fields.bio.value.trim() || null,
         certificationLevel: fields.certificationLevel.value || null,
-        divingSince: fields.divingSince.value ? Number(fields.divingSince.value) : null,
+        divingSince: parseDecimal(fields.divingSince.value).value,
         shareNameByDefault: fields.shareNameByDefault.checked
       });
       let saved = response.data.profile;

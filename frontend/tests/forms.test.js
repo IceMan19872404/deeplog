@@ -70,6 +70,40 @@ test("a valid form clears earlier errors and focuses nothing", () => {
   assert.equal(buddies.focused, false);
 });
 
+// A decimal field (decimal.js): its parser's message reaches validateForm
+// through setCustomValidity, like any native constraint.
+function decimalInput(name, value, dataset) {
+  const field = input(name);
+  let custom = "";
+  Object.defineProperties(field, Object.getOwnPropertyDescriptors({
+    value,
+    dataset: { decimal: "", ...dataset },
+    setCustomValidity(message) { custom = message; },
+    checkValidity: () => custom === "",
+    get validity() { return { customError: custom !== "" }; },
+    get validationMessage() { return custom; }
+  }));
+  return field;
+}
+
+test("decimal fields are checked by their parser on submit", () => {
+  const ballast = decimalInput("ballastKg", "22,4", { min: "0", max: "20", step: "0.01", unit: "kg" });
+  const depth = decimalInput("maxDepthMeters", "9,5", { min: "0.01", max: "150", step: "0.01", unit: "m" });
+  const target = form([depth, ballast]);
+  assert.equal(validateForm(target), false);
+  assert.ok(ballast.focused && !depth.focused);
+  assert.equal(byId.get("test-form-ballastKg-error").textContent, "El lastre utilizado no puede superar 20 kg.");
+  assert.equal(depth.getAttribute("aria-invalid"), "false");
+  ballast.value = "1,5";
+  assert.equal(validateForm(target), true);
+  depth.value = "texto";
+  assert.equal(validateForm(target), false);
+  assert.equal(
+    byId.get("test-form-maxDepthMeters-error").textContent,
+    "Escribe la profundidad máxima solo con números; usa coma o punto para los decimales."
+  );
+});
+
 test("messages show their type and hide when empty; busy reads aria-busy", () => {
   const element = {};
   setMessage(element, "Guardado", "success");

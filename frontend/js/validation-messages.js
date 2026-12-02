@@ -56,6 +56,8 @@ export function nativeValidationMessage(input) {
   const subject = `${article[0].toUpperCase()}${article.slice(1)} ${label}`;
   const verb = plural ? "deben" : "debe";
 
+  // Messages set by the field's own parser (decimal.js) through setCustomValidity.
+  if (input.validity.customError) return input.validationMessage;
   if (input.validity.badInput) {
     return `Escribe ${article} ${label} solo con números; usa coma o punto para los decimales.`;
   }

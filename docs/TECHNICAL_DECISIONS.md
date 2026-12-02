@@ -1304,3 +1304,43 @@ centrado), recorrido de Playwright de Aprendizaje (clic, enlace directo,
 teclado, movil de 320 a 414 px, estado vacio), barrido 320-1440 px sin
 desbordamiento en las seis pestañas y ambas variantes, y capturas de las dos
 variantes en escritorio y movil con ambos temas.
+
+## TD-044 - Numeros escritos como texto y aviso global
+
+Fecha: 2026-11-30
+
+Estado: Aceptada
+
+Contexto:
+El analisis de usabilidad (U1) mostro que `type="number"` en Chromium con
+idioma español convertia «9,5» en 95 sin ningun error; el mensaje «usa coma
+o punto» nunca aparecia porque el navegador no marcaba `badInput`. Ademas,
+al guardar desde Inicio la confirmacion se escribia en la pestaña oculta (U5).
+
+Decision:
+- Los campos numericos son `type="text"` con `inputmode` (`decimal` o
+  `numeric`; las coordenadas sin el, para tener el signo menos, TD-040),
+  `autocomplete="off"` y sus reglas en `data-min`, `data-max`, `data-step` y
+  `data-unit`. `js/decimal.js` los lee: acepta coma o punto y cualquier signo
+  menos, y rechaza letras, exponentes y entradas con mas de un separador
+  («1.234,5»). Un solo separador es siempre decimal. `forms.js` pasa su
+  mensaje a la validacion nativa con `setCustomValidity`, asi que el error
+  sale igual que los demas (junto al campo, al salir y al enviar). Los valores
+  se muestran con coma al editar. Para un campo nuevo basta con el marcado
+  (comentario al inicio de `decimal.js`) y con leer el valor con
+  `parseDecimal(texto).value`.
+- `js/notice.js`: un aviso global con una region `role="status"` que siempre
+  esta en la pagina, fuera de las pestañas, para confirmar guardados y
+  borrados (guia `persistent-toast-notifications`). Se cierra solo a los 8 s
+  salvo con el foco o el puntero encima, y con «Cerrar aviso» o Escape.
+
+Consecuencias:
+- Los mensajes de rango incluyen la unidad («no puede superar 20 kg»).
+- El teclado concreto de cada movil depende de `inputmode`; queda probarlo en
+  dispositivos reales (M5).
+
+Validacion:
+Pruebas unitarias del analizador y de `validateForm`; recorrido de
+Playwright en 4 contextos (9,5 se guarda como 9.5, 22,4 kg da error de
+rango, el texto da error, coma al editar, aviso desde Inicio).
+

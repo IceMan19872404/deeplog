@@ -1,12 +1,14 @@
 // Inmersiones: the paginated list of dive cards, its status message, the
 // delete confirmation and where focus goes after the list is redrawn. The
-// first page is also what Inicio and the offline copy show.
+// first page is also what Inicio and the offline copy show. Saves and
+// deletions are confirmed through the app-wide notice (notice.js), which is
+// seen from any tab.
 
 import { deleteDive, getDives } from "./api.js?v=20261126-2";
 import { guardDialogClose } from "./dialogs.js?v=20261126-2";
 import { ownershipLabel } from "./dive-labels.js?v=20261126-2";
 import { formatNumber } from "./format.js?v=20261126-2";
-import { setMessage } from "./forms.js?v=20261126-2";
+import { setMessage } from "./forms.js?v=20261130-1";
 import {
   applyOfflineMode,
   readOfflineSnapshot,
@@ -54,12 +56,13 @@ function diveCard(dive, index) {
           <p class="dive-comments">
             ${escapeHtml(dive.comments || "Sin comentarios")}
           </p>
-          <div class="dive-actions" aria-label="Acciones de ${escapeHtml(dive.name)}">
+          <div class="dive-actions">
             <button
               class="card-action"
               type="button"
               data-action="edit"
               data-dive-id="${escapeHtml(dive.id)}"
+              aria-label="Editar ${escapeHtml(dive.name)}"
             >
               Editar
             </button>
@@ -69,6 +72,7 @@ function diveCard(dive, index) {
               data-action="delete"
               data-dive-id="${escapeHtml(dive.id)}"
               data-dive-name="${escapeHtml(dive.name)}"
+              aria-label="Eliminar ${escapeHtml(dive.name)}"
             >
               Eliminar
             </button>
@@ -80,7 +84,7 @@ function diveCard(dive, index) {
 
 // `home` receives the first page; `onChanged()` reloads every dashboard
 // section after a dive is saved or deleted.
-export function createLogbookView({ getUser, handleUnauthorized, home, openDiveDetail, openEditDiveForm, onChanged }) {
+export function createLogbookView({ getUser, handleUnauthorized, home, notice, openDiveDetail, openEditDiveForm, onChanged }) {
   const list = document.querySelector("#dives-list");
   const loading = document.querySelector("#dives-loading");
   const empty = document.querySelector("#dives-empty");
@@ -182,7 +186,7 @@ export function createLogbookView({ getUser, handleUnauthorized, home, openDiveD
   async function afterSave({ isEditing, savedId }) {
     await onChanged();
     if (isEditing) restoreFocus(`[data-action="edit"][data-dive-id="${CSS.escape(String(savedId))}"]`);
-    showMessage(isEditing ? "Inmersión actualizada correctamente." : "Inmersión añadida a tu bitácora.", "success");
+    notice.show(isEditing ? "Inmersión actualizada correctamente." : "Inmersión añadida a tu bitácora.");
   }
 
   function openDeleteDialog(id, name) {
@@ -210,7 +214,7 @@ export function createLogbookView({ getUser, handleUnauthorized, home, openDiveD
       if (page > 1 && list.children.length === 1) page -= 1;
       await onChanged();
       restoreFocus(null, Math.max(cardIndex, 0));
-      showMessage("Inmersión eliminada de tu bitácora.", "success");
+      notice.show("Inmersión eliminada de tu bitácora.");
     } catch (error) {
       if (handleUnauthorized(error)) return;
       setMessage(deletion.message, "No se pudo eliminar la inmersión.");
@@ -238,17 +242,21 @@ export function createLogbookView({ getUser, handleUnauthorized, home, openDiveD
   guardDialogClose(deletion.dialog, { isBusy: () => deletion.confirm.disabled });
   // One `close` listener holds the cleanup, whatever closed the dialog.
   deletion.dialog.addEventListener("close", () => { deletingDive = null; });
+  // A new page starts at its first card. Without this, «Siguiente» on the
+  // last page is disabled with focus inside and focus falls to <body>.
+  async function goToPage(next) {
+    page = next;
+    await load();
+    const first = list.querySelector(".dive-card .dive-open");
+    const target = first || document.querySelector("#inmersiones-title");
+    if (!first && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus();
+  }
   pagination.previous.addEventListener("click", () => {
-    if (page > 1) {
-      page -= 1;
-      load();
-    }
+    if (page > 1) goToPage(page - 1);
   });
   pagination.next.addEventListener("click", () => {
-    if (page < totalPages) {
-      page += 1;
-      load();
-    }
+    if (page < totalPages) goToPage(page + 1);
   });
 
   return { load, resetPage, restoreFocus, afterSave, showMessage };

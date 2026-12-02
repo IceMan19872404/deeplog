@@ -1,3 +1,14 @@
+import { formatDecimalInput } from "./decimal.js?v=20261130-1";
+
+// Numbers are shown as a person types them in Spanish («9,5»), see decimal.js.
+const numericDiveFields = new Set([
+  "durationMinutes",
+  "maxDepthMeters",
+  "ballastKg",
+  "suitThicknessMm",
+  "cylinderVolumeLiters"
+]);
+
 const scalarDiveFields = [
   "name",
   "date",
@@ -17,14 +28,14 @@ const scalarDiveFields = [
 export function populateDiveForm(form, dive) {
   scalarDiveFields.forEach((field) => {
     if (dive[field] !== null && dive[field] !== undefined) {
-      form.elements[field].value = dive[field];
+      form.elements[field].value = numericDiveFields.has(field) ? formatDecimalInput(dive[field]) : dive[field];
     }
   });
 
   form.elements.buddiesText.value = (dive.buddies || []).join(", ");
   if (dive.location) {
-    form.elements.latitude.value = dive.location.latitude;
-    form.elements.longitude.value = dive.location.longitude;
+    form.elements.latitude.value = formatDecimalInput(dive.location.latitude);
+    form.elements.longitude.value = formatDecimalInput(dive.location.longitude);
     form.elements.locationPrecision.value = dive.location.precision;
   }
 }

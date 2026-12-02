@@ -18,11 +18,11 @@
     <!-- Same URL as the @font-face in 15-theme-abismo.css, so first paint uses Sora. -->
     <link rel="preload" href="/fonts/sora-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Styles are split by section and load in this order (later files win). -->
-    <link rel="stylesheet" href="/styles/01-tokens.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/01-tokens.css?v=20261130-1">
     <link rel="stylesheet" href="/styles/02-base.css?v=20261126-2">
-    <link rel="stylesheet" href="/styles/03-auth-and-forms.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/03-auth-and-forms.css?v=20261130-1">
     <link rel="stylesheet" href="/styles/04-account-and-learning.css?v=20261129-1">
-    <link rel="stylesheet" href="/styles/05-app-shell.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/05-app-shell.css?v=20261130-1">
     <link rel="stylesheet" href="/styles/06-inicio.css?v=20261129-1">
     <link rel="stylesheet" href="/styles/07-profile.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/08-stats.css?v=20261126-2">
@@ -31,13 +31,13 @@
     <link rel="stylesheet" href="/styles/11-keyframes.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/12-responsive.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/13-reduced-motion.css?v=20261123-2">
-    <link rel="stylesheet" href="/styles/14-sharing-and-insights.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/14-sharing-and-insights.css?v=20261130-1">
     <link rel="stylesheet" href="/styles/15-theme-abismo.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/16-animations.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/17-dive-number.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/18-theme-superficie.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/19-centered-cards.css?v=20261129-1">
-    <script type="module" src="/js/app.js?v=20261129-1"></script>
+    <script type="module" src="/js/app.js?v=20261130-1"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -809,6 +809,13 @@
           </section>
           </section>
         </div>
+
+        <div id="app-notice" class="app-notice" role="region" aria-label="Avisos">
+          <p id="app-notice-text" class="app-notice-text" role="status"></p>
+          <button id="app-notice-close" class="app-notice-close" type="button" aria-label="Cerrar aviso" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
       </section>
     </main>
 
@@ -833,7 +840,7 @@
               <option value="">Sin indicar</option><option value="beginner">En formación</option><option value="open_water">Open Water</option><option value="advanced">Advanced</option><option value="rescue">Rescue Diver</option><option value="divemaster">Divemaster</option><option value="instructor">Instructor/a</option>
             </select>
           </label>
-          <label>Buceando desde <span class="optional">(opcional)</span><input name="divingSince" type="number" min="1950" max="2026" inputmode="numeric"></label>
+          <label>Buceando desde <span class="optional">(opcional)</span><input name="divingSince" type="text" inputmode="numeric" autocomplete="off" data-decimal data-min="1950" data-max="2026" data-step="1"></label>
         </div>
         <fieldset class="privacy-choice">
           <legend>Preferencia al compartir</legend>
@@ -889,11 +896,14 @@
             Duración <span class="field-unit">minutos</span>
             <input
               name="durationMinutes"
-              type="number"
-              min="1"
-              max="300"
-              step="1"
+              type="text"
               inputmode="numeric"
+              autocomplete="off"
+              data-decimal
+              data-min="1"
+              data-max="300"
+              data-step="1"
+              data-unit="min"
               placeholder="Ej.: 52"
               required
             >
@@ -902,11 +912,14 @@
             Profundidad máxima <span class="field-unit">metros</span>
             <input
               name="maxDepthMeters"
-              type="number"
-              min="0.01"
-              max="150"
-              step="0.01"
+              type="text"
               inputmode="decimal"
+              autocomplete="off"
+              data-decimal
+              data-min="0.01"
+              data-max="150"
+              data-step="0.01"
+              data-unit="m"
               placeholder="Ej.: 18,5"
               required
             >
@@ -921,11 +934,14 @@
               Lastre utilizado <span class="field-unit">kilogramos</span>
               <input
                 name="ballastKg"
-                type="number"
-                min="0"
-                max="20"
-                step="0.01"
+                type="text"
                 inputmode="decimal"
+                autocomplete="off"
+                data-decimal
+                data-min="0"
+                data-max="20"
+                data-step="0.01"
+                data-unit="kg"
                 placeholder="Ej.: 6"
               >
             </label>
@@ -951,7 +967,7 @@
             </label>
             <label>
               Grosor <span class="field-unit">milímetros</span>
-              <input name="suitThicknessMm" type="number" min="0" max="15" step="0.1" inputmode="decimal" placeholder="Ej.: 5">
+              <input name="suitThicknessMm" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="0" data-max="15" data-step="0.1" data-unit="mm" placeholder="Ej.: 5">
             </label>
             <label>
               Botella
@@ -963,7 +979,7 @@
             </label>
             <label>
               Capacidad <span class="field-unit">litros</span>
-              <input name="cylinderVolumeLiters" type="number" min="3" max="20" step="0.1" inputmode="decimal" placeholder="Ej.: 12">
+              <input name="cylinderVolumeLiters" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="3" data-max="20" data-step="0.1" data-unit="L" placeholder="Ej.: 12">
             </label>
             <label>
               Tipo de agua
@@ -1034,8 +1050,8 @@
           <legend>Ubicación de la inmersión <span class="optional">(opcional)</span></legend>
           <p>Guárdala solo si quieres. La ubicación aproximada se redondea antes de llegar al servidor.</p>
           <div class="field-grid location-grid">
-            <label>Latitud<input name="latitude" type="number" min="-90" max="90" step="0.00001" placeholder="Ej.: 41,70210"></label>
-            <label>Longitud<input name="longitude" type="number" min="-180" max="180" step="0.00001" placeholder="Ej.: 2,99460"></label>
+            <label>Latitud<input name="latitude" type="text" autocomplete="off" spellcheck="false" data-decimal data-min="-90" data-max="90" data-step="0.00001" placeholder="Ej.: 41,70210" aria-describedby="location-sign-hint"></label>
+            <label>Longitud<input name="longitude" type="text" autocomplete="off" spellcheck="false" data-decimal data-min="-180" data-max="180" data-step="0.00001" placeholder="Ej.: 2,99460" aria-describedby="location-sign-hint"></label>
             <label>Precisión
               <select name="locationPrecision">
                 <option value="approximate">Ej.: aproximada (~1 km)</option>
@@ -1043,6 +1059,7 @@
               </select>
             </label>
           </div>
+          <small id="location-sign-hint" class="field-example location-sign-hint">Grados con decimales. Al sur del ecuador y al oeste de Greenwich van en negativo, con un signo menos delante (Ej.: −3,70).</small>
           <div class="location-actions">
             <button id="use-current-location" class="ghost-button" type="button">Usar mi ubicación actual</button>
             <button id="clear-location" class="text-button" type="button">Quitar ubicación</button>
@@ -1202,7 +1219,7 @@
         <section id="share-result" class="share-result" hidden>
           <img id="share-qr" alt="Código QR del enlace privado" width="190" height="190">
           <div><p class="eyebrow">Enlace creado</p><p>Solo se mostrará ahora. Si lo pierdes, crea uno nuevo.</p>
-            <div class="share-link-row"><input id="share-link" type="text" readonly><button id="copy-share-link" class="ghost-button" type="button">Copiar</button></div>
+            <div class="share-link-row"><input id="share-link" type="text" readonly aria-label="Enlace privado"><button id="copy-share-link" class="ghost-button" type="button">Copiar</button></div>
           </div>
         </section>
         <section class="share-history"><h3>Enlaces creados</h3><div id="share-list"><p class="muted">Todavía no hay enlaces.</p></div></section>
