@@ -66,3 +66,8 @@ test("summarises the suggestions as the notice shows them", () => {
   assert.equal(suggestionSummary({ waterTemperatureC: 17.5, currentStrength: "light", entryType: "shore" }),
     "temperatura 17,5 °C, corriente suave, entrada desde costa");
 });
+
+test("each temperature takes only the words written since the previous one", () => {
+  assert.deepEqual(parseNotes("Temperatura del aire 25 ºC, agua 19 ºC"), { waterTemperatureC: 19, airTemperatureC: 25 });
+  assert.deepEqual(parseNotes("Agua a 19 ºC y aire a 25 ºC"), { waterTemperatureC: 19, airTemperatureC: 25 });
+});

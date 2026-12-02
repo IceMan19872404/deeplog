@@ -27,9 +27,14 @@ const AIR_WORDS = /\b(?:aire|exterior|ambiente|en superficie|fuera del agua)\b/;
 // say whether it is the air; otherwise, in a dive log, it is the water.
 function temperatures(text) {
   const found = { water: null, air: null };
+  let previousEnd = 0;
   const pattern = new RegExp(String.raw`(?<![\d.,])(-?\d{1,2}(?:[.,]\d)?)\s*(?:°|º)\s*c?(?![a-z])|(?<![\d.,])(-?\d{1,2}(?:[.,]\d)?)\s*grados\b`, "g");
   for (const match of text.matchAll(pattern)) {
-    const before = text.slice(Math.max(0, match.index - 40), match.index).split(/[.;!?\n]/).pop();
+    // Only the words since the previous temperature count: in «aire 25 ºC, agua
+    // 19 ºC» the air belongs to the first one.
+    const start = Math.max(previousEnd, match.index - 40);
+    const before = text.slice(start, match.index).split(/[.;!?\n]/).pop();
+    previousEnd = match.index + match[0].length;
     const value = toNumber(match[1] ?? match[2]);
     const kind = AIR_WORDS.test(before) ? "air" : "water";
     if (found[kind] === null) found[kind] = value;
