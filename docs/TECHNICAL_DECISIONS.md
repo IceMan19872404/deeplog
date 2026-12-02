@@ -737,6 +737,9 @@ CSRF ausente, rotacion, reutilizacion, logout individual, logout global y
 revocacion al cambiar la contraseña. OpenAPI documenta los tres endpoints y la
 suite completa supera 42 pruebas sin fallos.
 
+Ampliacion:
+TD-048 añade 30 segundos de margen tras cada rotacion.
+
 ## TD-027 - CI estricto y despliegue por promocion de SHA
 
 Fecha: 2026-09-16
@@ -1516,3 +1519,40 @@ agrupacion, teselas por zoom, escala, tamaños y ausencia de URLs externas) y
 de paises y mares). Recorridos de Playwright en escritorio y movil, ambos
 temas, sin errores ni peticiones externas; barrido de 320 a 1440 px sin
 desbordamiento.
+
+## TD-048 - Margen tras rotar la sesion y fallos que no la cierran
+
+Fecha: 2026-12-02
+
+Estado: Propuesta (amplia TD-026 y TD-030)
+
+Contexto:
+Reproducido con `tools/e2e/sesion-flujo.js`. Recargar con una renovacion en
+curso, perder su respuesta o abrir dos pestañas a la vez hacia llegar dos veces
+el mismo refresh token; la segunda se tomaba por un robo y cerraba la sesion
+(E1). Ademas, un corte de red, un 429 o un 5xx al renovar se trataban como
+sesion caducada y borraban la copia sin conexion; un 5xx de la API borraba
+tambien las cookies (E19).
+
+Decision:
+- Un refresh rotado hace menos de 30 segundos se puede canjear otra vez si su
+  familia sigue activa. Usar el margen no lo prolonga. Despues, la reutilizacion
+  revoca toda la familia, incluidas las sesiones creadas en el margen. Tras un
+  cierre de sesion no hay margen. Se sigue exigiendo el CSRF.
+- `POST /auth/refresh` solo borra las cookies con un 401.
+- En el frontend solo un 401 o un 403 al renovar terminan la sesion. Con otro
+  fallo se conservan el token y la copia de solo lectura; sin copia, la pantalla
+  de acceso explica que no hay conexion con el servidor. Un fallo de CSRF se
+  reintenta una vez, porque otra pestaña puede haber cambiado las cookies.
+
+Consecuencias:
+- Un refresh token robado y usado en los 30 segundos posteriores a su rotacion
+  no se detecta en ese momento. Se acepta: la cookie es `httpOnly` y
+  `SameSite=Strict`, y hace falta tambien el valor CSRF.
+- Si la respuesta se pierde y se vuelve a intentar pasados 30 segundos, hay que
+  iniciar sesion otra vez.
+- Tras un 5xx la app queda en solo lectura hasta recargar o recuperar la red.
+
+Validacion:
+Pruebas de integracion del margen, de su limite, del cierre de sesion y de las
+cookies; pruebas de `api.js`; `sesion-flujo.js` 24/24 (antes fallaban 12).
