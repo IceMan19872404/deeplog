@@ -38,7 +38,7 @@ const MEMORY_FIELDS = ["waterType", "suitType", "suitThicknessMm", "cylinderMate
 
 // `onCreated()` runs as soon as a new dive exists (before its photos upload);
 // `onSaved({ isEditing, savedId })` once the dialog has closed.
-export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated, onSaved }) {
+export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated, onSaved, getMapDives = () => [] }) {
   const dialog = document.querySelector("#dive-dialog");
   const form = document.querySelector("#dive-form");
   const title = document.querySelector("#dive-form-title");
@@ -55,6 +55,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
   const place = {
     useCurrent: document.querySelector("#use-current-location"),
     clear: document.querySelector("#clear-location"),
+    pick: document.querySelector("#pick-location-on-map"),
     message: document.querySelector("#location-message")
   };
   const changes = createUnsavedChanges(form);
@@ -181,6 +182,20 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
       syncDecimalValidity(input);
       clearFieldError(input);
     });
+  }
+
+  // The map and its data load only when the diver asks for them (TD-047).
+  async function pickOnMap() {
+    try {
+      const { openMapPicker } = await import("./map-picker.js?v=20261130-4");
+      openMapPicker({
+        form,
+        dives: getMapDives(),
+        onPicked: () => { place.message.textContent = "Ubicación elegida en el mapa. Revisa la precisión antes de guardar."; }
+      });
+    } catch (_error) {
+      place.message.textContent = "No se pudo abrir el mapa. Puedes escribir la ubicación.";
+    }
   }
 
   function clearLocation() {
@@ -323,6 +338,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
   memory.button.addEventListener("click", searchConfigurationMemory);
   place.useCurrent.addEventListener("click", useCurrentLocation);
   place.clear.addEventListener("click", clearLocation);
+  place.pick.addEventListener("click", pickOnMap);
   existingPhotos.addEventListener("click", handlePhotoDelete);
   guardDialogClose(dialog, {
     isBusy: () => isFormBusy(form),

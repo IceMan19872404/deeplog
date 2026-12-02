@@ -25,11 +25,11 @@ import { createTheme } from "./theme.js?v=20261123-2";
 import { createAccountView } from "./view-account.js?v=20261130-3";
 import { createAuthView } from "./view-auth.js?v=20261130-3";
 import { createDiveDetail } from "./view-dive-detail.js?v=20261130-3";
-import { createDiveEditor } from "./view-dive-editor.js?v=20261130-3";
+import { createDiveEditor } from "./view-dive-editor.js?v=20261130-4";
 import { createHomeView } from "./view-home.js?v=20261126-2";
 import { createLearningView } from "./view-learning.js?v=20261130-3";
 import { createLogbookView } from "./view-logbook.js?v=20261130-3";
-import { createMapView } from "./view-map.js?v=20261130-3";
+import { createMapView } from "./view-map.js?v=20261130-4";
 import { createProfileView } from "./view-profile.js?v=20261130-3";
 import { createShareView } from "./view-share.js?v=20261130-3";
 import { createStatsView } from "./view-stats.js?v=20261130-3";
@@ -99,7 +99,8 @@ const diveEditor = createDiveEditor({
   handleUnauthorized,
   confirmDiscard,
   onCreated: logbookView.resetPage,
-  onSaved: logbookView.afterSave
+  onSaved: logbookView.afterSave,
+  getMapDives: () => mapView.dives()
 });
 const statsView = createStatsView({
   handleUnauthorized,

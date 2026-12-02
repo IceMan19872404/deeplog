@@ -18,7 +18,7 @@
     <!-- Same URL as the @font-face in 15-theme-abismo.css, so first paint uses Sora. -->
     <link rel="preload" href="/fonts/sora-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Styles are split by section and load in this order (later files win). -->
-    <link rel="stylesheet" href="/styles/01-tokens.css?v=20261130-1">
+    <link rel="stylesheet" href="/styles/01-tokens.css?v=20261130-4">
     <link rel="stylesheet" href="/styles/02-base.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/03-auth-and-forms.css?v=20261130-1">
     <link rel="stylesheet" href="/styles/04-account-and-learning.css?v=20261129-1">
@@ -31,13 +31,14 @@
     <link rel="stylesheet" href="/styles/11-keyframes.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/12-responsive.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/13-reduced-motion.css?v=20261123-2">
-    <link rel="stylesheet" href="/styles/14-sharing-and-insights.css?v=20261130-1">
+    <link rel="stylesheet" href="/styles/14-sharing-and-insights.css?v=20261130-4">
     <link rel="stylesheet" href="/styles/15-theme-abismo.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/16-animations.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/17-dive-number.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/18-theme-superficie.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/19-centered-cards.css?v=20261129-1">
-    <script type="module" src="/js/app.js?v=20261130-3"></script>
+    <link rel="stylesheet" href="/styles/20-map.css?v=20261130-4">
+    <script type="module" src="/js/app.js?v=20261130-4"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -594,8 +595,51 @@
               <div><p class="eyebrow">Tus lugares</p><h1 id="map-title" data-tab-heading>Mapa de inmersiones</h1></div>
               <p id="map-status" class="insight-disclaimer">Las ubicaciones son privadas y solo tú puedes verlas.</p>
             </div>
-            <div id="dive-map" class="dive-map" role="group" aria-label="Sin ubicaciones registradas"></div>
-            <p class="map-privacy-note">DeepLog no envía tus coordenadas a proveedores externos de mapas.</p>
+            <form id="map-filters" class="map-filters" method="post" aria-label="Filtrar el mapa" hidden>
+              <label>Año
+                <select name="year"><option value="">Todos</option></select>
+              </label>
+              <label>Profundidad máxima
+                <select name="depth">
+                  <option value="">Todas</option>
+                  <option value="0-18">Hasta 18 m</option>
+                  <option value="18-30">De 18 a 30 m</option>
+                  <option value="30-40">De 30 a 40 m</option>
+                  <option value="40-">Más de 40 m</option>
+                </select>
+              </label>
+              <label>Centro
+                <select name="center"><option value="">Todos</option></select>
+              </label>
+              <button id="map-filters-reset" class="text-button" type="reset" hidden>Quitar filtros</button>
+              <p id="map-filter-summary" class="map-filter-summary"></p>
+            </form>
+            <div class="map-layout">
+              <div class="map-stage">
+                <div id="dive-map" class="dive-map" role="group" aria-label="Sin ubicaciones registradas"></div>
+                <section id="map-card" class="map-card" aria-label="Ficha del sitio" hidden></section>
+                <div id="map-legend" class="map-legend" hidden>
+                  <p class="map-legend-title">Profundidad máxima del sitio</p>
+                  <ul class="map-legend-bands">
+                    <li><span class="map-swatch" data-band="0" aria-hidden="true"></span>Hasta 18 m</li>
+                    <li><span class="map-swatch" data-band="1" aria-hidden="true"></span>De 18 a 30 m</li>
+                    <li><span class="map-swatch" data-band="2" aria-hidden="true"></span>De 30 a 40 m</li>
+                    <li><span class="map-swatch" data-band="3" aria-hidden="true"></span>Más de 40 m</li>
+                  </ul>
+                  <p class="map-legend-note">
+                    <span class="map-legend-sizes" aria-hidden="true"><span data-size="0"></span><span data-size="1"></span><span data-size="2"></span><span data-size="3"></span></span>
+                    Tamaño y número: inmersiones en el sitio (1, 2–3, 4–7, 8 o más). Con doble borde: varios sitios cercanos; púlsalo para acercar.
+                  </p>
+                </div>
+              </div>
+              <section class="map-sites" aria-labelledby="map-sites-title" hidden>
+                <h2 id="map-sites-title">Tus sitios</h2>
+                <div id="map-travel" class="map-travel"></div>
+                <ol id="map-site-list" class="map-site-list"></ol>
+              </section>
+            </div>
+            <p id="map-announcer" class="visually-hidden" role="status"></p>
+            <p class="map-privacy-note">DeepLog no envía tus coordenadas a proveedores externos de mapas: la cartografía (Natural Earth, dominio público) se sirve desde DeepLog.</p>
           </section>
           </section>
 
@@ -1098,6 +1142,7 @@
           <small id="location-sign-hint" class="field-example location-sign-hint">Grados con decimales. Al sur del ecuador y al oeste de Greenwich van en negativo, con un signo menos delante (Ej.: −3,70).</small>
           <div class="location-actions">
             <button id="use-current-location" class="ghost-button" type="button">Usar mi ubicación actual</button>
+            <button id="pick-location-on-map" class="ghost-button" type="button">Elegir en el mapa</button>
             <button id="clear-location" class="text-button" type="button">Quitar ubicación</button>
           </div>
           <p id="location-message" class="configuration-memory-message" role="status"></p>
@@ -1308,6 +1353,20 @@
           <button class="primary-button" type="submit">Aplicar filtros</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog id="map-picker-dialog" class="app-dialog map-picker-dialog" aria-labelledby="map-picker-title" aria-describedby="map-picker-description">
+      <div class="map-picker-content">
+        <p class="eyebrow">Ubicación de la inmersión</p>
+        <h1 id="map-picker-title">Elegir en el mapa</h1>
+        <p id="map-picker-description">Acerca el mapa y pulsa el punto de la inmersión, o uno de tus sitios. Se guardará como ubicación aproximada salvo que elijas otra precisión.</p>
+        <div id="map-picker-map" class="dive-map map-picker-map" role="group" aria-label="Mapa para elegir la ubicación"></div>
+        <p id="map-picker-status" class="map-picker-status" role="status">Ningún punto elegido todavía.</p>
+        <div class="dialog-actions">
+          <button id="cancel-map-picker" class="ghost-button" type="button">Cancelar</button>
+          <button id="confirm-map-picker" class="primary-button" type="button" aria-disabled="true">Usar este punto</button>
+        </div>
+      </div>
     </dialog>
 
     <dialog id="delete-dialog" class="app-dialog confirm-dialog" closedby="any" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">

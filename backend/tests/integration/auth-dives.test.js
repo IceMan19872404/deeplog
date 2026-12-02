@@ -190,6 +190,11 @@ test("the private map returns only the authenticated user's rounded locations", 
   assert.equal(point.latitude, 41.7);
   assert.equal(point.longitude, 2.99);
   assert.equal(point.precision, "approximate");
+  // The map summarises each site and filters by depth and centre.
+  assert.equal(typeof point.maxDepthMeters, "number");
+  assert.ok(point.maxDepthMeters > 0);
+  assert.ok("diveCenter" in point);
+  assert.deepEqual(Object.keys(point).sort(), ["date", "diveCenter", "id", "latitude", "longitude", "maxDepthMeters", "name", "precision"]);
 
   const otherUser = await request(app)
     .get("/api/v1/dives/map")

@@ -930,6 +930,8 @@ Consecuencias:
 - Funciona sin conexion: el service worker cachea el modulo de datos.
 - No hay detalle a nivel de calle. Si se necesita, la evolucion prevista es
   servir teselas vectoriales propias (Protomaps/PMTiles) desde el mismo Nginx.
+- Ampliada por TD-047: sitios, teselas de detalle bajo demanda y zoom hasta
+  ~130 m por pixel.
 
 Validacion:
 `frontend/tests/dive-map.test.js` cubre encuadre en pantallas anchas y
@@ -1402,3 +1404,77 @@ del contrato (`frontend/tests/logbook-filters.test.js`); recorrido de
 Playwright con teclado, historial, recarga, foco, region de estado, CSP y
 barrido de 320 a 1440 px. Guias de Modern Web Guidance: `html` (`<search>`),
 `dialog`, `platform-controls-dismiss-dialog`, `ime-safe-enter-submit`.
+
+## TD-047 - Mapa por sitios, con detalle bajo demanda y siempre privado
+
+Fecha: 2026-11-29
+
+Estado: Aceptada (amplia TD-033)
+
+Contexto:
+El mapa agrupaba chinchetas solo por cercania en pantalla, no dejaba acercarse
+a menos de ~6° porque la costa era de escala regional, no explicaba nada de cada
+punto y no tenia alternativa textual util. Seguia siendo un requisito que
+ninguna coordenada saliera de DeepLog.
+
+Decision:
+- Sitios: las inmersiones a 500 m o menos (1,6 km si alguna es aproximada,
+  porque se redondea a 0,01°) son un sitio (enlace simple). El nombre sale del
+  patron «Sitio · Zona»: el sitio comun, si no la zona comun, si no el centro
+  comun, si no el nombre mas frecuente (`js/map-sites.js`).
+- Encima de eso, las chinchetas que se tocarian en pantalla se agrupan; un
+  grupo acerca la vista y abre una ficha con sus sitios.
+- Lista de sitios junto al mapa (debajo en movil), que es su alternativa
+  textual; ficha con la mas profunda, la ultima y «Ver en la bitacora»
+  (`#/inmersiones?near=<lat>,<lng>,<km>`, el radio cubre el sitio mas el
+  redondeo).
+- Chinchetas: tamaño por numero de inmersiones (1, 2-3, 4-7, 8+) con el numero
+  dentro; color por profundidad maxima en cuatro bandas (hasta 18, 18-30,
+  30-40, mas de 40 m) en una sola tonalidad naranja de clara a oscura, valores
+  propios por tema validados con el validador de paleta (orden de luminosidad
+  y contraste con agua y tierra). La banda tambien va en texto en la ficha, la
+  lista, el nombre accesible y la leyenda; en colores forzados se conserva el
+  relleno (`forced-color-adjust: none`) con borde `CanvasText`.
+- Datos: `tools/map-data/build.mjs` (reproducible, solo en construccion)
+  genera una vista general mas ligera que la anterior y teselas de Natural
+  Earth 1:50m (30°) y 1:10m (10°) con margen que el mapa recorta con
+  `clipPath`, sin costuras. Las teselas se piden solo al acercar, cuando la
+  vista se detiene, y el service worker las guarda al usarlas (no se
+  precachean). La vista general se recorta donde ya hay detalle.
+- Proyeccion equirectangular corregida por el coseno de la latitud central en
+  vistas regionales (las costas no salen estiradas); las vistas del mundo no
+  cambian.
+- Interaccion: arrastrar, rueda, pellizco, doble clic, botones (barra de
+  herramientas con `focusgroup` y alternativa de tabulacion movil), teclado
+  (flechas, +/-, 0) y anuncios en una region de estado.
+- Resumen viajero: paises y mares de cada sitio con `regions.json` (areas
+  simplificadas con nombres en español); un punto a pocos km de la costa toma
+  el pais mas cercano (60 km) y el mar mas especifico que lo contiene; tierra
+  adentro (Silfra) no se le asigna mar.
+- «Elegir en el mapa» en el formulario: dialogo modal con el mapa en modo
+  seleccion; escribe latitud y longitud con punto decimal y lanza `input` y
+  `change`; precision aproximada si no habia ubicacion.
+- `GET /dives/map` añade `maxDepthMeters` y `diveCenter` para la ficha y los
+  filtros, que se aplican en el cliente.
+
+Consecuencias:
+- Ninguna peticion a terceros; la CSP no cambia.
+- Tamaños: `world-map-data.js` 102 KB (35,0 KB gzip; antes 137 KB y 35,1 KB);
+  `d1` 69 teselas, 374 KB en total, la mayor 28 KB; `d2` 469 teselas, ~2 MB
+  en total, la mayor ~30 KB (12 KB gzip); `regions.json` 191 KB (71 KB gzip),
+  que se descarga con prioridad baja tras dibujar el mapa.
+- El arranque de la app no carga nada del mapa: los modulos se importan al
+  abrir la pestaña Mapa o el selector del formulario. Medido en Chromium sin
+  GPU: chinchetas a ~0,6 s de abrir la pestaña, resumen a ~1,2 s; al
+  arrastrar, las capas se desplazan con `transform` y el mapa se redibuja al
+  soltar (fotograma ~47 ms frente a ~35 ms en reposo en ese entorno).
+- Natural Earth 1:10m tiene un vertice cada 0,5-2 km: el zoom maximo es
+  ~130 m por pixel. Para mas detalle seguiria valiendo la evolucion de TD-033.
+
+Validacion:
+`tests/dive-map.test.js` (encuadre, limites, correccion de aspecto,
+agrupacion, teselas por zoom, escala, tamaños y ausencia de URLs externas) y
+`tests/map-sites.test.js` (sitios, nombres, enlace, bandas, filtros y resumen
+de paises y mares). Recorridos de Playwright en escritorio y movil, ambos
+temas, sin errores ni peticiones externas; barrido de 320 a 1440 px sin
+desbordamiento.

@@ -5,36 +5,34 @@ línea de trabajo, qué decidió el propietario y cómo se ha trabajado, para qu
 cualquier sesión nueva (Claude Code en el Mac del propietario) siga sin
 reconstruir nada. Las reglas permanentes están en `CLAUDE.md`.
 
-## 1. Ramas y PR en curso
+## 1. Qué está ya en `main`
 
-Las PR están **apiladas**: cada una parte de la anterior porque tocan los
-mismos archivos. Se fusionan en este orden, y solo con la aprobación explícita
-del propietario.
+Fusionado el 2 de diciembre de 2026, con la aprobación del propietario:
 
-| Orden | Rama | Base | Estado |
-| --- | --- | --- | --- |
-| 1 | `mejora/centrado-aprendizaje-variante-a` | `main` | **PR #11** abierta, CI en verde. Pestaña Aprendizaje y centrado completo (TD-043) |
-| 2 | `arreglo/usabilidad-rapida` | la de #11 | **PR #12** abierta. Coma decimal, contraste, avisos y accesibilidad (TD-044) |
-| 3 | `mejora/busqueda-filtros` | la de #12 | **PR #13** abierta. Búsqueda y filtros (TD-045, migración 012) |
-| 4 | `mejora/mapa-privado` | la de #13 | Terminada y verificada, **sin PR todavía**. Mapa por sitios (TD-047) |
-| 5 | `mejora/condiciones-gas` | la de #12 | **A medias**, último commit «WIP». Ver sección 2 |
+| PR | Qué incluye |
+| --- | --- |
+| #14 | Este traspaso, `CLAUDE.md`, `tools/e2e` y `ws` 8.23.1 en el POC de React (aviso GHSA-37g9-w4hg-h9qr) |
+| #11 | Pestaña Aprendizaje y centrado completo, variante A (TD-043) |
+| #12 | Coma decimal, contraste de Superficie, aviso global y accesibilidad (TD-044) |
+| #13 | Búsqueda y filtros de la bitácora (TD-045, migración 012) |
+| #15 | Mapa privado por sitios (TD-047), con su herramienta de datos `tools/map-data` |
 
-- Al fusionar #11, comprueba que la base de #12 pasa a `main`. GitHub solo lo
-  hace solo si se borra la rama ya fusionada; si no, cámbiala a mano
-  (`gh api -X PATCH repos/IceMan19872404/deeplog/pulls/12 -f base=main`) y
-  haz lo mismo con cada PR siguiente.
-- La CI (`.github/workflows/ci.yml`) solo corre en PR contra `main`. Para una
-  rama apilada, lánzala a mano:
+La única línea de trabajo abierta es `mejora/condiciones-gas` (sección 2).
+
+- La CI (`.github/workflows/ci.yml`) solo corre en PR contra `main`. Para otra
+  rama, lánzala a mano:
   `gh api -X POST repos/IceMan19872404/deeplog/actions/workflows/ci.yml/dispatches -f ref=<rama>`.
-- Antes de abrir la PR del mapa, comprueba en la CI que la imagen
-  `postgres:16-alpine` crea la extensión `unaccent` de la migración 012. Si no
-  la crea, la migración usa un respaldo con `translate()` que solo se ha
-  probado a mano.
-- Las ramas `revision/*`, `refactor/*` y `feature/*` ya fusionadas las puede
-  borrar el propietario. `feature/consumo-aire` ya está absorbida por
+- El propietario puede borrar ya todas las ramas fusionadas: `revision/*`,
+  `refactor/*`, `feature/*`, `docs/traspaso`, `mejora/centrado-aprendizaje*`,
+  `arreglo/usabilidad-rapida`, `mejora/busqueda-filtros` y
+  `mejora/mapa-privado`. `feature/consumo-aire` ya está absorbida por
   `mejora/condiciones-gas`.
+- **Tras actualizar el Mac:** la migración 012 se aplica sola al arrancar la
+  API y crea la extensión `unaccent` (con respaldo si no existe). La CI la ha
+  aplicado sin errores, y las pruebas de búsqueda sin tildes pasan, con
+  `postgres:16-alpine`.
 
-### Verificación de la rama del mapa (incluye #11, #12 y #13)
+### Verificación de `main` tras las fusiones
 - Frontend: 174 pruebas. Backend: 101 pruebas.
 - `tools/e2e`:
   - `sweep.js` (seis pestañas sin desbordamiento ni errores de la CSP);
@@ -42,7 +40,6 @@ del propietario.
   - `mapa-flujo.js` 21/21 por tema;
   - `e2e-arreglos.js` 26/26;
   - `aprendizaje.js` 46/46.
-- Las capturas frente a `main` solo cambian en lo previsto.
 
 ## 2. Condiciones, gas y consumo de aire (`mejora/condiciones-gas`)
 
@@ -78,8 +75,11 @@ Aprobado por el propietario. El agente se paró por el límite de uso.
    - PDF y compartir.
 3. Capturas en escritorio y móvil, en los dos temas.
 4. README, TD-046 y `docs/PENDIENTES.md` (M1 y U8 resueltos).
-5. Apilar la rama sobre `mejora/mapa-privado`, la última de la pila, y
-   renumerar versiones y caché (ver sección 4).
+5. Llevarla al `main` actual (está basada en la rama de #12): fusionar o
+   reorganizar sobre `main`, resolver los conflictos (sobre todo versiones
+   `?v=`, `service-worker.js`, `index.html`, `app.js`, `view-dive-editor.js`
+   y la documentación) y renumerar versiones y caché (ver sección 4).
+   Comprobar después que los cambios del agente siguen intactos.
 
 ## 3. Lo siguiente, en orden
 
@@ -118,9 +118,10 @@ Aprobado por el propietario. El agente se paró por el límite de uso.
   inmutable y service worker). Cada archivo del frontend que cambia, y los
   que lo importan en cadena, lleva una versión nueva. La `CACHE` del service
   worker también sube.
-  - Usadas hasta ahora: `20261129-1`/`-2`/`-3`/`-4` y `20261130-1` a `-4`;
-    caché `deeplog-shell-v22` en la rama del mapa (v21 en condiciones, que
-    habrá que subir).
+  - Usadas hasta ahora: `20261129-1`/`-2`/`-3`/`-4` y `20261130-1` a `-4`
+    (la siguiente libre es `20261201-1` o posterior);
+    caché `deeplog-shell-v22` en `main` (condiciones usa v21: al llevarla a
+    `main` tendrá que pasar a v23).
   - Todo archivo nuevo va al precache (`tests/pwa-shell.test.js` lo exige).
 - **Migraciones:** nunca se edita una existente. 012 es la búsqueda y 013 las
   condiciones. **TD:** la siguiente libre es TD-048 (TD-046 está reservada
