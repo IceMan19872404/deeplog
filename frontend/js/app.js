@@ -19,18 +19,19 @@ import {
   readOfflineSnapshot,
   setOffline
 } from "./offline.js?v=20261126-2";
-import { TABS, createTabs } from "./tabs.js?v=20261123-2";
+import { TABS, createTabs } from "./tabs.js?v=20261129-1";
 import { createTheme } from "./theme.js?v=20261123-2";
 import { createAccountView } from "./view-account.js?v=20261126-2";
 import { createAuthView } from "./view-auth.js?v=20261126-2";
 import { createDiveDetail } from "./view-dive-detail.js?v=20261126-2";
 import { createDiveEditor } from "./view-dive-editor.js?v=20261126-2";
 import { createHomeView } from "./view-home.js?v=20261126-2";
+import { createLearningView } from "./view-learning.js?v=20261129-1";
 import { createLogbookView } from "./view-logbook.js?v=20261126-2";
 import { createMapView } from "./view-map.js?v=20261126-2";
 import { createProfileView } from "./view-profile.js?v=20261126-2";
 import { createShareView } from "./view-share.js?v=20261126-2";
-import { createStatsView } from "./view-stats.js?v=20261126-2";
+import { createStatsView } from "./view-stats.js?v=20261129-1";
 
 initializeClientMonitoring();
 createTheme();
@@ -57,6 +58,7 @@ const tabs = createTabs({
     }
     document.title = id === "inicio" ? "Mi bitácora | DeepLog" : `${tab.label} | DeepLog`;
     if (id === "mapa") mapView.draw();
+    if (id === "aprendizaje") learningView.show();
   }
 });
 
@@ -75,7 +77,10 @@ const detailView = createDiveDetail({
   getUser,
   handleUnauthorized,
   confirmDeleteReflection,
-  onReflectionChanged: () => statsView.loadInsights()
+  onReflectionChanged: () => {
+    statsView.loadInsights();
+    learningView.refresh();
+  }
 });
 createShareView({ getDive: () => detailView.dive, getProfile: () => profileView.profile, handleUnauthorized });
 const homeView = createHomeView({
@@ -88,7 +93,7 @@ const logbookView = createLogbookView({
   home: homeView,
   openDiveDetail: detailView.open,
   openEditDiveForm: (diveId) => diveEditor.openEdit(diveId),
-  onChanged: loadDashboardData
+  onChanged: reloadDashboardData
 });
 const diveEditor = createDiveEditor({
   handleUnauthorized,
@@ -102,6 +107,10 @@ const statsView = createStatsView({
   onStats: homeView.renderStats,
   priority: () => backgroundPriority("estadisticas")
 });
+const learningView = createLearningView({
+  handleUnauthorized,
+  isVisible: () => tabs.current === "aprendizaje"
+});
 const mapView = createMapView({
   getUser,
   handleUnauthorized,
@@ -114,6 +123,13 @@ async function loadDashboardData() {
   await Promise.all([profileView.load(), statsView.loadStats(), statsView.loadInsights(), logbookView.load(), mapView.load()]);
 }
 
+// After a change or «Actualizar»: everything, Aprendizaje included (it loads
+// on its own the first time its tab is opened).
+function reloadDashboardData() {
+  learningView.refresh();
+  return loadDashboardData();
+}
+
 function showDashboard(user) {
   session.user = user;
   document.querySelector("#user-name").textContent = `${user.firstName} ${user.lastName}`;
@@ -122,6 +138,7 @@ function showDashboard(user) {
   dashboard.hidden = false;
   document.documentElement.removeAttribute("data-boot");
   tabs.start();
+  if (tabs.current === "aprendizaje") learningView.show();
   loadDashboardData();
 }
 
@@ -129,6 +146,7 @@ function showAuth() {
   session.user = null;
   logbookView.resetPage();
   profileView.reset();
+  learningView.reset();
   dashboard.hidden = true;
   authScreen.hidden = false;
   document.documentElement.removeAttribute("data-boot");
@@ -211,7 +229,7 @@ document.querySelector(".skip-link")?.addEventListener("click", (event) => {
   tabs.focusCurrent();
 });
 document.querySelector("#logout-button").addEventListener("click", logout);
-document.querySelector("#refresh-button").addEventListener("click", loadDashboardData);
+document.querySelector("#refresh-button").addEventListener("click", reloadDashboardData);
 installLightDismissFallback(document.querySelectorAll('dialog[closedby="any"]'));
 
 const urlParameters = new URLSearchParams(location.search);

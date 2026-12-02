@@ -1,0 +1,264 @@
+/* Content centred inside the dashboard's boxes, in two variants chosen by
+   the data-centrado attribute on <html> (index.html):
+
+   - "equilibrado" (default): titles, figures, labels, short texts and
+     actions are centred. Paragraphs become a centred block no wider than
+     60ch whose lines keep a start edge, and data lists, timelines and form
+     controls stay start-aligned: a ragged left edge makes every line start
+     somewhere new, which slows reading (Modern Web Guidance «typography»:
+     `text-align: start` for body text and a ~60ch measure; WCAG 1.4.8).
+   - "completo": everything is centred, lists and paragraphs too, with the
+     same 60ch measure so lines stay comfortable.
+
+   Only the boxes inside .dashboard-content change; dialogs, the login and
+   shared pages keep their layout. Loaded last, so it wins over the section
+   files at equal specificity. */
+
+/* --- Both variants ------------------------------------------------------ */
+
+/* Box headings: eyebrow, title, the short note and the actions, stacked. */
+.dashboard-content :is(.logbook-panel, .map-panel, .insights-panel, .advanced-insights-panel) > .section-heading {
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.dashboard-content .section-heading .section-actions {
+  justify-content: center;
+}
+
+/* Paragraphs: a centred block with a start edge («equilibrado»). */
+.dashboard-content :is(
+    .insight-disclaimer,
+    .favorite-center,
+    .insight-help,
+    .map-privacy-note,
+    #profile-summary-copy,
+    .preferences-copy p:last-child,
+    .account-copy > p:last-child,
+    .learning-empty p,
+    .frequency-empty,
+    .stat-average,
+    .stat-detail-empty
+  ) {
+  width: fit-content;
+  max-width: min(100%, 60ch);
+  margin-inline: auto;
+  text-align: start;
+}
+
+/* Inicio: the total, the three figures and both cards. */
+.dashboard-content .metric-card,
+.dashboard-content .home-stat {
+  justify-items: center;
+  text-align: center;
+}
+.dashboard-content .home-card-heading {
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.dashboard-content .home-last-open {
+  justify-items: center;
+  text-align: center;
+}
+.dashboard-content .home-last-facts {
+  justify-content: center;
+}
+.dashboard-content .home-last-profile {
+  justify-self: stretch;
+}
+.dashboard-content .home-last-dive > p {
+  text-align: center;
+}
+/* Recientes is a list: centred as a block, its rows keep a start edge. */
+.dashboard-content .home-recent {
+  width: min(100%, 30rem);
+  margin-inline: auto;
+}
+
+/* Mapa */
+.dashboard-content .map-privacy-note {
+  margin-top: 14px;
+}
+
+/* Estadísticas: figure cards, detail headings, records and legends. */
+.dashboard-content .stat-card {
+  justify-items: center;
+  text-align: center;
+}
+.dashboard-content .stat-panel-text {
+  text-align: center;
+}
+.dashboard-content .stat-record {
+  justify-items: center;
+}
+.dashboard-content .stat-record-open {
+  justify-self: center;
+}
+.dashboard-content .stat-facts {
+  text-align: start;
+}
+.dashboard-content .stat-bands-title {
+  text-align: center;
+}
+.dashboard-content .insight-card :is(.eyebrow, h2, h3, h4) {
+  text-align: center;
+}
+.dashboard-content .chart-legend {
+  justify-content: center;
+}
+
+/* Aprendizaje: the timeline is centred as a block. */
+.dashboard-content .reflection-evolution {
+  width: min(100%, 52rem);
+  margin-inline: auto;
+}
+
+/* Perfil: identity, facts and button stacked in the middle of the card. */
+.dashboard-content .profile-summary {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+.dashboard-content .profile-identity {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.dashboard-content .profile-facts {
+  width: min(100%, 42rem);
+}
+.dashboard-content .preferences-panel {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.dashboard-content .preferences-copy {
+  text-align: center;
+}
+.dashboard-content :is(.theme-choices, .motion-choice) {
+  width: min(100%, 42rem);
+}
+.dashboard-content .account-copy {
+  margin-inline: auto;
+  text-align: center;
+}
+.dashboard-content :is(.export-actions, .account-message) {
+  justify-content: center;
+  text-align: center;
+}
+
+@media (max-width: 620px) {
+  .dashboard-content .metric-card {
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+  }
+  .dashboard-content .logbook-panel > .section-heading {
+    align-items: stretch;
+  }
+}
+
+/* --- «completo»: lists, rows and paragraphs centred too ------------------ */
+
+:root[data-centrado="completo"] .dashboard-content :is(
+    .insight-disclaimer,
+    .favorite-center,
+    .insight-help,
+    .map-privacy-note,
+    #profile-summary-copy,
+    .preferences-copy p:last-child,
+    .account-copy > p:last-child,
+    .learning-empty p,
+    .frequency-empty,
+    .stat-average,
+    .stat-detail-empty
+  ) {
+  text-align: center;
+}
+
+/* Inicio: recent dives. */
+:root[data-centrado="completo"] .dashboard-content .home-recent button {
+  justify-content: center;
+  text-align: center;
+}
+
+/* Inmersiones: every cell of the dive cards. */
+:root[data-centrado="completo"] .dashboard-content .dive-card {
+  text-align: center;
+}
+:root[data-centrado="completo"] .dashboard-content .dive-card > * {
+  justify-items: center;
+}
+:root[data-centrado="completo"] .dashboard-content :is(.dive-equipment, .dive-actions) {
+  justify-content: center;
+}
+:root[data-centrado="completo"] .dashboard-content .dive-date .depth-bar {
+  justify-self: stretch;
+}
+
+/* Estadísticas: fact lists, comparisons and frequency lists. */
+:root[data-centrado="completo"] .dashboard-content :is(.stat-facts li, .frequency-columns li) {
+  justify-content: center;
+}
+:root[data-centrado="completo"] .dashboard-content .stat-facts {
+  text-align: center;
+}
+:root[data-centrado="completo"] .dashboard-content :is(.ownership-row, .ballast-pattern) {
+  justify-items: center;
+  text-align: center;
+}
+
+/* Aprendizaje: goals, skills, comfort and the timeline. */
+:root[data-centrado="completo"] .dashboard-content .learning-goal {
+  border-top: 3px solid var(--aqua-dark);
+  border-left: 0;
+  border-radius: 6px 6px 16px 16px;
+  text-align: center;
+}
+:root[data-centrado="completo"] .dashboard-content .learning-goal-list {
+  text-align: center;
+}
+:root[data-centrado="completo"] .dashboard-content .learning-skills li {
+  justify-content: center;
+}
+:root[data-centrado="completo"] .dashboard-content .learning-comfort li {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+:root[data-centrado="completo"] .dashboard-content .learning-comfort-bar {
+  grid-row: auto;
+  justify-self: stretch;
+}
+:root[data-centrado="completo"] .dashboard-content .reflection-moment {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  justify-items: center;
+  max-width: 60ch;
+  margin-inline: auto;
+  padding: 16px 0;
+  border-top: 1px solid var(--c-line-13);
+  border-left: 0;
+  text-align: center;
+}
+:root[data-centrado="completo"] .dashboard-content .reflection-moment:first-child {
+  border-top: 0;
+}
+:root[data-centrado="completo"] .dashboard-content .reflection-moment::before {
+  display: none;
+}
+
+/* Perfil: theme choices, the motion setting and the account rows. */
+:root[data-centrado="completo"] .dashboard-content .theme-choice {
+  justify-content: center;
+}
+:root[data-centrado="completo"] .dashboard-content .motion-choice {
+  text-align: center;
+}
+:root[data-centrado="completo"] .dashboard-content .account-danger-zone {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}

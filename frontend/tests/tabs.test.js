@@ -24,7 +24,7 @@ test("every tab has a link and a panel in the page, in depth order", async () =>
   const ids = TABS.map((tab) => tab.id);
   assert.deepEqual(links, ids);
   assert.deepEqual(panels, ids);
-  assert.deepEqual(TABS.map((tab) => tab.depth), ["0 m", "10 m", "20 m", "30 m", "40 m"]);
+  assert.deepEqual(TABS.map((tab) => tab.depth), ["0 m", "10 m", "20 m", "30 m", "40 m", "50 m"]);
 });
 
 test("focusCurrent moves focus to the current panel heading and keeps the route", () => {

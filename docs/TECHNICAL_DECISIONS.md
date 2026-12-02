@@ -1260,3 +1260,47 @@ recorridos de Playwright (dialogos, formularios, PWA, tema y navegacion,
 Estadisticas, y recorridos completos de inmersiones, fotos, enlaces, perfil,
 exportacion y sin conexion).
 
+## TD-043 - Aprendizaje como pestaña y contenido centrado en los recuadros
+
+Fecha: 2026-11-29
+
+Estado: Aceptada (variante A, centrado completo, elegida por el propietario el 2026-11-30)
+
+Contexto:
+El propietario pidio que la informacion de los recuadros de todas las
+pestañas estuviera centrada y que el diario de aprendizaje, que vivia como
+ultima tarjeta de Estadisticas, fuera una pestaña propia.
+
+Decision:
+- Pestaña «Aprendizaje» (`#/aprendizaje`, 40 m; Perfil pasa a 50 m) con la
+  cronologia de reflexiones, que sale de Estadisticas, y un resumen: cifras,
+  proximo objetivo, habilidades practicadas y como te sentiste. Usa solo
+  `GET /dives` (cada inmersion trae su reflexion), todas las paginas de 100,
+  y solo al abrir la pestaña; no cambia el backend. `GET /dives/insights`
+  sigue devolviendo `reflectionEvolution`, aunque el frontend ya no lo usa.
+- Barra inferior con seis enlaces de al menos 44 px (guia
+  «form-factor-adaptation»): etiquetas completas desde 390 px, solo la de la
+  pestaña actual entre 360 y 389 px y solo iconos por debajo, con la etiqueta
+  como nombre accesible. Arriba, las marcas de profundidad se ven desde
+  1500 px.
+- `styles/19-centered-cards.css`, cargada la ultima, centra el contenido de
+  los recuadros en dos variantes elegidas con `data-centrado` en `<html>`:
+  «equilibrado» (por defecto) centra titulos, cifras, etiquetas y acciones, y
+  deja parrafos, listas de datos y formularios alineados al inicio dentro de
+  un bloque centrado de 60ch como maximo (guia «typography»: `text-align:
+  start` y medida de unos 60ch; WCAG 1.4.8); «completo» centra tambien listas
+  y parrafos con la misma medida.
+
+Consecuencias:
+- Cambiar de variante es cambiar un atributo de `index.html`; si se publica
+  en una version posterior hay que subir tambien la cache del service worker
+  para que la copia sin conexion se actualice.
+- La cronologia sigue mostrando las ultimas ocho reflexiones, ahora
+  calculadas en el navegador.
+
+Validacion:
+Tests de frontend (pestaña, rutas, resumen del diario, interruptor de
+centrado), recorrido de Playwright de Aprendizaje (clic, enlace directo,
+teclado, movil de 320 a 414 px, estado vacio), barrido 320-1440 px sin
+desbordamiento en las seis pestañas y ambas variantes, y capturas de las dos
+variantes en escritorio y movil con ambos temas.

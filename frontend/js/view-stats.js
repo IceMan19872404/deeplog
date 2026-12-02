@@ -1,10 +1,10 @@
 // Estadísticas: the headline figures with their detail tabs (TD-041,
 // stats-detail.js) and the descriptive analysis of the logbook (TD-022):
 // evolution, frequent buddies and centres, own vs rented equipment, ballast
-// by configuration and the learning journal over time.
+// by configuration. The learning journal has its own tab (view-learning.js).
 
 import { getDiveInsights, getDiveStats } from "./api.js?v=20261126-2";
-import { COMFORT_LABELS, configurationName, ownershipLabel } from "./dive-labels.js?v=20261126-2";
+import { configurationName, ownershipLabel } from "./dive-labels.js?v=20261126-2";
 import { formatNumber } from "./format.js?v=20261126-2";
 import { countUp } from "./motion.js?v=20261121-1";
 import { createStatTabs, formatMinutes, renderStatsDetail } from "./stats-detail.js?v=20261126-2";
@@ -25,19 +25,6 @@ function ballastMarkup(items) {
   if (!items.length) return '<p class="frequency-empty">Completa lastre y configuración para crear grupos comparables.</p>';
   return items.map((item) => `
       <article class="ballast-pattern"><div><strong>${escapeHtml(configurationName(item))}</strong><span>${escapeHtml(countLabel(item.sampleSize, "registro", "registros"))}</span></div><p><b>${escapeHtml(formatNumber(item.averageBallastKg))} kg</b><span>media observada</span></p><p><b>${escapeHtml(formatNumber(item.minimumBallastKg))}-${escapeHtml(formatNumber(item.maximumBallastKg))} kg</b><span>rango registrado</span></p></article>`).join("");
-}
-
-function reflectionMarkup(items) {
-  if (!items.length) return '<p class="frequency-empty">Añade una reflexión desde el detalle de una inmersión.</p>';
-  return items.map((item) => `
-      <article class="reflection-moment">
-        <time>${escapeHtml(formatDate(item.date))}</time>
-        <div><strong>${escapeHtml(item.diveName)}</strong>
-          ${item.practicedSkill ? `<span>Practiqué: ${escapeHtml(item.practicedSkill)}</span>` : ""}
-          ${item.comfort ? `<span>${escapeHtml(COMFORT_LABELS[item.comfort])}</span>` : ""}
-          ${item.nextGoal ? `<p>Próximo objetivo: ${escapeHtml(item.nextGoal)}</p>` : ""}
-        </div>
-      </article>`).join("");
 }
 
 // Depth and duration are drawn side by side, each on its own scale.
@@ -83,8 +70,7 @@ export function createStatsView({ handleUnauthorized, openDiveDetail, onStats, p
     ownership: document.querySelector("#ownership-comparison"),
     buddies: document.querySelector("#frequent-buddies"),
     centers: document.querySelector("#frequent-centers"),
-    ballast: document.querySelector("#ballast-patterns"),
-    reflections: document.querySelector("#reflection-evolution")
+    ballast: document.querySelector("#ballast-patterns")
   };
 
   function renderStats(stats) {
@@ -115,7 +101,6 @@ export function createStatsView({ handleUnauthorized, openDiveDetail, onStats, p
     insights.centers.innerHTML = frequencyMarkup(data.frequentCenters, "Aún no hay centros registrados.");
     insights.ownership.innerHTML = ownershipMarkup(data.equipmentOwnership);
     insights.ballast.innerHTML = ballastMarkup(data.ballastConfigurations);
-    insights.reflections.innerHTML = reflectionMarkup(data.reflectionEvolution);
   }
 
   async function loadStats() {
