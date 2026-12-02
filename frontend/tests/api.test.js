@@ -201,3 +201,35 @@ test("download errors use the download message", async () => {
   await assert.rejects(api.downloadAccountExport("csv"), /No se pudo preparar la descarga/);
   assert.equal(calls[0].path, "/api/v1/account/export.csv");
 });
+
+test("a renewal that cannot be completed keeps the token and reports its own error", async () => {
+  for (const status of [429, 500, 502]) {
+    reset((path) => path === "/api/v1/auth/refresh" ? new Response("x", { status }) : json(401, {}));
+    api.setToken("t");
+    await assert.rejects(api.getProfile(), (error) => error.status === status && !api.isSessionRejected(error));
+    assert.equal(api.getToken(), "t");
+  }
+  reset((path) => {
+    if (path === "/api/v1/auth/refresh") throw new TypeError("Failed to fetch");
+    return json(401, {});
+  });
+  api.setToken("t");
+  await assert.rejects(api.getProfile(), (error) => error instanceof TypeError && !api.isSessionRejected(error));
+  assert.equal(api.getToken(), "t");
+});
+
+test("a CSRF mismatch is retried once with the current cookie", async () => {
+  let attempts = 0;
+  reset(() => {
+    attempts += 1;
+    if (attempts > 1) return json(200, { data: { accessToken: "ok" } });
+    document.cookie = "deeplog_csrf=nueva";
+    return json(403, { error: { code: "CSRF_VALIDATION_FAILED", message: "x" } });
+  });
+  await api.restoreUserSession();
+  assert.deepEqual(calls.map((call) => call.headers.get("x-csrf-token")), ["csrf value", "nueva"]);
+  reset(() => json(403, { error: { code: "CSRF_VALIDATION_FAILED", message: "x" } }));
+  await assert.rejects(api.restoreUserSession(), api.isSessionRejected);
+  assert.equal(calls.length, 2);
+  document.cookie = "theme=x; deeplog_csrf=csrf%20value";
+});

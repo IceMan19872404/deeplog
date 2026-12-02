@@ -57,6 +57,7 @@ Imprimen líneas `PASS` / `FAIL`; las capturas van a `tools/e2e/salida/` (ignora
 | `aprendizaje.js` | Pestaña Aprendizaje: navegación, enlace directo, teclado, móvil y estado vacío (PR #11) |
 | `mapa-flujo.js` | Mapa privado: carga diferida, teselas, ficha, enlace `near`, teclado, filtros, selector del formulario y 0 peticiones externas (rama `mejora/mapa-privado`). `THEME=dark\|light` |
 | `condiciones-flujo.js [light\|dark] [escritorio\|movil]` | Condiciones y gas: validaciones, ficha, consumo, PDF, compartir, editar y rellenar desde las notas (TD-046) |
+| `sesion-flujo.js` | La sesión sobrevive a recargas, dos pestañas, cortes de red, 429 y 5xx (E1, E19, TD-048) |
 | `coma-check.js` | Reproduce en Chromium que `type="number"` perdía la coma decimal (motivo de U1) |
 
 Para comparar dos versiones: genera `baseline.js` con cada una sobre la

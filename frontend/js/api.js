@@ -44,25 +44,38 @@ const jsonBody = (method, data) => ({ method, body: JSON.stringify(data) });
 // Concurrent 401s share one renewal: the refresh token rotates on every use,
 // so a second parallel refresh would present a revoked secret and end the
 // whole session family.
-async function renewSession() {
-  if (!refreshPromise) {
-    refreshPromise = fetch("/api/v1/auth/refresh", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "X-CSRF-Token": csrfToken() }
-    }).then(async (response) => {
-      const body = await readJson(response);
-      if (!response.ok) throw new Error(body?.error?.message || "Session refresh failed");
-      setToken(body.data.accessToken);
-      return body;
-    }).finally(() => { refreshPromise = null; });
+async function requestRenewal(retryCsrf = true) {
+  const response = await fetch("/api/v1/auth/refresh", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "X-CSRF-Token": csrfToken() }
+  });
+  const body = await readJson(response);
+  if (!response.ok) {
+    const error = responseError(response, body, "Session refresh failed");
+    // Another tab can replace the cookies between reading and sending them.
+    if (retryCsrf && error.code === "CSRF_VALIDATION_FAILED") return requestRenewal(false);
+    throw error;
   }
+  setToken(body.data.accessToken);
+  return body;
+}
+
+async function renewSession() {
+  refreshPromise ??= requestRenewal().finally(() => { refreshPromise = null; });
   return refreshPromise;
 }
 
+// Whether a failed renewal means the session is over. Anything else (no
+// network, 429, 5xx) says nothing about it and can be tried again (TD-048).
+export function isSessionRejected(error) {
+  return error.status === 401 || error.status === 403;
+}
+
 // Sends the access token and, on a 401, renews the session once and retries.
-// If the renewal fails the token is dropped and the original 401 response is
-// returned, so the caller reports it like any other error.
+// If the server rejects the renewal, the token is dropped and the original 401
+// is returned; if the renewal could not be completed, its error is thrown, so
+// callers do not take it for an ended session.
 async function authenticatedFetch(path, options = {}, allowRefresh = true) {
   const headers = new Headers(options.headers);
   const send = () => {
@@ -73,10 +86,12 @@ async function authenticatedFetch(path, options = {}, allowRefresh = true) {
   if (response.status === 401 && allowRefresh) {
     try {
       await renewSession();
-      response = await send();
-    } catch (_error) {
+    } catch (error) {
+      if (!isSessionRejected(error)) throw error;
       clearToken();
+      return response;
     }
+    response = await send();
   }
   return response;
 }

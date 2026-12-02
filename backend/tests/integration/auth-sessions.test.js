@@ -1,5 +1,6 @@
 const { after, before, test } = require("node:test");
 const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
 const request = require("supertest");
 const app = require("../../src/app");
 const database = require("../../src/config/database");
@@ -11,6 +12,33 @@ const password = "DeepLog2026";
 function cookieValue(response, name) {
   const cookie = response.headers["set-cookie"]?.find((value) => value.startsWith(`${name}=`));
   return cookie?.split(";", 1)[0].slice(name.length + 1);
+}
+
+// Moves a rotation far enough into the past for the grace period to be over.
+function leaveGracePeriod(refreshToken) {
+  return database.query(
+    "UPDATE auth_sessions SET revoked_at = NOW() - INTERVAL '31 seconds' WHERE token_hash = $1",
+    [crypto.createHash("sha256").update(refreshToken).digest("hex")]
+  );
+}
+
+async function openSession() {
+  const response = await request(app).post("/api/v1/auth/login").send({ email, password });
+  return credentials(response);
+}
+
+function credentials(response) {
+  return {
+    refresh: cookieValue(response, "deeplog_refresh"),
+    csrf: cookieValue(response, "deeplog_csrf"),
+    accessToken: response.body.data?.accessToken
+  };
+}
+
+function send(path, { refresh, csrf }) {
+  return request(app).post(`/api/v1/auth/${path}`)
+    .set("Cookie", `deeplog_refresh=${refresh}; deeplog_csrf=${csrf}`)
+    .set("X-CSRF-Token", csrf);
 }
 
 before(async () => {
@@ -60,6 +88,7 @@ test("refresh requires CSRF, rotates once, and detects token reuse", async () =>
   assert.notEqual(cookieValue(rotated, "deeplog_refresh"), refresh);
   assert.notEqual(cookieValue(rotated, "deeplog_csrf"), csrf);
 
+  await leaveGracePeriod(refresh);
   const reused = await request(app)
     .post("/api/v1/auth/refresh")
     .set("Cookie", cookieHeader)
@@ -111,4 +140,55 @@ test("logout-all revokes every session family for the user", async () => {
       .set("Authorization", `Bearer ${accessToken}`);
     assert.equal(me.status, 401);
   }
+});
+
+test("a token rotated seconds ago can be exchanged again, sequentially or at once", async () => {
+  const session = await openSession();
+  const answers = await Promise.all([send("refresh", session), send("refresh", session)]);
+  assert.deepEqual(answers.map(({ status }) => status), [200, 200]);
+  assert.equal((await send("refresh", session)).status, 200);
+  for (const answer of answers) assert.equal((await send("refresh", credentials(answer))).status, 200);
+});
+
+test("the grace period is not extended by using it, and later reuse revokes every sibling", async () => {
+  const session = await openSession();
+  const first = credentials(await send("refresh", session));
+  const sibling = credentials(await send("refresh", session));
+  await leaveGracePeriod(session.refresh);
+  const reused = await send("refresh", session);
+  assert.equal(reused.status, 401);
+  assert.equal(reused.body.error.code, "REFRESH_TOKEN_REUSED");
+  for (const { accessToken } of [first, sibling]) {
+    const me = await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${accessToken}`);
+    assert.equal(me.status, 401);
+  }
+});
+
+test("the grace period never reopens a session closed by logout", async () => {
+  const session = await openSession();
+  const current = credentials(await send("refresh", session));
+  assert.equal((await send("logout", current)).status, 204);
+  assert.equal((await send("refresh", session)).status, 401);
+  assert.equal((await send("refresh", current)).status, 401);
+});
+
+test("only a rejected token clears the session cookies", async () => {
+  const session = await openSession();
+  const wrongCsrf = await send("refresh", session).set("X-CSRF-Token", "otro");
+  assert.equal(wrongCsrf.status, 403);
+  assert.equal(wrongCsrf.headers["set-cookie"], undefined);
+  const rejected = await send("refresh", { refresh: "f".repeat(64), csrf: session.csrf });
+  assert.equal(rejected.status, 401);
+  assert.equal(rejected.headers["set-cookie"].length, 2);
+
+  const original = database.pool.connect;
+  database.pool.connect = async () => { throw new Error("database down"); };
+  try {
+    const down = await send("refresh", session);
+    assert.equal(down.status, 500);
+    assert.equal(down.headers["set-cookie"], undefined);
+  } finally {
+    database.pool.connect = original;
+  }
+  assert.equal((await send("refresh", session)).status, 200);
 });

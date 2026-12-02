@@ -3,7 +3,7 @@
 // switch and the start-up route (?share=, ?resetToken= or the session).
 // Each section of the page lives in its own view-*.js module.
 
-import { clearToken, logoutUser, restoreUserSession } from "./api.js?v=20261130-3";
+import { clearToken, isSessionRejected, logoutUser, restoreUserSession } from "./api.js?v=20261202-2";
 import { initializeClientMonitoring } from "./client-monitoring.js?v=20261123-2";
 import {
   closeAllDialogs,
@@ -15,24 +15,23 @@ import { createMotionPreference } from "./motion.js?v=20261121-1";
 import { createNotice } from "./notice.js?v=20261130-1";
 import {
   clearOfflineSnapshot,
-  isNetworkError,
   isOffline,
   readOfflineSnapshot,
   setOffline
 } from "./offline.js?v=20261202-1";
 import { TABS, createTabs } from "./tabs.js?v=20261130-3";
 import { createTheme } from "./theme.js?v=20261123-2";
-import { createAccountView } from "./view-account.js?v=20261202-1";
-import { createAuthView } from "./view-auth.js?v=20261202-1";
-import { createDiveDetail } from "./view-dive-detail.js?v=20261202-1";
-import { createDiveEditor } from "./view-dive-editor.js?v=20261202-1";
+import { createAccountView } from "./view-account.js?v=20261202-2";
+import { createAuthView } from "./view-auth.js?v=20261202-2";
+import { createDiveDetail } from "./view-dive-detail.js?v=20261202-2";
+import { createDiveEditor } from "./view-dive-editor.js?v=20261202-2";
 import { createHomeView } from "./view-home.js?v=20261126-2";
-import { createLearningView } from "./view-learning.js?v=20261202-1";
-import { createLogbookView } from "./view-logbook.js?v=20261202-1";
-import { createMapView } from "./view-map.js?v=20261202-1";
-import { createProfileView } from "./view-profile.js?v=20261202-1";
-import { createShareView } from "./view-share.js?v=20261202-1";
-import { createStatsView } from "./view-stats.js?v=20261202-1";
+import { createLearningView } from "./view-learning.js?v=20261202-2";
+import { createLogbookView } from "./view-logbook.js?v=20261202-2";
+import { createMapView } from "./view-map.js?v=20261202-2";
+import { createProfileView } from "./view-profile.js?v=20261202-2";
+import { createShareView } from "./view-share.js?v=20261202-2";
+import { createStatsView } from "./view-stats.js?v=20261202-2";
 
 initializeClientMonitoring();
 createTheme();
@@ -199,15 +198,20 @@ async function restoreSession() {
     const response = await restoreUserSession();
     showDashboard(response.data.user);
   } catch (error) {
-    // Without network the refresh call cannot reach the API. Keep the last
-    // synchronised read-only copy instead of wiping it and showing the login.
+    if (isSessionRejected(error)) {
+      endSessionLocally();
+      return;
+    }
+    // No network, or the server cannot answer now: the session may be good.
+    // Show the last synchronised read-only copy; without one, the login.
     const snapshot = readOfflineSnapshot();
-    if (isNetworkError(error) && snapshot?.user && snapshot?.dives) {
+    if (snapshot?.user && snapshot?.dives) {
       setOffline(true);
       showDashboard(snapshot.user);
       return;
     }
-    endSessionLocally();
+    showAuth();
+    authView.showMessage("No se ha podido conectar con el servidor. Comprueba tu conexión y recarga la página.");
   }
 }
 
@@ -239,7 +243,7 @@ const shareTokenFromUrl = urlParameters.get("share");
 const resetTokenFromUrl = urlParameters.get("resetToken");
 if (shareTokenFromUrl) {
   // Only share recipients need this module; it stays in the offline shell.
-  import("./public-share.js?v=20261202-1")
+  import("./public-share.js?v=20261202-2")
     .then(({ initializePublicShare }) => {
       const loading = initializePublicShare(shareTokenFromUrl); // swaps the views synchronously
       document.documentElement.removeAttribute("data-boot");

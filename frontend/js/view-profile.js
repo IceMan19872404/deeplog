@@ -8,7 +8,7 @@ import {
   getProfilePhotoBlob,
   updateProfile,
   uploadProfilePhoto
-} from "./api.js?v=20261130-3";
+} from "./api.js?v=20261202-2";
 import { createUnsavedChanges, guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
 import { parseDecimal, syncDecimalValidity } from "./decimal.js?v=20261202-1";
 import { CERTIFICATION_LABELS } from "./dive-labels.js?v=20261126-2";

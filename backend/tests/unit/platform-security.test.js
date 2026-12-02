@@ -194,7 +194,7 @@ test("session credentials come from both cookies and the CSRF header", () => {
   });
 });
 
-test("session endpoints check the refresh cookie, then CSRF, and always clear cookies on failure", async () => {
+test("session endpoints check the refresh cookie, then CSRF, and clear cookies unless a refresh fails by CSRF", async () => {
   const cleared = [
     "deeplog_refresh=; Path=/api/v1/auth; SameSite=Strict; HttpOnly; Max-Age=0",
     "deeplog_csrf=; Path=/; SameSite=Strict; Max-Age=0"
@@ -214,7 +214,9 @@ test("session endpoints check the refresh cookie, then CSRF, and always clear co
     const label = `${url} ${JSON.stringify(headers)}`;
     assert.equal(response.status, status, label);
     assert.equal(response.body.error.code, code, label);
-    assert.deepEqual(response.headers["set-cookie"], cleared, label);
+    // A CSRF mismatch on refresh says nothing about the token (TD-048).
+    const kept = url.endsWith("/refresh") && status === 403;
+    assert.deepEqual(response.headers["set-cookie"], kept ? undefined : cleared, label);
   }
 
   const noBearer = await request(app).post("/api/v1/auth/logout-all");

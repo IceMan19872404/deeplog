@@ -49,14 +49,15 @@ function endedSessionResponse(res) {
   return res.status(204).send();
 }
 
-// Refresh and logout clear the session cookies even when they fail, so the
-// browser never keeps a refresh token the server rejected.
+// Logout clears the session cookies even when it fails. Refresh only when the
+// server rejected the token (401): after an internal error, or a CSRF mismatch
+// between two tabs, the session is still good (TD-048).
 async function refresh(req, res, next) {
   try {
     const result = await authService.refresh(readSessionCredentials(req));
     return sessionResponse(res, result);
   } catch (error) {
-    clearSessionCookies(res);
+    if (error.statusCode === 401) clearSessionCookies(res);
     return next(error);
   }
 }

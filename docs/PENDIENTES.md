@@ -46,16 +46,12 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
 ## 2. Errores conocidos sin corregir
 
 ### Importantes
-- **E19. Un corte de red o un 5xx al renovar la sesión se trata como sesión
-  caducada** y borra la copia sin conexión (visto al leer `api.js` y `app.js`;
-  sin reproducir). Conviene resolverlo con E1.
 - **E20. `PUT /dives/{id}` desde una pestaña antigua** borra los campos que
   esa versión no conoce, como las condiciones (TD-046).
-- **E1. A veces se pierde la sesión al recuperar la conexión.** Si se pasa de
-  sin conexión a con conexión y se recarga, el servidor puede recibir dos
-  renovaciones de sesión con unos 100 ms de diferencia. La segunda falla y
-  obliga a entrar otra vez. Ya pasaba antes de la revisión. Hay que mirar
-  `frontend/js/api.js`, el arranque y la rotación del refresh en el servidor.
+- **E1 y E19 resueltos** (TD-048). Queda: si la respuesta de una renovación se
+  pierde y se reintenta pasados 30 s, hay que entrar otra vez.
+- **E21. Tras un 5xx la app se queda en solo lectura hasta recargar**: no hay
+  reintento automático cuando el servidor se recupera.
 
 ### Del backend
 - **E2.** El mensaje al confirmar el borrado de cuenta nunca sale como se

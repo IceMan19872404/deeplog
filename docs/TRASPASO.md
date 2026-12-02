@@ -17,7 +17,8 @@ Fusionado el 2 de diciembre de 2026, con la aprobación del propietario:
 | #13 | Búsqueda y filtros de la bitácora (TD-045, migración 012) |
 | #15 | Mapa privado por sitios (TD-047), con su herramienta de datos `tools/map-data` |
 
-La única línea de trabajo abierta es `mejora/condiciones-gas` (sección 2).
+Después se fusionó la #16 (condiciones y gas, sección 2). La línea abierta es
+`arreglo/sesion-conexion` (E1 y E19, TD-048).
 
 - La CI (`.github/workflows/ci.yml`) solo corre en PR contra `main`. Para otra
   rama, lánzala a mano:
@@ -44,8 +45,7 @@ La única línea de trabajo abierta es `mejora/condiciones-gas` (sección 2).
 ## 2. Condiciones, gas y consumo de aire (`mejora/condiciones-gas`)
 
 Aprobado por el propietario. Fusionada con `main` y verificada el 2 de diciembre
-de 2026; capturas y ajustes visuales aprobados. Falta subir la
-rama, abrir la PR y que el propietario apruebe la fusión.
+de 2026; y fusionada en `main` con la PR #16.
 
 **Hecho:**
 - Migración **013**: hora de entrada, temperaturas del agua y del aire,
@@ -96,7 +96,6 @@ rama, abrir la PR y que el propietario apruebe la fusión.
    - U7 número de inmersiones previas a DeepLog;
    - U9 «Compartir» y «PDF» más arriba en la ficha;
    - U11 entrar directamente tras registrarse;
-   - E1 sesión que se pierde al recuperar la conexión;
    - perfil dibujado por el usuario.
 4. `docs/PENDIENTES.md` tiene el resto: errores conocidos E2 a E18 y mejoras
    M2 en adelante.
@@ -108,16 +107,16 @@ rama, abrir la PR y que el propietario apruebe la fusión.
   que lo importan en cadena, lleva una versión nueva. La `CACHE` del service
   worker también sube.
   - Usadas hasta ahora: `20261129-1`/`-2`/`-3`/`-4` y `20261130-1` a `-4`
-    y `20261202-1`; caché
-    `deeplog-shell-v22` en `main` y v23 en condiciones.
+    `20261202-1` y `-2`; caché
+    `deeplog-shell-v23` en `main` y v24 en la rama de sesión.
   - Todo archivo nuevo va al precache (`tests/pwa-shell.test.js` lo exige).
 - **Migraciones:** nunca se edita una existente. 012 es la búsqueda y 013 las
-  condiciones. **TD:** la siguiente libre es TD-048 (TD-046 está reservada
-  para condiciones).
+  condiciones. **TD:** la siguiente libre es TD-049.
 - **Comprobaciones:**
   - `npm run check && npm test` en el frontend; `npm run check` revisa ya
     todos los módulos (antes solo el primero; arreglado en #13);
-  - `DB_HOST=127.0.0.1 npm test` en el backend, con PostgreSQL;
+  - `DB_HOST=127.0.0.1 DB_NAME=deeplog_pruebas_unit npm test` en el backend, con
+    PostgreSQL (sin `DB_NAME` usaría la base real, `deeplog`);
   - `node scripts/build-openapi.js` si cambia el contrato;
   - y `tools/e2e` (ver su README; **solo contra una instancia de pruebas**).
 - **Commits** en español, pequeños y verificados. **PR** en español con
@@ -144,7 +143,7 @@ rama, abrir la PR y que el propietario apruebe la fusión.
 
 ## 6. Documentos de referencia
 
-- `README.md`, `docs/TECHNICAL_DECISIONS.md` (TD-001 a TD-047) y
+- `README.md`, `docs/TECHNICAL_DECISIONS.md` (TD-001 a TD-048) y
   `docs/PENDIENTES.md`.
 - `tools/e2e/README.md`: pruebas en el navegador.
 - «DeepLog: análisis de usabilidad y producto», en la cuenta del propietario:
