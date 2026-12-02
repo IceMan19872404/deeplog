@@ -1,0 +1,8 @@
+{
+  "name": "deeplog-e2e",
+  "private": true,
+  "description": "Pruebas de DeepLog en el navegador con Playwright (ver README.md)",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
