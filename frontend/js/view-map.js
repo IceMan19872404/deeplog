@@ -3,7 +3,7 @@
 // shown with dives to place (they stay in the offline shell), so the app's
 // start-up does not pay for them.
 
-import { getDiveMap } from "./api.js?v=20261130-3";
+import { getDiveMap } from "./api.js?v=20261202-2";
 import { readOfflineSnapshot, updateOfflineSnapshot } from "./offline.js?v=20261202-1";
 
 // `isVisible()` tells whether the Mapa tab is on screen; `priority()` the

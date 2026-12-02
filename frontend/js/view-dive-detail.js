@@ -3,7 +3,7 @@
 // (TD-024) saved per dive. Conditions, gas and air consumption (TD-046), with
 // an offer to fill them from the notes in the edit form.
 
-import { deleteDiveReflection, getDive, saveDiveReflection } from "./api.js?v=20261130-3";
+import { deleteDiveReflection, getDive, saveDiveReflection } from "./api.js?v=20261202-2";
 import {
   conditionFacts,
   consumptionMethod,
@@ -33,7 +33,7 @@ import {
   loadPhotoUrls,
   photoCard,
   photoErrorMarkup
-} from "./photos.js?v=20261130-3";
+} from "./photos.js?v=20261202-2";
 import { notesSuggestions, suggestionSummary } from "./notes-parser.js?v=20261202-1";
 import { escapeHtml, formatDate } from "./text.js?v=20261126-2";
 

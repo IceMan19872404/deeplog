@@ -1,4 +1,4 @@
-import { getPublicDive, getPublicPhotoBlob, unlockPublicDive } from "./api.js?v=20261130-3";
+import { getPublicDive, getPublicPhotoBlob, unlockPublicDive } from "./api.js?v=20261202-2";
 import {
   cylinderSummary,
   formatCalendarDate,

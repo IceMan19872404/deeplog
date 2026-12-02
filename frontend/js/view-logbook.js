@@ -4,7 +4,7 @@
 // offline copy. Saves and deletions are confirmed through the app-wide notice
 // (notice.js), which is seen from any tab.
 
-import { deleteDive, getDiveFilterOptions, getDives, searchDives } from "./api.js?v=20261130-3";
+import { deleteDive, getDiveFilterOptions, getDives, searchDives } from "./api.js?v=20261202-2";
 import { guardDialogClose } from "./dialogs.js?v=20261126-2";
 import { conditionChips } from "./conditions.js?v=20261202-1";
 import { ownershipLabel } from "./dive-labels.js?v=20261126-2";
