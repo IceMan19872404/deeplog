@@ -6,7 +6,7 @@ const AppError = require("../errors/app-error");
 const buddyRepository = require("../repositories/dive-buddy.repository");
 const photoRepository = require("../repositories/dive-photo.repository");
 const shareRepository = require("../repositories/dive-share.repository");
-const { toDateOnly, toEquipmentResponse } = require("../utils/dive-response");
+const { toConditionsResponse, toDateOnly, toEquipmentResponse } = require("../utils/dive-response");
 const { assertDiveOwner } = require("./dive-ownership");
 const { photoPath } = require("./photo-files");
 const tokenService = require("./token.service");
@@ -115,6 +115,7 @@ async function buildPublicDive(share, rawToken) {
       buddies: buddiesByDive.get(String(share.dive_id)) || []
     }),
     ...(visibility.includeComments && { comments: share.comments }),
+    ...(visibility.includeConditions && toConditionsResponse(share)),
     photos: photos.map((photo, index) => ({
       originalName: photo.original_name,
       mimeType: photo.mime_type,

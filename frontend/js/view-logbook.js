@@ -6,9 +6,10 @@
 
 import { deleteDive, getDiveFilterOptions, getDives, searchDives } from "./api.js?v=20261130-3";
 import { guardDialogClose } from "./dialogs.js?v=20261126-2";
+import { conditionChips } from "./conditions.js?v=20261202-1";
 import { ownershipLabel } from "./dive-labels.js?v=20261126-2";
 import { formatNumber } from "./format.js?v=20261126-2";
-import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261130-1";
+import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261202-1";
 import {
   DEFAULT_SORT,
   apiQuery,
@@ -25,7 +26,7 @@ import {
   readOfflineSnapshot,
   setOffline,
   updateOfflineSnapshot
-} from "./offline.js?v=20261130-3";
+} from "./offline.js?v=20261202-1";
 import { countLabel, escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
 const PAGE_SIZE = 12;
@@ -35,6 +36,17 @@ const HOME_SIZE = 5;
 const SEARCH_DELAY_MS = 350;
 // The depth bar is full at 40 m, the recreational limit.
 const DEPTH_BAR_FULL_METERS = 40;
+
+// Conditions identify a dive better than its ballast (M-2 of the expert
+// review): when the dive has them they take the chips' place.
+function cardChips(dive) {
+  const chips = conditionChips(dive);
+  if (chips.length) return chips.map((chip) => `<span>${escapeHtml(chip)}</span>`).join("");
+  return [
+    dive.ballastKg === null ? "" : `<span>${escapeHtml(formatNumber(dive.ballastKg))} kg de lastre</span>`,
+    dive.equipmentOwnership ? `<span>${ownershipLabel(dive.equipmentOwnership)}</span>` : ""
+  ].join("\n              ");
+}
 
 function diveCard(dive, index) {
   return `
@@ -58,8 +70,7 @@ function diveCard(dive, index) {
             >${escapeHtml(dive.name)}</button></h3>
             <p>${escapeHtml(dive.diveCenter || "Centro no indicado")}</p>
             <div class="dive-equipment">
-              ${dive.ballastKg === null ? "" : `<span>${escapeHtml(formatNumber(dive.ballastKg))} kg de lastre</span>`}
-              ${dive.equipmentOwnership ? `<span>${ownershipLabel(dive.equipmentOwnership)}</span>` : ""}
+              ${cardChips(dive)}
             </div>
             ${dive.buddies.length ? `<p class="dive-buddies">Con ${escapeHtml(dive.buddies.join(", "))}</p>` : ""}
             ${dive.photos.length ? `<span class="photo-count">${escapeHtml(countLabel(dive.photos.length, "foto", "fotos"))}</span>` : ""}

@@ -46,6 +46,11 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
 ## 2. Errores conocidos sin corregir
 
 ### Importantes
+- **E19. Un corte de red o un 5xx al renovar la sesión se trata como sesión
+  caducada** y borra la copia sin conexión (visto al leer `api.js` y `app.js`;
+  sin reproducir). Conviene resolverlo con E1.
+- **E20. `PUT /dives/{id}` desde una pestaña antigua** borra los campos que
+  esa versión no conoce, como las condiciones (TD-046).
 - **E1. A veces se pierde la sesión al recuperar la conexión.** Si se pasa de
   sin conexión a con conexión y se recarga, el servidor puede recibir dos
   renovaciones de sesión con unos 100 ms de diferencia. La segunda falla y
@@ -70,8 +75,7 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
   primera foto de perfil.
 
 ### Documentación de la API (`openapi.json`) que no coincide con el servidor
-- **E8.** `CreateShareInput.includeDiverName` aparece con `true` por defecto,
-  pero el servidor usa `false` (TD-032).
+- **E8.** Resuelto: `includeDiverName` figura ya con `false` (TD-046).
 - **E9.** `DiveInput` no incluye `latitude`, `longitude` ni
   `locationPrecision`, aunque el servidor los acepta. `Dive` no tiene el campo
   `location`.
@@ -113,10 +117,7 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
 > (TD-045). También se ha quitado el botón «Actualizar» (X-1 del análisis
 > experto).
 
-- **M1. Consumo de aire por minuto y su evolución.** Está aparcado en la rama
-  `feature/consumo-aire`. Falta decidir cómo obtener la profundidad media,
-  porque el Cressi Leonardo no la registra: un campo opcional con una
-  estimación, o solo la estimación.
+- **M1 y U8 resueltos** con las condiciones, el gas y el consumo de aire (TD-046).
 - **M2. Trusted Types.** El plan está en `docs/TRUSTED_TYPES_PLAN.md`.
 - **M3. Miniaturas de las fotos.** Necesitan cambios en el backend.
 - **M4. Escala de texto del sistema al 200 %:** revisar que todo se lea y que
@@ -127,15 +128,12 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
   `inputmode="decimal"` y `"numeric"` (coma o punto según el idioma).
 - **M7. Pendientes del análisis de usabilidad** que no entraron en los
   arreglos rápidos: «Crear cuenta» y «He olvidado mi contraseña» ya superan
-  4,5:1 por los tokens, pero quedan U2 (búsqueda, en curso en otra rama), U4,
-  U6–U9, U11, U13–U17, U18, U19–U30 del informe.
+  4,5:1 por los tokens, pero quedan U4,
+  U6, U7, U9, U11, U13–U17, U18, U19–U30 del informe.
 - **M6.** Usar el ayudante `withTransaction` también en
   `backend/scripts/seed-demo-dives.js`.
 
 ### Del mapa (TD-047, rama `mejora/mapa-privado`)
-- **M7.** El enlace «Ver en la bitácora» usa el contrato
-  `#/inmersiones?near=<lat>,<lng>,<km>`; hasta que se fusione el filtro de la
-  bitácora, el router de `main` no reconoce la dirección con parámetros.
 - **M8.** El mapa no da la vuelta al mundo en horizontal: un sitio a ambos
   lados del antimeridiano (Fiyi, Tonga) se ve en los dos extremos.
 - **M9.** Natural Earth 1:10m no tiene islotes pequeños (las Medes, por

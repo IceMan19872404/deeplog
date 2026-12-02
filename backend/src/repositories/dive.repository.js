@@ -1,11 +1,19 @@
 const database = require("../config/database");
 
+// Conditions and gas (TD-046), in the order of conditionValues().
+const conditionColumnList = [
+  "entry_time", "water_temperature_c", "air_temperature_c", "visibility_meters",
+  "current_strength", "entry_type", "start_pressure_bar", "end_pressure_bar",
+  "gas_type", "oxygen_percent", "average_depth_meters"
+];
+const conditionColumns = conditionColumnList.join(", ");
+
 const diveColumns = `
   id, user_id, name, dive_date, duration_minutes, max_depth_meters,
   ballast_kg, equipment_ownership, suit_type, suit_thickness_mm,
   cylinder_material, cylinder_volume_liters, water_type,
   dive_center, latitude, longitude, location_precision,
-  comments, created_at, updated_at
+  comments, ${conditionColumns}, created_at, updated_at
 `;
 
 // Columns a client writes on create and on a full PUT update, in the order of
@@ -14,7 +22,8 @@ const writableColumns = [
   "name", "dive_date", "duration_minutes", "max_depth_meters",
   "ballast_kg", "equipment_ownership", "suit_type", "suit_thickness_mm",
   "cylinder_material", "cylinder_volume_liters", "water_type", "dive_center",
-  "latitude", "longitude", "location_precision", "comments"
+  "latitude", "longitude", "location_precision", "comments",
+  ...conditionColumnList
 ];
 
 function locationValues(dive) {
@@ -24,6 +33,22 @@ function locationValues(dive) {
     Number(dive.latitude.toFixed(decimals)),
     Number(dive.longitude.toFixed(decimals)),
     dive.locationPrecision
+  ];
+}
+
+function conditionValues(dive) {
+  return [
+    dive.entryTime || null,
+    dive.waterTemperatureC ?? null,
+    dive.airTemperatureC ?? null,
+    dive.visibilityMeters ?? null,
+    dive.currentStrength || null,
+    dive.entryType || null,
+    dive.startPressureBar ?? null,
+    dive.endPressureBar ?? null,
+    dive.gasType || null,
+    dive.oxygenPercent ?? null,
+    dive.averageDepthMeters ?? null
   ];
 }
 
@@ -42,7 +67,8 @@ function writableValues(dive) {
     dive.waterType || null,
     dive.diveCenter || null,
     ...locationValues(dive),
-    dive.comments || null
+    dive.comments || null,
+    ...conditionValues(dive)
   ];
 }
 
@@ -480,18 +506,31 @@ const insightsQueries = {
       ORDER BY d.dive_date DESC, d.id DESC
       LIMIT 8`,
     [userId]
+  ),
+  // Every dive that can give an air consumption (TD-046), oldest first; the
+  // calculation itself lives in utils/air-consumption.js.
+  airConsumption: (userId) => database.query(
+    `SELECT id, name, dive_date, duration_minutes, max_depth_meters,
+            average_depth_meters, start_pressure_bar, end_pressure_bar,
+            cylinder_volume_liters, water_type
+       FROM dives
+      WHERE user_id = $1 AND start_pressure_bar IS NOT NULL
+        AND cylinder_volume_liters IS NOT NULL
+      ORDER BY dive_date, id`,
+    [userId]
   )
 };
 
 async function getInsightsByUserId(userId) {
-  const [ballast, ownership, centers, buddies, evolution, reflections] =
+  const [ballast, ownership, centers, buddies, evolution, reflections, airConsumption] =
     await Promise.all([
       insightsQueries.ballastConfigurations(userId),
       insightsQueries.equipmentOwnership(userId),
       insightsQueries.frequentCenters(userId),
       insightsQueries.frequentBuddies(userId),
       insightsQueries.evolution(userId),
-      insightsQueries.reflections(userId)
+      insightsQueries.reflections(userId),
+      insightsQueries.airConsumption(userId)
     ]);
 
   return {
@@ -500,7 +539,8 @@ async function getInsightsByUserId(userId) {
     frequent_centers: centers.rows,
     frequent_buddies: buddies.rows,
     evolution: evolution.rows,
-    reflection_evolution: reflections.rows.reverse()
+    reflection_evolution: reflections.rows.reverse(),
+    air_consumption: airConsumption.rows
   };
 }
 

@@ -1,4 +1,4 @@
-import { formatDecimalInput } from "./decimal.js?v=20261130-1";
+import { formatDecimalInput } from "./decimal.js?v=20261202-1";
 
 // Numbers are shown as a person types them in Spanish («9,5»), see decimal.js.
 const numericDiveFields = new Set([
@@ -6,7 +6,14 @@ const numericDiveFields = new Set([
   "maxDepthMeters",
   "ballastKg",
   "suitThicknessMm",
-  "cylinderVolumeLiters"
+  "cylinderVolumeLiters",
+  "waterTemperatureC",
+  "airTemperatureC",
+  "visibilityMeters",
+  "startPressureBar",
+  "endPressureBar",
+  "oxygenPercent",
+  "averageDepthMeters"
 ]);
 
 const scalarDiveFields = [
@@ -22,7 +29,18 @@ const scalarDiveFields = [
   "cylinderVolumeLiters",
   "waterType",
   "diveCenter",
-  "comments"
+  "comments",
+  "entryTime",
+  "entryType",
+  "waterTemperatureC",
+  "airTemperatureC",
+  "visibilityMeters",
+  "currentStrength",
+  "startPressureBar",
+  "endPressureBar",
+  "gasType",
+  "oxygenPercent",
+  "averageDepthMeters"
 ];
 
 export function populateDiveForm(form, dive) {

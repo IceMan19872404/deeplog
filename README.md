@@ -525,6 +525,15 @@ La Semana 9 incorpora un stack separado en `compose.production.yml`:
 La guia completa esta en `docs/DEPLOYMENT.md`. El despliegue publico efectivo
 queda pendiente de elegir servidor y dominio.
 
+## Condiciones, gas y consumo de aire
+
+Cada inmersion admite, de forma opcional, hora y tipo de entrada, temperaturas,
+visibilidad, corriente, presiones, gas (aire o nitrox) y profundidad media. Con
+las presiones, la capacidad de la botella y la duracion, la API calcula el
+consumo en superficie (L/min), que se ve en la ficha, el PDF y Estadisticas. Si
+no hay profundidad media, se estima y se indica (TD-046). El formulario puede
+proponer estos datos a partir de las notas; no guarda nada sin revision.
+
 ## Exportar una inmersion a PDF
 
 La Semana 11 convierte la ficha de una inmersion en una historia visual:

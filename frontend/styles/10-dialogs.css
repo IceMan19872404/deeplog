@@ -403,3 +403,172 @@
 .confirm-content .dialog-actions {
   justify-content: center;
 }
+
+/* «Condiciones y gas» (TD-046): a closed <details> keeps the form short.
+   Marker drawn with ::before next to the label (MWG «accordion»): rotated
+   for the closed state, animated only without reduced motion. */
+.conditions-section {
+  margin: 4px 0 22px;
+  border: 1px solid var(--c-line-23);
+  border-radius: 18px;
+  background: var(--c-bg-51);
+}
+
+.conditions-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 18px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+
+.conditions-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.conditions-section > summary::before {
+  flex-shrink: 0;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  rotate: -45deg;
+}
+
+.conditions-section[open] > summary::before {
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .conditions-section > summary::before {
+    transition: rotate 0.2s;
+  }
+}
+
+.conditions-section > summary .optional {
+  font-weight: 600;
+}
+
+.conditions-body {
+  padding: 0 20px 2px;
+}
+
+.conditions-body > p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Each label takes four rows of the grid (name, field, hint, error) so the
+   fields of a row line up even when a name wraps or a hint appears. */
+.dive-form .field-grid.conditions-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+.dive-form .field-grid.conditions-grid label {
+  grid-row: span 4;
+  grid-template-rows: auto;
+  grid-template-rows: subgrid;
+  row-gap: 6px;
+  margin-bottom: 12px;
+}
+
+.conditions-grid .field-name {
+  align-self: end;
+}
+
+.notes-suggestion[data-active] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--c-line-28);
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--c-bg-69), var(--c-bg-70));
+}
+
+.notes-suggestion p {
+  flex: 1 1 18rem;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.notes-suggestion[hidden] {
+  display: none;
+}
+
+/* Dive sheet: the consumption first, then the recorded conditions. */
+.conditions-detail .detail-facts {
+  margin: 12px 0 0;
+}
+
+.consumption-highlight {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--c-line-28);
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--c-bg-69), var(--c-bg-70));
+}
+
+.consumption-highlight[hidden] {
+  display: none;
+}
+
+.consumption-highlight span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.consumption-highlight strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.consumption-highlight small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.detail-conditions-empty {
+  margin: 12px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.conditions-detail .notes-suggestion {
+  margin: 12px 0 0;
+}
+
+/* Two columns on phones; one where a field would not fit (narrow screens or
+   large text). */
+@media (max-width: 760px) {
+  .conditions-body {
+    padding-inline: 14px;
+  }
+
+  .dive-form .field-grid.conditions-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    column-gap: 10px;
+  }
+
+  .conditions-grid :is(input, select) {
+    padding-inline: 11px;
+  }
+}

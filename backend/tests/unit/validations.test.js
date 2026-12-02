@@ -120,6 +120,7 @@ test("share schemas fill visibility defaults and reject malformed path values", 
     includeEquipment: true,
     includeBuddies: true,
     includeComments: true,
+    includeConditions: false,
     photoIds: []
   };
   assert.deepEqual(createShareSchema.parse({}).visibility, expected);

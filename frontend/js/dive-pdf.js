@@ -8,6 +8,7 @@ import {
   suitSummary,
   waterSummary
 } from "./format.js?v=20261126-2";
+import { conditionFacts } from "./conditions.js?v=20261202-1";
 
 function equipmentLabel(value) {
   if (value === "owned") return "Material propio";
@@ -142,6 +143,7 @@ export function buildDivePrintDocument({ dive, photos, diverName }) {
           ${fact("Traje", suitSummary(dive))}
           ${fact("Botella", cylinderSummary(dive))}
           ${fact("Agua", waterSummary(dive.waterType))}
+          ${conditionFacts(dive).map(([label, value]) => fact(label, value)).join("\n          ")}
         </dl>
         <section class="story-section">
           <p class="eyebrow">La experiencia compartida</p>

@@ -1,8 +1,9 @@
 // Estadísticas: the headline figures with their detail tabs (TD-041,
 // stats-detail.js) and the descriptive analysis of the logbook (TD-022):
 // evolution, frequent buddies and centres, own vs rented equipment, ballast
-// by configuration. The learning journal has its own tab (view-learning.js).
+// by configuration, air consumption (TD-046). The learning journal has its own tab (view-learning.js).
 
+import { averageText, consumptionChartMarkup, trendSentence } from "./air-consumption-chart.js?v=20261202-1";
 import { getDiveInsights, getDiveStats } from "./api.js?v=20261130-3";
 import { configurationName, ownershipLabel } from "./dive-labels.js?v=20261126-2";
 import { formatNumber } from "./format.js?v=20261126-2";
@@ -50,6 +51,13 @@ function renderEvolution(chart, items) {
   );
 }
 
+function renderConsumption(card, trend) {
+  card.average.textContent = averageText(trend);
+  card.summary.textContent = trendSentence(trend);
+  card.chart.innerHTML = consumptionChartMarkup(trend?.series);
+  card.legend.hidden = !trend?.sampleSize;
+}
+
 // `onStats(stats, figures)` lets Inicio reuse the same figures.
 export function createStatsView({ handleUnauthorized, openDiveDetail, onStats, priority }) {
   const panel = document.querySelector(".insights-panel");
@@ -70,7 +78,13 @@ export function createStatsView({ handleUnauthorized, openDiveDetail, onStats, p
     ownership: document.querySelector("#ownership-comparison"),
     buddies: document.querySelector("#frequent-buddies"),
     centers: document.querySelector("#frequent-centers"),
-    ballast: document.querySelector("#ballast-patterns")
+    ballast: document.querySelector("#ballast-patterns"),
+    consumption: {
+      average: document.querySelector("#air-consumption-average"),
+      summary: document.querySelector("#air-consumption-summary"),
+      chart: document.querySelector("#air-consumption-chart"),
+      legend: document.querySelector("#air-consumption-legend")
+    }
   };
 
   function renderStats(stats) {
@@ -101,6 +115,7 @@ export function createStatsView({ handleUnauthorized, openDiveDetail, onStats, p
     insights.centers.innerHTML = frequencyMarkup(data.frequentCenters, "Aún no hay centros registrados.");
     insights.ownership.innerHTML = ownershipMarkup(data.equipmentOwnership);
     insights.ballast.innerHTML = ballastMarkup(data.ballastConfigurations);
+    renderConsumption(insights.consumption, data.airConsumption);
   }
 
   async function loadStats() {

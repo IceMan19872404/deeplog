@@ -10,6 +10,8 @@ const visibilitySchema = z.object({
   includeEquipment: z.boolean().default(true),
   includeBuddies: z.boolean().default(true),
   includeComments: z.boolean().default(true),
+  // Conditions, gas and air consumption (TD-046): off unless chosen.
+  includeConditions: z.boolean().default(false),
   photoIds: z.array(z.coerce.number().int().positive()).max(5).default([])
 }).strict();
 

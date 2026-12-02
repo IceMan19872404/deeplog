@@ -5,7 +5,7 @@ const { PassThrough } = require("stream");
 const accountRepository = require("../repositories/account.repository");
 const userRepository = require("../repositories/user.repository");
 const profileRepository = require("../repositories/profile.repository");
-const { toDateOnly, toNumberOrNull } = require("../utils/dive-response");
+const { toConditionsResponse, toDateOnly, toNumberOrNull } = require("../utils/dive-response");
 const toUserResponse = require("../utils/user-response");
 const { photoPath } = require("./photo-files");
 
@@ -16,7 +16,12 @@ const CSV_COLUMNS = [
   "latitude", "longitude", "locationPrecision",
   "buddies", "comments", "photoNames", "createdAt", "updatedAt",
   "reflectionWentWell", "reflectionImproveNext", "reflectionPracticedSkill",
-  "reflectionComfort", "reflectionIncidents", "reflectionNextGoal"
+  "reflectionComfort", "reflectionIncidents", "reflectionNextGoal",
+  // Conditions and gas (TD-046), appended so earlier columns keep their place.
+  "entryTime", "waterTemperatureC", "airTemperatureC", "visibilityMeters",
+  "currentStrength", "entryType", "startPressureBar", "endPressureBar",
+  "gasType", "oxygenPercent", "averageDepthMeters",
+  "airConsumptionLitersPerMinute", "airConsumptionEstimated"
 ];
 
 function mapProfile(profile) {
@@ -51,6 +56,7 @@ function mapDive(row) {
     locationPrecision: row.location_precision,
     buddies: row.buddies,
     comments: row.comments,
+    ...toConditionsResponse(row),
     reflection: row.reflection,
     photos: row.photos.map((photo) => ({
       ...photo,
@@ -114,7 +120,9 @@ async function writeCsv(stream, userId) {
       reflectionPracticedSkill: dive.reflection?.practicedSkill,
       reflectionComfort: dive.reflection?.comfort,
       reflectionIncidents: dive.reflection?.incidents,
-      reflectionNextGoal: dive.reflection?.nextGoal
+      reflectionNextGoal: dive.reflection?.nextGoal,
+      airConsumptionLitersPerMinute: dive.airConsumption?.litersPerMinute,
+      airConsumptionEstimated: dive.airConsumption?.averageDepthEstimated
     };
     await writeChunk(
       stream,

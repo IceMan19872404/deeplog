@@ -2,7 +2,7 @@
 // an optional password and expiry, get the link and its QR, and revoke links.
 
 import { createDiveShare, getDiveShares, revokeDiveShare } from "./api.js?v=20261130-3";
-import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261130-1";
+import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261202-1";
 import { escapeHtml } from "./text.js?v=20261126-2";
 
 const STATUS_LABELS = { active: "Activo", expired: "Caducado", revoked: "Revocado" };
@@ -58,6 +58,8 @@ export function createShareView({ getDive, getProfile, handleUnauthorized }) {
     clearFormErrors(form);
     form.elements.expiresInDays.value = "7";
     form.querySelectorAll('.share-options input[type="checkbox"]').forEach((input) => { input.checked = true; });
+    // Off by default, like the name (TD-020, TD-032, TD-046).
+    form.elements.includeConditions.checked = false;
     form.elements.includeDiverName.checked = Boolean(getProfile()?.shareNameByDefault);
     result.hidden = true;
     setMessage(message, "");
@@ -78,6 +80,7 @@ export function createShareView({ getDive, getProfile, handleUnauthorized }) {
         includeEquipment: fields.includeEquipment.checked,
         includeBuddies: fields.includeBuddies.checked,
         includeComments: fields.includeComments.checked,
+        includeConditions: fields.includeConditions.checked,
         photoIds: [...photoList.querySelectorAll("input:checked")].map((input) => Number(input.value))
       },
       expiresInDays: expiry === "never" ? null : Number(expiry),
