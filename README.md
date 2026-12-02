@@ -755,6 +755,8 @@ cualquier escritura. La politica se documenta en `docs/OFFLINE_STRATEGY.md`.
 - `docs/OFFLINE_STRATEGY.md`: cache local, privacidad y resolucion de conflictos
 - `docs/FRONTEND_EVOLUTION_ADR.md`: metricas y decision sobre React/Next/Tailwind
 - `docs/PENDIENTES.md`: errores conocidos y mejoras pendientes
+- `docs/TRASPASO.md`: estado de las ramas y PR en curso y próximos pasos
+- `tools/e2e/`: pruebas en el navegador con Playwright (solo contra una instancia de pruebas)
 
 ## Siguiente paso
 Preparar la Semana 24: produccion, portfolio y validacion con buceadores. La POC
