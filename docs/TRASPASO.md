@@ -44,7 +44,8 @@ La única línea de trabajo abierta es `mejora/condiciones-gas` (sección 2).
 ## 2. Condiciones, gas y consumo de aire (`mejora/condiciones-gas`)
 
 Aprobado por el propietario. Fusionada con `main` y verificada el 2 de diciembre
-de 2026; falta que el propietario revise las capturas y apruebe la PR.
+de 2026; capturas y ajustes visuales aprobados. Falta subir la
+rama, abrir la PR y que el propietario apruebe la fusión.
 
 **Hecho:**
 - Migración **013**: hora de entrada, temperaturas del agua y del aire,

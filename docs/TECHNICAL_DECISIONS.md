@@ -1425,6 +1425,9 @@ Decision:
   perfil esquematico y siempre se presenta como estimado (TD-036).
 - En el formulario, una seccion `<details>` plegada que se abre si hay datos o
   errores dentro.
+- Los campos de esa seccion se alinean con `subgrid` (guia `css-layout`): tres
+  columnas en escritorio, dos en movil y una donde no caben. La tarjeta de
+  consumo va centrada (TD-043).
 - `notes-parser.js` propone valores a partir de las notas; solo rellena el
   formulario y el buceador revisa y guarda. Solo propone lo que falta.
 - Al compartir, `includeConditions` es falso por defecto (TD-020).
