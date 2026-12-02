@@ -1405,6 +1405,41 @@ Playwright con teclado, historial, recarga, foco, region de estado, CSP y
 barrido de 320 a 1440 px. Guias de Modern Web Guidance: `html` (`<search>`),
 `dialog`, `platform-controls-dismiss-dialog`, `ime-safe-enter-submit`.
 
+## TD-046 - Condiciones, gas y consumo de aire
+
+Fecha: 2026-12-02
+
+Estado: Aceptada
+
+Contexto:
+Las notas repetian a mano temperatura, visibilidad y presiones (U8, M1). El
+ordenador del propietario no exporta ni registra la profundidad media.
+
+Decision:
+- Once campos opcionales en `dives` (migracion 013), con restricciones en la
+  base: presiones juntas y la final menor que la inicial, oxigeno solo con
+  nitrox (21-40 %) y profundidad media no mayor que la maxima.
+- Consumo en superficie en L/min, calculado en la API
+  (`utils/air-consumption.js`) y nunca guardado: (bar usados x litros) /
+  (minutos x presion media). Sin profundidad media anotada se estima con el
+  perfil esquematico y siempre se presenta como estimado (TD-036).
+- En el formulario, una seccion `<details>` plegada que se abre si hay datos o
+  errores dentro.
+- `notes-parser.js` propone valores a partir de las notas; solo rellena el
+  formulario y el buceador revisa y guarda. Solo propone lo que falta.
+- Al compartir, `includeConditions` es falso por defecto (TD-020).
+
+Consecuencias:
+- JSON y CSV ganan campos al final; no cambia la version del formato.
+- `PUT /dives/{id}` sigue sustituyendo la inmersion completa: un cliente
+  antiguo abierto durante la actualizacion borraria las condiciones al guardar.
+- El calculo trata el gas como ideal y supone una sola botella.
+
+Validacion:
+Pruebas unitarias y de integracion del backend, pruebas de los modulos del
+frontend y `tools/e2e/condiciones-flujo.js` (33 pasos, escritorio y movil, dos
+temas, sin avisos de la CSP).
+
 ## TD-047 - Mapa por sitios, con detalle bajo demanda y siempre privado
 
 Fecha: 2026-11-29

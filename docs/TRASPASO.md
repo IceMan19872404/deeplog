@@ -43,7 +43,8 @@ La única línea de trabajo abierta es `mejora/condiciones-gas` (sección 2).
 
 ## 2. Condiciones, gas y consumo de aire (`mejora/condiciones-gas`)
 
-Aprobado por el propietario. El agente se paró por el límite de uso.
+Aprobado por el propietario. Fusionada con `main` y verificada el 2 de diciembre
+de 2026; falta que el propietario revise las capturas y apruebe la PR.
 
 **Hecho:**
 - Migración **013**: hora de entrada, temperaturas del agua y del aire,
@@ -63,23 +64,10 @@ Aprobado por el propietario. El agente se paró por el límite de uso.
   - `conditions.js`;
   - `notes-parser.js`: propone rellenar los campos a partir de las notas, por
     ejemplo «200 bar… 65 bar», siempre con confirmación.
-- Pruebas: backend 98/98 y frontend 163/163.
-
-**Falta:**
-1. Revisar el commit «WIP», que no está verificado.
-2. Recorrido en el navegador:
-   - crear una inmersión con condiciones (decimales con coma);
-   - ver el consumo en la ficha y en Estadísticas;
-   - editar;
-   - rellenar desde las notas;
-   - PDF y compartir.
-3. Capturas en escritorio y móvil, en los dos temas.
-4. README, TD-046 y `docs/PENDIENTES.md` (M1 y U8 resueltos).
-5. Llevarla al `main` actual (está basada en la rama de #12): fusionar o
-   reorganizar sobre `main`, resolver los conflictos (sobre todo versiones
-   `?v=`, `service-worker.js`, `index.html`, `app.js`, `view-dive-editor.js`
-   y la documentación) y renumerar versiones y caché (ver sección 4).
-   Comprobar después que los cambios del agente siguen intactos.
+- Pruebas: backend 113, frontend 187, `condiciones-flujo.js` 33 pasos en
+  escritorio y móvil con los dos temas, y los cinco recorridos anteriores.
+- Corregido el lector de notas: «aire 25 ºC, agua 19 ºC» perdía la del agua.
+- Versiones `20261202-1` y caché `deeplog-shell-v23`.
 
 ## 3. Lo siguiente, en orden
 
@@ -119,9 +107,8 @@ Aprobado por el propietario. El agente se paró por el límite de uso.
   que lo importan en cadena, lleva una versión nueva. La `CACHE` del service
   worker también sube.
   - Usadas hasta ahora: `20261129-1`/`-2`/`-3`/`-4` y `20261130-1` a `-4`
-    (la siguiente libre es `20261201-1` o posterior);
-    caché `deeplog-shell-v22` en `main` (condiciones usa v21: al llevarla a
-    `main` tendrá que pasar a v23).
+    y `20261202-1`; caché
+    `deeplog-shell-v22` en `main` y v23 en condiciones.
   - Todo archivo nuevo va al precache (`tests/pwa-shell.test.js` lo exige).
 - **Migraciones:** nunca se edita una existente. 012 es la búsqueda y 013 las
   condiciones. **TD:** la siguiente libre es TD-048 (TD-046 está reservada

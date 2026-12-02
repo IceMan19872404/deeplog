@@ -26,6 +26,9 @@ Cada inmersion conserva `sourceId`, datos tecnicos, compañeros, notas, diario
 de aprendizaje, fechas y metadatos de fotografia. `sourceId` solo sirve para relacionar los archivos del
 ZIP y no debe reutilizarse como ID al importar en otra cuenta.
 
+Desde TD-046 incluye tambien las condiciones, el gas y `airConsumption` (valor
+calculado, que no debe importarse como dato).
+
 ## CSV
 
 El CSV utiliza UTF-8 con BOM, coma como separador, CRLF y escape RFC 4180 para
