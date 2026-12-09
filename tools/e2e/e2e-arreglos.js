@@ -42,6 +42,9 @@ const check = (name, ok, extra = "") => { results.push(ok); console.log(`${ok ? 
   await form.locator("[name=durationMinutes]").fill("45");
   await form.locator("[name=maxDepthMeters]").click();
   await page.keyboard.type("9,5");
+  // Equipo and Ubicación are folded sections of the form (U4, TD-049).
+  await form.locator("#equipment-details > summary").click();
+  await form.locator("#location-details > summary").click();
   await form.locator("[name=ballastKg]").click();
   await page.keyboard.type("22,4");
   check("U1 el campo conserva «9,5» tal cual", (await form.locator("[name=maxDepthMeters]").inputValue()) === "9,5");
@@ -102,8 +105,7 @@ const check = (name, ok, extra = "") => { results.push(ok); console.log(`${ok ? 
   await page.waitForSelector("#panel-inmersiones:not([hidden])");
   const editButton = page.locator(`[data-action="edit"][data-dive-id="${dive.id}"]`);
   check("U18b «Editar» lleva el nombre", (await editButton.getAttribute("aria-label")) === `Editar ${name}`);
-  const deleteButton = page.locator(`[data-action="delete"][data-dive-id="${dive.id}"]`);
-  check("U18b «Eliminar» lleva el nombre", (await deleteButton.getAttribute("aria-label")) === `Eliminar ${name}`);
+  check("U6 las tarjetas ya no tienen «Eliminar»", !(await page.locator('.dive-card [data-action="delete"]').count()));
   await editButton.click();
   await page.waitForFunction(() => document.querySelector("#dive-form [name=maxDepthMeters]").value !== "");
   const shown = await page.evaluate(() => ["maxDepthMeters", "ballastKg", "suitThicknessMm", "latitude", "longitude"].map((n) => document.querySelector(`#dive-form [name=${n}]`).value));
@@ -153,9 +155,10 @@ const check = (name, ok, extra = "") => { results.push(ok); console.log(`${ok ? 
     }
   }
 
-  // Delete: the notice confirms it.
-  await page.waitForSelector(`[data-action="delete"][data-dive-id="${dive.id}"]`);
-  await page.click(`[data-action="delete"][data-dive-id="${dive.id}"]`);
+  // Delete, from the dive sheet (U6): the notice confirms it.
+  await page.locator(`.dive-card[data-dive-id="${dive.id}"] .dive-open`).click();
+  await page.locator("#detail-content").waitFor({ state: "visible" });
+  await page.click("#detail-delete");
   await page.click("#confirm-delete-button");
   await page.waitForFunction(() => document.querySelector("#app-notice-text").textContent === "Inmersión eliminada de tu bitácora.");
   check("U5 aviso al borrar", true);

@@ -85,6 +85,7 @@ const ok = (c, m) => console.log(c ? "PASS" : "FAIL", m);
   await page.waitForTimeout(500);
   await page.locator("#panel-inmersiones [data-open-dive-form]").first().click();
   await page.locator("#dive-dialog").waitFor({ state: "visible" });
+  await page.locator("#location-details > summary").click(); // folded since TD-049
   await page.locator("#pick-location-on-map").click();
   await page.locator("#map-picker-dialog").waitFor({ state: "visible" });
   await page.waitForTimeout(800);
