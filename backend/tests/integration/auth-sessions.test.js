@@ -57,6 +57,36 @@ after(async () => {
   await database.pool.end();
 });
 
+test("registering signs the new account in with its own session (U11)", async () => {
+  const newEmail = `sessions-new-${Date.now()}-${process.pid}@example.com`;
+  try {
+    const registration = await request(app).post("/api/v1/auth/register").send({
+      firstName: "Nueva", lastName: "Cuenta", email: newEmail, password
+    });
+    assert.equal(registration.status, 201);
+    assert.equal(registration.headers["cache-control"], "no-store");
+    assert.equal(registration.body.data.user.email, newEmail);
+    assert.equal(registration.body.data.user.password_hash, undefined);
+    const session = credentials(registration);
+    assert.ok(session.accessToken && session.refresh && session.csrf);
+
+    const me = await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${session.accessToken}`);
+    assert.equal(me.status, 200);
+    assert.equal(me.body.data.user.email, newEmail);
+    // The refresh cookie works like one from a login.
+    assert.equal((await send("refresh", session)).status, 200);
+
+    // A repeated email creates neither an account nor a session.
+    const repeated = await request(app).post("/api/v1/auth/register").send({
+      firstName: "Otra", lastName: "Vez", email: newEmail, password
+    });
+    assert.equal(repeated.status, 409);
+    assert.equal(repeated.headers["set-cookie"], undefined);
+  } finally {
+    await database.query("DELETE FROM users WHERE email = $1", [newEmail]);
+  }
+});
+
 test("login sets protected refresh and readable CSRF cookies", async () => {
   const login = await request(app).post("/api/v1/auth/login").send({ email, password });
   assert.equal(login.status, 200);

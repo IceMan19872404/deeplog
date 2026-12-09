@@ -85,12 +85,15 @@ async function create(userId, dive, db = database) {
   return result.rows[0];
 }
 
-// A dive's number in the diver's logbook: 1 is the oldest. Ties on the same
-// day follow the order in which they were logged. It is always counted over
-// every dive of the user, so filters and pagination never renumber anything.
+// A dive's number in the diver's logbook: the oldest is the first after the
+// dives logged before DeepLog (U7, TD-049). Ties on the same day follow the
+// order in which they were logged. It is always counted over every dive of
+// the user, so filters and pagination never renumber anything.
 const numberedDives = `
   (SELECT ${diveColumns},
-          ROW_NUMBER() OVER (ORDER BY dive_date, id)::INTEGER AS dive_number
+          (ROW_NUMBER() OVER (ORDER BY dive_date, id)
+            + COALESCE((SELECT previous_dives FROM user_profiles WHERE user_id = $1), 0)
+          )::INTEGER AS dive_number
      FROM dives
     WHERE user_id = $1) AS d`;
 

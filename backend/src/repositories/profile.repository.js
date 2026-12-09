@@ -3,7 +3,7 @@ const { withTransaction } = database;
 
 async function findByUserId(userId) {
   const result = await database.query(
-    `SELECT user_id, bio, certification_level, diving_since,
+    `SELECT user_id, bio, certification_level, diving_since, previous_dives,
             share_name_by_default, photo_storage_key, photo_mime_type,
             photo_size_bytes, created_at, updated_at
        FROM user_profiles
@@ -16,12 +16,14 @@ async function findByUserId(userId) {
 async function upsert(userId, profile) {
   const result = await database.query(
     `INSERT INTO user_profiles (
-       user_id, bio, certification_level, diving_since, share_name_by_default
-     ) VALUES ($1, $2, $3, $4, $5)
+       user_id, bio, certification_level, diving_since, previous_dives,
+       share_name_by_default
+     ) VALUES ($1, $2, $3, $4, $5, $6)
      ON CONFLICT (user_id) DO UPDATE SET
        bio = EXCLUDED.bio,
        certification_level = EXCLUDED.certification_level,
        diving_since = EXCLUDED.diving_since,
+       previous_dives = EXCLUDED.previous_dives,
        share_name_by_default = EXCLUDED.share_name_by_default,
        updated_at = NOW()
      RETURNING *`,
@@ -30,6 +32,7 @@ async function upsert(userId, profile) {
       profile.bio || null,
       profile.certificationLevel || null,
       profile.divingSince || null,
+      profile.previousDives || null,
       profile.shareNameByDefault
     ]
   );

@@ -107,3 +107,46 @@ test("replacing or deleting the profile photo removes the old file", async () =>
   assert.equal(again.status, 404);
   assert.equal(again.body.error.code, "PROFILE_PHOTO_NOT_FOUND");
 });
+
+test("dives before DeepLog shift every logbook number (U7)", async () => {
+  const auth = (req) => req.set("Authorization", `Bearer ${token}`);
+  const create = (name, date) => auth(request(app).post("/api/v1/dives"))
+    .send({ name, date, durationMinutes: 40, maxDepthMeters: 12 });
+  const older = await create("Primera en DeepLog", "2025-03-01");
+  const newer = await create("Segunda en DeepLog", "2025-04-01");
+  assert.equal(older.status, 201);
+  assert.equal(newer.status, 201);
+  const numbers = async () => (await auth(request(app).get("/api/v1/dives"))).body.data.dives
+    .map((dive) => dive.diveNumber);
+  assert.deepEqual(await numbers(), [2, 1]);
+
+  const saved = await auth(request(app).put("/api/v1/profile"))
+    .send({ shareNameByDefault: false, previousDives: 120 });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.data.profile.previousDives, 120);
+  assert.deepEqual(await numbers(), [122, 121]);
+  const detail = await auth(request(app).get(`/api/v1/dives/${older.body.data.dive.id}`));
+  assert.equal(detail.body.data.dive.diveNumber, 121);
+
+  // Another diver's count never touches these numbers.
+  await request(app).put("/api/v1/profile").set("Authorization", `Bearer ${otherToken}`)
+    .send({ shareNameByDefault: false, previousDives: 7 });
+  assert.deepEqual(await numbers(), [122, 121]);
+
+  // Deleting a dive renumbers the later ones: the number is calculated.
+  assert.equal((await auth(request(app).delete(`/api/v1/dives/${older.body.data.dive.id}`))).status, 204);
+  assert.deepEqual(await numbers(), [121]);
+
+  const cleared = await auth(request(app).put("/api/v1/profile")).send({ shareNameByDefault: false, previousDives: null });
+  assert.equal(cleared.body.data.profile.previousDives, null);
+  assert.deepEqual(await numbers(), [1]);
+});
+
+test("the count of earlier dives must be a whole number from 0 to 99999", async () => {
+  for (const previousDives of [-1, 100000, 2.5, "12"]) {
+    const response = await request(app).put("/api/v1/profile")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ shareNameByDefault: false, previousDives });
+    assert.equal(response.status, 400, String(previousDives));
+  }
+});

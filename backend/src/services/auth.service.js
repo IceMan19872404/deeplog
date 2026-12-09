@@ -99,6 +99,12 @@ async function login(input) {
     throw new AppError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
   }
 
+  return startSession(user);
+}
+
+// Opens a new session family for a user who has just proved who they are:
+// after logging in, or after creating the account (U11).
+async function startSession(user) {
   const session = newSession();
   const familyId = crypto.randomUUID();
   await sessionRepository.create({ ...session.record, familyId, userId: user.id });
@@ -177,6 +183,7 @@ async function resetPassword(input) {
 module.exports = {
   register,
   login,
+  startSession,
   refresh,
   logout,
   logoutAll,
