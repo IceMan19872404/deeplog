@@ -74,6 +74,8 @@ const check = (name, ok, extra = "") => { if (!ok) failed += 1; console.log(`${o
     await shot("ficha");
     await page.click("#detail-edit");
     await page.locator("#dive-dialog").waitFor({ state: "visible" });
+    // The editor loads the dive after opening.
+    await page.waitForFunction(() => document.querySelector("#dive-form [name=name]").value !== "", null, { timeout: 5000 }).catch(() => {});
     check("U9 «Editar» abre el formulario de esa inmersión", (await field("name").inputValue()) === name);
     check("U4 al editar se abren las secciones con datos",
       await page.locator("#equipment-details").evaluate((d) => d.open));
@@ -108,6 +110,7 @@ const check = (name, ok, extra = "") => { if (!ok) failed += 1; console.log(`${o
     check("U6 se borra desde la ficha", !(await page.locator("#dives-list .dive-card", { hasText: name }).count()));
 
     // --- Cuenta nueva: entra directamente (U11)
+    await page.evaluate(() => { location.hash = "#/perfil"; });
     await page.click("#logout-button");
     await page.locator("#auth-view").waitFor({ state: "visible" });
     await page.click("#register-tab");
