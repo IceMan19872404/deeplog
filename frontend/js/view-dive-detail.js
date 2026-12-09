@@ -1,9 +1,11 @@
 // The read-only dive sheet (TD-014): every recorded field, the private gallery
 // with the photos chosen for the PDF (TD-019), and the learning journal
 // (TD-024) saved per dive. Conditions, gas and air consumption (TD-046), with
-// an offer to fill them from the notes in the edit form.
+// an offer to fill them from the notes in the edit form. «Editar», «PDF» and
+// «Compartir» stay in a bar at the bottom and «Eliminar» ends the sheet
+// (U6, U9, TD-049).
 
-import { deleteDiveReflection, getDive, saveDiveReflection } from "./api.js?v=20261202-2";
+import { deleteDiveReflection, getDive, saveDiveReflection } from "./api.js?v=20261209-1";
 import {
   conditionFacts,
   consumptionMethod,
@@ -26,14 +28,14 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261202-1";
+} from "./forms.js?v=20261209-1";
 import {
   PHOTO_LOADING_MARKUP,
   createUrlPool,
   loadPhotoUrls,
   photoCard,
   photoErrorMarkup
-} from "./photos.js?v=20261202-2";
+} from "./photos.js?v=20261209-1";
 import { notesSuggestions, suggestionSummary } from "./notes-parser.js?v=20261202-1";
 import { escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
@@ -43,8 +45,12 @@ function reflectionErrors(form) {
 }
 
 // `onReflectionChanged()` refreshes what depends on the journal (Estadísticas);
-// `onFillFromNotes(diveId)` opens the edit form filled from the notes.
-export function createDiveDetail({ getUser, handleUnauthorized, confirmDeleteReflection, onReflectionChanged, onFillFromNotes }) {
+// `onFillFromNotes(diveId)` opens the edit form filled from the notes;
+// `onEdit(diveId)` the edit form and `onDelete(dive)` the delete confirmation,
+// both once this dialog has closed.
+export function createDiveDetail({
+  getUser, handleUnauthorized, confirmDeleteReflection, onReflectionChanged, onFillFromNotes, onEdit, onDelete
+}) {
   const dialog = document.querySelector("#dive-detail-dialog");
   const heading = document.querySelector("#detail-name");
   const subtitle = document.querySelector("#detail-subtitle");
@@ -247,12 +253,16 @@ export function createDiveDetail({ getUser, handleUnauthorized, confirmDeleteRef
 
   document.querySelector("#close-dive-detail").addEventListener("click", () => dialog.close());
   document.querySelector("#export-dive-pdf").addEventListener("click", exportPdf);
-  document.querySelector("#detail-fill-from-notes").addEventListener("click", () => {
+  // Closes the sheet first, so the dialog that follows has the page to itself.
+  function closeThen(action) {
     if (!dive) return;
-    const diveId = dive.id;
+    const current = dive;
     dialog.close();
-    onFillFromNotes?.(diveId);
-  });
+    action?.(current);
+  }
+  document.querySelector("#detail-fill-from-notes").addEventListener("click", () => closeThen((current) => onFillFromNotes?.(current.id)));
+  document.querySelector("#detail-edit").addEventListener("click", () => closeThen((current) => onEdit?.(current.id)));
+  document.querySelector("#detail-delete").addEventListener("click", () => closeThen(onDelete));
   reflectionForm.addEventListener("submit", handleReflectionSubmit);
   deleteReflectionButton.addEventListener("click", handleReflectionDelete);
   // One `close` listener holds the cleanup, whatever closed the dialog.

@@ -3,14 +3,14 @@
 // switch and the start-up route (?share=, ?resetToken= or the session).
 // Each section of the page lives in its own view-*.js module.
 
-import { clearToken, isSessionRejected, logoutUser, restoreUserSession } from "./api.js?v=20261202-2";
+import { clearToken, isSessionRejected, logoutUser, restoreUserSession } from "./api.js?v=20261209-1";
 import { initializeClientMonitoring } from "./client-monitoring.js?v=20261123-2";
 import {
   closeAllDialogs,
   createConfirmDialog,
   installLightDismissFallback
 } from "./dialogs.js?v=20261126-2";
-import { installFormBehaviour } from "./forms.js?v=20261202-1";
+import { installFormBehaviour } from "./forms.js?v=20261209-1";
 import { createMotionPreference } from "./motion.js?v=20261121-1";
 import { createNotice } from "./notice.js?v=20261130-1";
 import {
@@ -18,20 +18,20 @@ import {
   isOffline,
   readOfflineSnapshot,
   setOffline
-} from "./offline.js?v=20261202-1";
+} from "./offline.js?v=20261209-1";
 import { TABS, createTabs } from "./tabs.js?v=20261130-3";
 import { createTheme } from "./theme.js?v=20261123-2";
-import { createAccountView } from "./view-account.js?v=20261202-2";
-import { createAuthView } from "./view-auth.js?v=20261202-2";
-import { createDiveDetail } from "./view-dive-detail.js?v=20261202-2";
-import { createDiveEditor } from "./view-dive-editor.js?v=20261202-2";
+import { createAccountView } from "./view-account.js?v=20261209-1";
+import { createAuthView } from "./view-auth.js?v=20261209-1";
+import { createDiveDetail } from "./view-dive-detail.js?v=20261209-1";
+import { createDiveEditor } from "./view-dive-editor.js?v=20261209-1";
 import { createHomeView } from "./view-home.js?v=20261126-2";
-import { createLearningView } from "./view-learning.js?v=20261202-2";
-import { createLogbookView } from "./view-logbook.js?v=20261202-2";
-import { createMapView } from "./view-map.js?v=20261202-2";
-import { createProfileView } from "./view-profile.js?v=20261202-2";
-import { createShareView } from "./view-share.js?v=20261202-2";
-import { createStatsView } from "./view-stats.js?v=20261202-2";
+import { createLearningView } from "./view-learning.js?v=20261209-1";
+import { createLogbookView } from "./view-logbook.js?v=20261209-1";
+import { createMapView } from "./view-map.js?v=20261209-1";
+import { createProfileView } from "./view-profile.js?v=20261209-1";
+import { createShareView } from "./view-share.js?v=20261209-1";
+import { createStatsView } from "./view-stats.js?v=20261209-1";
 
 initializeClientMonitoring();
 createTheme();
@@ -72,14 +72,21 @@ function backgroundPriority(tab) {
 // The views. Callbacks into views created later are arrow functions, so
 // they resolve when called, not here.
 const authView = createAuthView({ onSignedIn: showDashboard });
-const profileView = createProfileView({ getUser, handleUnauthorized, confirmDiscard });
+const profileView = createProfileView({
+  getUser,
+  handleUnauthorized,
+  confirmDiscard,
+  onSaved: () => reloadDashboardData()
+});
 createAccountView({ handleUnauthorized, endSession: endSessionWithMessage });
 const detailView = createDiveDetail({
   getUser,
   handleUnauthorized,
   confirmDeleteReflection,
   onReflectionChanged: () => Promise.all([statsView.loadInsights(), learningView.refresh(), logbookView.reflectionChanged()]),
-  onFillFromNotes: (diveId) => diveEditor.openEdit(diveId, { fillFromNotes: true })
+  onFillFromNotes: (diveId) => diveEditor.openEdit(diveId, { fillFromNotes: true }),
+  onEdit: (diveId) => diveEditor.openEdit(diveId),
+  onDelete: (dive) => logbookView.openDeleteDialog(dive.id, dive.name)
 });
 createShareView({ getDive: () => detailView.dive, getProfile: () => profileView.profile, handleUnauthorized });
 const homeView = createHomeView({
@@ -243,7 +250,7 @@ const shareTokenFromUrl = urlParameters.get("share");
 const resetTokenFromUrl = urlParameters.get("resetToken");
 if (shareTokenFromUrl) {
   // Only share recipients need this module; it stays in the offline shell.
-  import("./public-share.js?v=20261202-2")
+  import("./public-share.js?v=20261209-1")
     .then(({ initializePublicShare }) => {
       const loading = initializePublicShare(shareTokenFromUrl); // swaps the views synchronously
       document.documentElement.removeAttribute("data-boot");

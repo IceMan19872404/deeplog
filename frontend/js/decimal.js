@@ -22,7 +22,7 @@
 // read values with `parseDecimal(text).value`; fields are filled with
 // `formatDecimalInput(value)`.
 
-import { fieldReference } from "./validation-messages.js?v=20261202-1";
+import { fieldReference } from "./validation-messages.js?v=20261209-1";
 
 // Hyphen-minus, minus sign (U+2212), figure dash, en and em dash, small and
 // full-width hyphen-minus: phone keyboards and copied text use all of them.

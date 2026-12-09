@@ -26,19 +26,20 @@
     <link rel="stylesheet" href="/styles/06-inicio.css?v=20261129-1">
     <link rel="stylesheet" href="/styles/07-profile.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/08-stats.css?v=20261126-2">
-    <link rel="stylesheet" href="/styles/09-logbook.css?v=20261130-3">
-    <link rel="stylesheet" href="/styles/10-dialogs.css?v=20261202-1">
+    <link rel="stylesheet" href="/styles/09-logbook.css?v=20261209-1">
+    <link rel="stylesheet" href="/styles/10-dialogs.css?v=20261209-1">
     <link rel="stylesheet" href="/styles/11-keyframes.css?v=20261123-2">
-    <link rel="stylesheet" href="/styles/12-responsive.css?v=20261126-2">
+    <link rel="stylesheet" href="/styles/12-responsive.css?v=20261209-1">
     <link rel="stylesheet" href="/styles/13-reduced-motion.css?v=20261123-2">
-    <link rel="stylesheet" href="/styles/14-sharing-and-insights.css?v=20261202-1">
+    <link rel="stylesheet" href="/styles/14-sharing-and-insights.css?v=20261209-1">
     <link rel="stylesheet" href="/styles/15-theme-abismo.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/16-animations.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/17-dive-number.css?v=20261123-2">
     <link rel="stylesheet" href="/styles/18-theme-superficie.css?v=20261126-2">
     <link rel="stylesheet" href="/styles/19-centered-cards.css?v=20261202-1">
     <link rel="stylesheet" href="/styles/20-map.css?v=20261130-4">
-    <script type="module" src="/js/app.js?v=20261202-2"></script>
+    <link rel="stylesheet" href="/styles/21-quick-log.css?v=20261209-1">
+    <script type="module" src="/js/app.js?v=20261209-1"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -837,6 +838,7 @@
             <dl class="profile-facts">
               <div><dt>Certificación</dt><dd id="profile-certification">Sin indicar</dd></div>
               <div><dt>Buceando desde</dt><dd id="profile-since">Sin indicar</dd></div>
+              <div><dt>Antes de DeepLog</dt><dd id="profile-previous-dives">Sin indicar</dd></div>
               <div><dt>Privacidad</dt><dd id="profile-privacy">Nombre oculto por defecto</dd></div>
             </dl>
             <button id="open-profile" class="ghost-button" type="button">Editar perfil</button>
@@ -931,6 +933,11 @@
           </label>
           <label>Buceando desde <span class="optional">(opcional)</span><input name="divingSince" type="text" inputmode="numeric" autocomplete="off" data-decimal data-min="1950" data-max="2026" data-step="1"></label>
         </div>
+        <!-- Shifts every dive number (U7, TD-049). -->
+        <label>Inmersiones antes de DeepLog <span class="optional">(opcional)</span>
+          <input name="previousDives" type="text" inputmode="numeric" autocomplete="off" data-decimal data-min="0" data-max="99999" data-step="1" placeholder="Ej.: 120" aria-describedby="previous-dives-hint">
+          <small id="previous-dives-hint" class="field-example">Tu primera inmersión en DeepLog será la nº 1.</small>
+        </label>
         <fieldset class="privacy-choice">
           <legend>Preferencia al compartir</legend>
           <label><input name="shareNameByDefault" type="checkbox"> Incluir mi nombre por defecto en nuevos enlaces privados</label>
@@ -942,7 +949,7 @@
     </dialog>
 
     <dialog id="dive-dialog" class="app-dialog" aria-labelledby="dive-form-title">
-      <form id="dive-form" class="dive-form" method="post" novalidate>
+      <form id="dive-form" class="dive-form dive-editor" method="post" novalidate>
         <div class="dialog-heading">
           <div>
             <p id="dive-form-eyebrow" class="eyebrow">Nueva experiencia</p>
@@ -961,146 +968,178 @@
 
         <div id="dive-form-message" class="message" role="status" hidden></div>
 
-        <div class="field-grid">
-          <label>
-            Nombre de la inmersión
-            <input
-              name="name"
-              type="text"
-              minlength="2"
-              maxlength="100"
-              placeholder="Ej.: Arrecife del Coral Azul"
-              required
-            >
-          </label>
-          <label>
-            Fecha
-            <input name="date" type="date" required aria-describedby="dive-date-example">
-            <small id="dive-date-example" class="field-example" data-disappearing-example aria-hidden="true">Ej.: 18/10/2026</small>
-          </label>
-        </div>
+        <section id="copy-last-dive" class="copy-last" aria-labelledby="copy-last-title" hidden>
+          <div>
+            <h3 id="copy-last-title">¿Repites centro y equipo?</h3>
+            <p id="copy-last-text" role="status">Copia de tu última inmersión el centro, el equipo, el lastre y los compañeros.</p>
+          </div>
+          <button id="copy-last-button" class="ghost-button" type="button">Empezar desde la última</button>
+          <button id="undo-copy-last" class="text-button" type="button" hidden>Deshacer</button>
+        </section>
 
-        <div class="field-grid">
-          <label>
-            Duración <span class="field-unit">minutos</span>
-            <input
-              name="durationMinutes"
-              type="text"
-              inputmode="numeric"
-              autocomplete="off"
-              data-decimal
-              data-min="1"
-              data-max="300"
-              data-step="1"
-              data-unit="min"
-              placeholder="Ej.: 52"
-              required
-            >
-          </label>
-          <label>
-            Profundidad máxima <span class="field-unit">metros</span>
-            <input
-              name="maxDepthMeters"
-              type="text"
-              inputmode="decimal"
-              autocomplete="off"
-              data-decimal
-              data-min="0.01"
-              data-max="150"
-              data-step="0.01"
-              data-unit="m"
-              placeholder="Ej.: 18,5"
-              required
-            >
-          </label>
-        </div>
+        <fieldset class="essential-section">
+          <legend class="form-group-title">Lo esencial</legend>
 
-        <fieldset class="equipment-section">
-          <legend>Configuración del equipo</legend>
-          <p>Recuerda cómo ajustaste tu equipo para esta inmersión.</p>
           <div class="field-grid">
             <label>
-              Lastre utilizado <span class="field-unit">kilogramos</span>
+              Nombre de la inmersión
               <input
-                name="ballastKg"
+                name="name"
+                type="text"
+                minlength="2"
+                maxlength="100"
+                placeholder="Ej.: Arrecife del Coral Azul"
+                required
+              >
+            </label>
+            <label>
+              Fecha
+              <input name="date" type="date" required aria-describedby="dive-date-example">
+              <small id="dive-date-example" class="field-example" data-disappearing-example aria-hidden="true">Ej.: 18/10/2026</small>
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              Duración <span class="field-unit">minutos</span>
+              <input
+                name="durationMinutes"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                data-decimal
+                data-min="1"
+                data-max="300"
+                data-step="1"
+                data-unit="min"
+                placeholder="Ej.: 52"
+                required
+              >
+            </label>
+            <label>
+              Profundidad máxima <span class="field-unit">metros</span>
+              <input
+                name="maxDepthMeters"
                 type="text"
                 inputmode="decimal"
                 autocomplete="off"
                 data-decimal
-                data-min="0"
-                data-max="20"
+                data-min="0.01"
+                data-max="150"
                 data-step="0.01"
-                data-unit="kg"
-                placeholder="Ej.: 6"
+                data-unit="m"
+                placeholder="Ej.: 18,5"
+                required
               >
             </label>
-            <label>
-              Material utilizado
-              <select name="equipmentOwnership">
-                <option value="">Ej.: material propio</option>
-                <option value="owned">Material propio</option>
-                <option value="rented">Material de alquiler</option>
-              </select>
-            </label>
           </div>
-          <div class="field-grid configuration-grid">
-            <label>
-              Tipo de traje
-              <select name="suitType">
-                <option value="">Ej.: traje húmedo</option>
-                <option value="wetsuit">Húmedo</option>
-                <option value="drysuit">Seco</option>
-                <option value="shorty">Shorty</option>
-                <option value="none">Sin traje</option>
-              </select>
-            </label>
-            <label>
-              Grosor <span class="field-unit">milímetros</span>
-              <input name="suitThicknessMm" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="0" data-max="15" data-step="0.1" data-unit="mm" placeholder="Ej.: 5">
-            </label>
-            <label>
-              Botella
-              <select name="cylinderMaterial">
-                <option value="">Ej.: botella de acero</option>
-                <option value="steel">Acero</option>
-                <option value="aluminum">Aluminio</option>
-              </select>
-            </label>
-            <label>
-              Capacidad <span class="field-unit">litros</span>
-              <input name="cylinderVolumeLiters" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="3" data-max="20" data-step="0.1" data-unit="L" placeholder="Ej.: 12">
-            </label>
-            <label>
-              Tipo de agua
-              <select name="waterType">
-                <option value="">Ej.: agua salada</option>
-                <option value="salt">Salada</option>
-                <option value="fresh">Dulce</option>
-              </select>
-            </label>
-          </div>
-          <section class="configuration-memory" aria-labelledby="configuration-memory-title">
-            <div>
-              <p class="eyebrow">Tu memoria personal</p>
-              <h3 id="configuration-memory-title">Configuraciones anteriores similares</h3>
-              <p>Consulta lo que utilizaste en tus propias inmersiones. No es una recomendación de seguridad.</p>
-            </div>
-            <button id="search-configuration-memory" class="ghost-button" type="button">Buscar en mi historial</button>
-            <div id="configuration-memory-message" class="configuration-memory-message" role="status"></div>
-            <div id="configuration-memory-results" class="configuration-memory-results"></div>
-          </section>
+          <label>
+            Centro de buceo <span class="optional">(opcional)</span>
+            <input
+              name="diveCenter"
+              type="text"
+              maxlength="120"
+              placeholder="Ej.: Costa Brava Diving"
+            >
+          </label>
         </fieldset>
 
-        <!-- Optional and closed by default so the form stays short (TD-046).
-             Opened from code when editing a dive that has any of these values,
-             when a field inside is invalid and when filling from the notes. -->
+        <!-- Each summary ends with what the section holds (data-section-summary),
+             so it can be read without opening it (U4, TD-049). -->
+        <p class="form-group-title">Más detalles <span class="optional">(opcional)</span></p>
+
+        <details id="equipment-details" class="form-section">
+          <summary>Equipo y lastre<span class="form-section-summary" data-section-summary></span></summary>
+          <div class="form-section-body">
+            <fieldset class="equipment-section">
+              <legend class="visually-hidden">Configuración del equipo</legend>
+              <p>Recuerda cómo ajustaste tu equipo para esta inmersión.</p>
+              <div class="field-grid">
+                <label>
+                  Lastre utilizado <span class="field-unit">kilogramos</span>
+                  <input
+                    name="ballastKg"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    data-decimal
+                    data-min="0"
+                    data-max="20"
+                    data-step="0.01"
+                    data-unit="kg"
+                    placeholder="Ej.: 6"
+                  >
+                </label>
+                <label>
+                  Material utilizado
+                  <select name="equipmentOwnership">
+                    <option value="">Ej.: material propio</option>
+                    <option value="owned">Material propio</option>
+                    <option value="rented">Material de alquiler</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-grid configuration-grid">
+                <label>
+                  Tipo de traje
+                  <select name="suitType">
+                    <option value="">Ej.: traje húmedo</option>
+                    <option value="wetsuit">Húmedo</option>
+                    <option value="drysuit">Seco</option>
+                    <option value="shorty">Shorty</option>
+                    <option value="none">Sin traje</option>
+                  </select>
+                </label>
+                <label>
+                  Grosor <span class="field-unit">milímetros</span>
+                  <input name="suitThicknessMm" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="0" data-max="15" data-step="0.1" data-unit="mm" placeholder="Ej.: 5">
+                </label>
+                <label>
+                  Botella
+                  <select name="cylinderMaterial">
+                    <option value="">Ej.: botella de acero</option>
+                    <option value="steel">Acero</option>
+                    <option value="aluminum">Aluminio</option>
+                  </select>
+                </label>
+                <label>
+                  Capacidad <span class="field-unit">litros</span>
+                  <input name="cylinderVolumeLiters" type="text" inputmode="decimal" autocomplete="off" data-decimal data-min="3" data-max="20" data-step="0.1" data-unit="L" placeholder="Ej.: 12">
+                </label>
+                <label>
+                  Tipo de agua
+                  <select name="waterType">
+                    <option value="">Ej.: agua salada</option>
+                    <option value="salt">Salada</option>
+                    <option value="fresh">Dulce</option>
+                  </select>
+                </label>
+              </div>
+              <section class="configuration-memory" aria-labelledby="configuration-memory-title">
+                <div>
+                  <p class="eyebrow">Tu memoria personal</p>
+                  <h3 id="configuration-memory-title">Configuraciones anteriores similares</h3>
+                  <p>Consulta lo que utilizaste en tus propias inmersiones. No es una recomendación de seguridad.</p>
+                </div>
+                <button id="search-configuration-memory" class="ghost-button" type="button">Buscar en mi historial</button>
+                <div id="configuration-memory-message" class="configuration-memory-message" role="status"></div>
+                <div id="configuration-memory-results" class="configuration-memory-results"></div>
+              </section>
+            </fieldset>
+          </div>
+        </details>
+
+        <!-- «Condiciones y gas», like every «Más detalles» section, is closed
+             by default so the form stays short (TD-046, TD-049). Opened from
+             code when editing a dive with values in it, when a field inside is
+             invalid and when filling from the notes. -->
         <!-- The live region stays in the page; only its text and the button change. -->
         <div id="notes-suggestion" class="notes-suggestion">
           <p id="notes-suggestion-text" role="status"></p>
           <button id="apply-notes-suggestion" class="ghost-button" type="button" hidden>Rellenar</button>
         </div>
-        <details id="conditions-section" class="conditions-section">
-          <summary>Condiciones y gas <span class="optional">(opcional)</span></summary>
+        <details id="conditions-section" class="conditions-section form-section">
+          <summary>Condiciones y gas<span class="form-section-summary" data-section-summary></span></summary>
           <div class="conditions-body">
             <p>Lo que anota tu ordenador o tu memoria. Con las presiones, la capacidad de la botella y la duración calculamos tu consumo de aire.</p>
             <div class="field-grid conditions-grid">
@@ -1171,83 +1210,93 @@
           </div>
         </details>
 
-        <fieldset class="companions-section">
-          <legend>Compañeros de inmersión</legend>
-          <p>Añade hasta 10 personas separando sus nombres con comas.</p>
-          <label>
-            Nombres <span class="optional">(opcional)</span>
-            <textarea
-              name="buddiesText"
-              maxlength="819"
-              rows="2"
-              placeholder="Ej.: Ana López, Marcos Ruiz"
-            ></textarea>
-          </label>
-        </fieldset>
+        <details id="companions-details" class="form-section">
+          <summary>Compañeros<span class="form-section-summary" data-section-summary></span></summary>
+          <div class="form-section-body">
+            <fieldset class="companions-section">
+              <legend class="visually-hidden">Compañeros de inmersión</legend>
+              <p>Añade hasta 10 personas separando sus nombres con comas.</p>
+              <label>
+                Nombres <span class="optional">(opcional)</span>
+                <textarea
+                  name="buddiesText"
+                  maxlength="819"
+                  rows="2"
+                  placeholder="Ej.: Ana López, Marcos Ruiz"
+                ></textarea>
+              </label>
+            </fieldset>
+          </div>
+        </details>
 
-        <fieldset class="photos-section">
-          <legend>Recuerdos de la inmersión</legend>
-          <p>
-            Añade hasta 5 fotos en formato JPEG, PNG o WebP. Máximo 8 MB por
-            imagen.
-          </p>
-          <label class="photo-picker">
-            <span>Seleccionar fotografías</span>
-            <input
-              name="photos"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-            >
-          </label>
-          <small class="field-example photo-example" data-disappearing-example>Ej.: una foto del punto de entrada y otra de la fauna observada.</small>
-          <div id="selected-photos" class="photo-grid" hidden></div>
-          <div id="existing-photos" class="photo-grid" hidden></div>
-        </fieldset>
+        <details id="photos-details" class="form-section">
+          <summary>Fotos<span class="form-section-summary" data-section-summary></span></summary>
+          <div class="form-section-body">
+            <fieldset class="photos-section">
+              <legend class="visually-hidden">Recuerdos de la inmersión</legend>
+              <p>
+                Añade hasta 5 fotos en formato JPEG, PNG o WebP. Máximo 8 MB por
+                imagen.
+              </p>
+              <label class="photo-picker">
+                <span>Seleccionar fotografías</span>
+                <input
+                  name="photos"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                >
+              </label>
+              <small class="field-example photo-example" data-disappearing-example>Ej.: una foto del punto de entrada y otra de la fauna observada.</small>
+              <div id="selected-photos" class="photo-grid" hidden></div>
+              <div id="existing-photos" class="photo-grid" hidden></div>
+            </fieldset>
+          </div>
+        </details>
 
-        <label>
-          Centro de buceo <span class="optional">(opcional)</span>
-          <input
-            name="diveCenter"
-            type="text"
-            maxlength="120"
-            placeholder="Ej.: Costa Brava Diving"
-          >
-        </label>
+        <details id="location-details" class="form-section">
+          <summary>Ubicación<span class="form-section-summary" data-section-summary></span></summary>
+          <div class="form-section-body">
+            <fieldset class="location-section">
+              <legend class="visually-hidden">Ubicación de la inmersión <span class="optional">(opcional)</span></legend>
+              <p>Guárdala solo si quieres. La ubicación aproximada se redondea antes de llegar al servidor.</p>
+              <div class="field-grid location-grid">
+                <label>Latitud<input name="latitude" type="text" autocomplete="off" spellcheck="false" data-decimal data-min="-90" data-max="90" data-step="0.00001" placeholder="Ej.: 41,70210" aria-describedby="location-sign-hint"></label>
+                <label>Longitud<input name="longitude" type="text" autocomplete="off" spellcheck="false" data-decimal data-min="-180" data-max="180" data-step="0.00001" placeholder="Ej.: 2,99460" aria-describedby="location-sign-hint"></label>
+                <label>Precisión
+                  <select name="locationPrecision">
+                    <option value="approximate">Ej.: aproximada (~1 km)</option>
+                    <option value="exact">Exacta y privada</option>
+                  </select>
+                </label>
+              </div>
+              <small id="location-sign-hint" class="field-example location-sign-hint">Grados con decimales. Al sur del ecuador y al oeste de Greenwich van en negativo, con un signo menos delante (Ej.: −3,70).</small>
+              <div class="location-actions">
+                <button id="use-current-location" class="ghost-button" type="button">Usar mi ubicación actual</button>
+                <button id="pick-location-on-map" class="ghost-button" type="button">Elegir en el mapa</button>
+                <button id="clear-location" class="text-button" type="button">Quitar ubicación</button>
+              </div>
+              <p id="location-message" class="configuration-memory-message" role="status"></p>
+            </fieldset>
+          </div>
+        </details>
 
-        <fieldset class="location-section">
-          <legend>Ubicación de la inmersión <span class="optional">(opcional)</span></legend>
-          <p>Guárdala solo si quieres. La ubicación aproximada se redondea antes de llegar al servidor.</p>
-          <div class="field-grid location-grid">
-            <label>Latitud<input name="latitude" type="text" autocomplete="off" spellcheck="false" data-decimal data-min="-90" data-max="90" data-step="0.00001" placeholder="Ej.: 41,70210" aria-describedby="location-sign-hint"></label>
-            <label>Longitud<input name="longitude" type="text" autocomplete="off" spellcheck="false" data-decimal data-min="-180" data-max="180" data-step="0.00001" placeholder="Ej.: 2,99460" aria-describedby="location-sign-hint"></label>
-            <label>Precisión
-              <select name="locationPrecision">
-                <option value="approximate">Ej.: aproximada (~1 km)</option>
-                <option value="exact">Exacta y privada</option>
-              </select>
+        <details id="notes-details" class="form-section">
+          <summary>Notas<span class="form-section-summary" data-section-summary></span></summary>
+          <div class="form-section-body">
+            <label>
+              Notas de la inmersión <span class="optional">(opcional)</span>
+              <textarea
+                name="comments"
+                maxlength="5000"
+                rows="4"
+                placeholder="Ej.: Visibilidad de 20 m, agua en calma, banco de barracudas y buena flotabilidad."
+                aria-describedby="dive-comments-hint"
+              ></textarea>
+              <small id="dive-comments-hint" aria-hidden="true">Hasta 5.000 caracteres.</small>
             </label>
           </div>
-          <small id="location-sign-hint" class="field-example location-sign-hint">Grados con decimales. Al sur del ecuador y al oeste de Greenwich van en negativo, con un signo menos delante (Ej.: −3,70).</small>
-          <div class="location-actions">
-            <button id="use-current-location" class="ghost-button" type="button">Usar mi ubicación actual</button>
-            <button id="pick-location-on-map" class="ghost-button" type="button">Elegir en el mapa</button>
-            <button id="clear-location" class="text-button" type="button">Quitar ubicación</button>
-          </div>
-          <p id="location-message" class="configuration-memory-message" role="status"></p>
-        </fieldset>
-
-        <label>
-          Notas de la inmersión <span class="optional">(opcional)</span>
-          <textarea
-            name="comments"
-            maxlength="5000"
-            rows="4"
-            placeholder="Ej.: Visibilidad de 20 m, agua en calma, banco de barracudas y buena flotabilidad."
-            aria-describedby="dive-comments-hint"
-          ></textarea>
-          <small id="dive-comments-hint" aria-hidden="true">Hasta 5.000 caracteres.</small>
-        </label>
+        </details>
 
         <div class="dialog-actions">
           <button class="ghost-button" type="button" data-close-dive-form>
@@ -1349,25 +1398,14 @@
               <div class="reflection-actions"><button id="delete-reflection" class="danger-link" type="button" hidden>Borrar reflexión</button><button class="primary-button" type="submit">Guardar reflexión</button></div>
             </form>
           </section>
-          <section class="detail-export-section">
-            <div>
-              <p class="eyebrow">Historia visual</p>
-              <h3>Convierte esta inmersión en un recuerdo</h3>
-              <p>Prepara una versión A4 y guárdala como PDF desde tu navegador.</p>
-            </div>
-            <button id="export-dive-pdf" class="primary-button" type="button">
-              Preparar PDF
-            </button>
-            <p id="detail-export-message" class="detail-export-message" role="status"></p>
-          </section>
-          <section class="detail-share-section">
-            <div>
-              <p class="eyebrow">Compartir en privado</p>
-              <h3>Envía esta inmersión con un enlace o QR</h3>
-              <p>Elige exactamente qué datos verá la otra persona.</p>
-            </div>
-            <button id="open-share-dialog" class="primary-button" type="button">Compartir inmersión</button>
-          </section>
+          <button id="detail-delete" class="danger-link detail-delete" type="button">Eliminar esta inmersión</button>
+          <p id="detail-export-message" class="detail-export-message" role="status"></p>
+          <!-- Always in view while the sheet scrolls (U6, U9, TD-049). -->
+          <div class="detail-action-bar" role="group" aria-label="Acciones de la inmersión">
+            <button id="detail-edit" class="ghost-button" type="button">Editar</button>
+            <button id="export-dive-pdf" class="ghost-button" type="button" aria-label="Preparar PDF">PDF</button>
+            <button id="open-share-dialog" class="primary-button" type="button">Compartir</button>
+          </div>
         </div>
       </article>
     </dialog>

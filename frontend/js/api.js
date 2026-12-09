@@ -137,8 +137,9 @@ export function deleteAccount(data) {
 
 // Sessions
 
+// Creating the account also starts its session, as a login does (U11).
 export function registerUser(data) {
-  return apiRequest("/api/v1/auth/register", jsonBody("POST", data));
+  return apiRequest("/api/v1/auth/register", { ...jsonBody("POST", data), allowRefresh: false });
 }
 
 export function loginUser(data) {

@@ -1,0 +1,167 @@
+/* Quick logging and the dive sheet's actions (U4, U6, U9; TD-049). */
+
+/* «Lo esencial» first, then the folded «Más detalles». */
+.form-group-title {
+  margin: 0 0 12px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.form-group-title .optional {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.essential-section {
+  min-width: 0;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+.essential-section > label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* What each closed section holds, next to its name. */
+.form-section > summary {
+  flex-wrap: wrap;
+}
+
+.form-section-summary {
+  min-width: 0;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.form-section-body {
+  padding: 0 20px 2px;
+}
+
+/* The groups inside a section keep their names for screen readers but
+   lose their own frame: the section already draws one. */
+.form-section-body > fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.form-section-body > label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* «Empezar desde la última inmersión». */
+.copy-last {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 22px;
+  padding: 14px 18px;
+  border: 1px dashed var(--c-line-23);
+  border-radius: 18px;
+}
+
+.copy-last > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.copy-last h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.copy-last p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.copy-last .ghost-button {
+  width: auto;
+  margin: 0;
+}
+
+/* Action bars that stay at the bottom of a scrolling dialog: «Guardar» in
+   the form and «Editar · PDF · Compartir» in the dive sheet. They reach the
+   dialog's edges through --dialog-pad. */
+.dive-editor .dialog-actions,
+.detail-action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 24px calc(-1 * var(--dialog-pad)) calc(-1 * var(--dialog-pad));
+  padding: 14px var(--dialog-pad) calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--dialog-bar-background);
+}
+
+.dive-editor .dialog-actions .primary-button,
+.dive-editor .dialog-actions .ghost-button,
+.detail-action-bar .ghost-button,
+.detail-action-bar .primary-button {
+  white-space: nowrap;
+}
+
+.detail-action-bar {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.detail-action-bar .ghost-button,
+.detail-action-bar .primary-button {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.detail-delete {
+  display: block;
+  margin: 28px auto 0;
+}
+
+@media (max-width: 620px) {
+  .dive-editor .dialog-actions {
+    flex-direction: row;
+  }
+
+  .dive-editor .dialog-actions .ghost-button {
+    flex: 0 1 auto;
+    width: auto;
+    padding-inline: 18px;
+  }
+
+  .dive-editor .dialog-actions .primary-button {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .detail-action-bar .ghost-button,
+  .detail-action-bar .primary-button {
+    flex: 1 1 0;
+    padding-inline: 8px;
+  }
+}

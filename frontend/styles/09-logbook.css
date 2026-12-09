@@ -41,7 +41,7 @@
 }
 
 /* The title button opens the detail; its ::after stretches the hit area over
-   the whole card, and Editar/Eliminar (.dive-actions, z-index 1) stay on
+   the whole card, and Editar (.dive-actions, z-index 1) stays on
    top. Focus and hover are drawn on the card itself. */
 .dive-open {
   all: unset;
