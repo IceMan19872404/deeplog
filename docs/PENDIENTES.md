@@ -124,8 +124,8 @@ Rama `arreglo/usabilidad-rapida`, a partir del análisis de usabilidad del
   `inputmode="decimal"` y `"numeric"` (coma o punto según el idioma).
 - **M7. Pendientes del análisis de usabilidad** que no entraron en los
   arreglos rápidos: «Crear cuenta» y «He olvidado mi contraseña» ya superan
-  4,5:1 por los tokens, pero quedan U4,
-  U6, U7, U9, U11, U13–U17, U18, U19–U30 del informe.
+  4,5:1 por los tokens, pero quedan U13–U17, U18 y U19–U30 del informe.
+  U4, U6, U7, U9 y U11 están en la rama `mejora/registro-ficha` (TD-049).
 - **M6.** Usar el ayudante `withTransaction` también en
   `backend/scripts/seed-demo-dives.js`.
 

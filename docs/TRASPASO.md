@@ -17,8 +17,11 @@ Fusionado el 2 de diciembre de 2026, con la aprobación del propietario:
 | #13 | Búsqueda y filtros de la bitácora (TD-045, migración 012) |
 | #15 | Mapa privado por sitios (TD-047), con su herramienta de datos `tools/map-data` |
 
-Después se fusionó la #16 (condiciones y gas, sección 2). La línea abierta es
-`arreglo/sesion-conexion` (E1 y E19, TD-048).
+Después se fusionaron la #16 (condiciones y gas, sección 2) y la #17 (sesión,
+E1 y E19, TD-048). La línea abierta es `mejora/registro-ficha`: registro
+rápido en dos niveles, ficha con barra de acciones, inmersiones previas en la
+numeración y entrada directa tras crear la cuenta (U4, U6, U7, U9 y U11,
+TD-049, migración 014).
 
 - La CI (`.github/workflows/ci.yml`) solo corre en PR contra `main`. Para otra
   rama, lánzala a mano:
@@ -107,11 +110,11 @@ de 2026; y fusionada en `main` con la PR #16.
   que lo importan en cadena, lleva una versión nueva. La `CACHE` del service
   worker también sube.
   - Usadas hasta ahora: `20261129-1`/`-2`/`-3`/`-4` y `20261130-1` a `-4`
-    `20261202-1` y `-2`; caché
-    `deeplog-shell-v23` en `main` y v24 en la rama de sesión.
+    `20261202-1` y `-2`, y `20261209-1`; caché `deeplog-shell-v24` en
+    `main` y v25 en `mejora/registro-ficha`.
   - Todo archivo nuevo va al precache (`tests/pwa-shell.test.js` lo exige).
-- **Migraciones:** nunca se edita una existente. 012 es la búsqueda y 013 las
-  condiciones. **TD:** la siguiente libre es TD-049.
+- **Migraciones:** nunca se edita una existente. 012 es la búsqueda, 013 las
+  condiciones y 014 las inmersiones previas. **TD:** la siguiente libre es TD-050.
 - **Comprobaciones:**
   - `npm run check && npm test` en el frontend; `npm run check` revisa ya
     todos los módulos (antes solo el primero; arreglado en #13);
@@ -143,7 +146,7 @@ de 2026; y fusionada en `main` con la PR #16.
 
 ## 6. Documentos de referencia
 
-- `README.md`, `docs/TECHNICAL_DECISIONS.md` (TD-001 a TD-048) y
+- `README.md`, `docs/TECHNICAL_DECISIONS.md` (TD-001 a TD-049) y
   `docs/PENDIENTES.md`.
 - `tools/e2e/README.md`: pruebas en el navegador.
 - «DeepLog: análisis de usabilidad y producto», en la cuenta del propietario:

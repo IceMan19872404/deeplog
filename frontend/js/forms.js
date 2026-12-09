@@ -2,11 +2,11 @@
 // field errors linked through aria-describedby, validation on submit and when
 // leaving a field, server errors mapped to fields, and the password eye.
 
-import { isDecimalField, syncDecimalValidity } from "./decimal.js?v=20261202-1";
+import { isDecimalField, syncDecimalValidity } from "./decimal.js?v=20261209-1";
 import {
   apiValidationMessage,
   nativeValidationMessage
-} from "./validation-messages.js?v=20261202-1";
+} from "./validation-messages.js?v=20261209-1";
 
 export function setMessage(element, message, type = "error") {
   element.textContent = message;

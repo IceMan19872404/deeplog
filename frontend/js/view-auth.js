@@ -7,7 +7,7 @@ import {
   requestPasswordReset,
   resetPassword,
   setToken
-} from "./api.js?v=20261202-2";
+} from "./api.js?v=20261209-1";
 import {
   clearFormErrors,
   formDataToObject,
@@ -17,7 +17,7 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261202-1";
+} from "./forms.js?v=20261209-1";
 
 function passwordConfirmationErrors(form) {
   const password = form.elements.password;
@@ -105,12 +105,11 @@ export function createAuthView({ onSignedIn }) {
 
     setFormBusy(registerForm, true);
     try {
-      const data = formDataToObject(registerForm);
-      await registerUser(data);
+      // The new account is already signed in (U11).
+      const response = await registerUser(formDataToObject(registerForm));
+      setToken(response.data.accessToken);
       registerForm.reset();
-      switchMode("login");
-      loginForm.elements.email.value = data.email;
-      showMessage("Cuenta creada. Ya puedes iniciar sesión.", "success");
+      onSignedIn(response.data.user);
     } catch (error) {
       if (error.code === "RATE_LIMIT_EXCEEDED") {
         showMessage("Se han creado demasiadas cuentas desde esta conexión. Inténtalo más tarde.");

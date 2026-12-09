@@ -4,12 +4,12 @@
 // offline copy. Saves and deletions are confirmed through the app-wide notice
 // (notice.js), which is seen from any tab.
 
-import { deleteDive, getDiveFilterOptions, getDives, searchDives } from "./api.js?v=20261202-2";
+import { deleteDive, getDiveFilterOptions, getDives, searchDives } from "./api.js?v=20261209-1";
 import { guardDialogClose } from "./dialogs.js?v=20261126-2";
 import { conditionChips } from "./conditions.js?v=20261202-1";
 import { ownershipLabel } from "./dive-labels.js?v=20261126-2";
 import { formatNumber } from "./format.js?v=20261126-2";
-import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261202-1";
+import { clearFormErrors, setMessage, validateForm } from "./forms.js?v=20261209-1";
 import {
   DEFAULT_SORT,
   apiQuery,
@@ -26,7 +26,7 @@ import {
   readOfflineSnapshot,
   setOffline,
   updateOfflineSnapshot
-} from "./offline.js?v=20261202-1";
+} from "./offline.js?v=20261209-1";
 import { countLabel, escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
 const PAGE_SIZE = 12;
@@ -91,16 +91,6 @@ function diveCard(dive, index) {
               aria-label="Editar ${escapeHtml(dive.name)}"
             >
               Editar
-            </button>
-            <button
-              class="card-action card-action-danger"
-              type="button"
-              data-action="delete"
-              data-dive-id="${escapeHtml(dive.id)}"
-              data-dive-name="${escapeHtml(dive.name)}"
-              aria-label="Eliminar ${escapeHtml(dive.name)}"
-            >
-              Eliminar
             </button>
           </div>
           <span class="card-open-hint" aria-hidden="true">Ver detalle →</span>
@@ -467,6 +457,7 @@ export function createLogbookView({ getUser, handleUnauthorized, home, notice, o
     notice.show(isEditing ? "Inmersión actualizada correctamente." : "Inmersión añadida a tu bitácora.");
   }
 
+  // Deleting is done from the dive sheet, not from each card (U6, TD-049).
   function openDeleteDialog(id, name) {
     deletingDive = { id, name };
     deletion.name.textContent = name;
@@ -511,7 +502,6 @@ export function createLogbookView({ getUser, handleUnauthorized, home, notice, o
       return;
     }
     if (button.dataset.action === "edit") openEditDiveForm(button.dataset.diveId);
-    if (button.dataset.action === "delete") openDeleteDialog(button.dataset.diveId, button.dataset.diveName);
   }
 
   list.addEventListener("click", handleListClick);
@@ -577,5 +567,5 @@ export function createLogbookView({ getUser, handleUnauthorized, home, notice, o
     return filters.reflection ? load() : undefined;
   }
 
-  return { load, resetPage, restoreFocus, afterSave, showMessage, reflectionChanged };
+  return { load, resetPage, restoreFocus, afterSave, showMessage, reflectionChanged, openDeleteDialog };
 }

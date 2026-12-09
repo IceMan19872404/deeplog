@@ -40,3 +40,35 @@ test("the centring variant is one attribute on <html> with styles for both value
   const css = await readFile(new URL("../styles/19-centered-cards.css", import.meta.url), "utf8");
   assert.match(css, /:root\[data-centrado="completo"\]/);
 });
+
+// From an element's opening tag to its closing </tag>, for markup without
+// nested tags of the same name.
+const block = (selector, tag) => {
+  const start = html.indexOf(selector);
+  return html.slice(start, html.indexOf(`</${tag}>`, start));
+};
+
+test("the dive form puts the essentials first and folds the rest (U4)", () => {
+  const form = html.match(/<form id="dive-form"[\s\S]*?<\/form>/)[0];
+  const essentials = block('class="essential-section"', "fieldset");
+  for (const name of ["name", "date", "durationMinutes", "maxDepthMeters", "diveCenter"]) {
+    assert.match(essentials, new RegExp(`name="${name}"`), name);
+  }
+  const sections = [...form.matchAll(/<details id="([\w-]+)" class="[^"]*\bform-section\b[^"]*">\s*<summary>[^<]+<span class="form-section-summary" data-section-summary><\/span><\/summary>/g)]
+    .map((match) => match[1]);
+  assert.deepEqual(sections, [
+    "equipment-details", "conditions-section", "companions-details", "photos-details", "location-details", "notes-details"
+  ]);
+  // «Guardar» is the form's last block, so the sticky bar ends it.
+  assert.match(form, /<div class="dialog-actions">[\s\S]*id="save-dive-button"[\s\S]*<\/div>\s*<\/form>$/);
+  assert.match(tagOf('id="copy-last-text"'), /role="status"/);
+});
+
+test("the dive sheet keeps its actions in a bar and ends with Eliminar (U6, U9)", () => {
+  const sheet = block('id="detail-content"', "article");
+  const bar = block('class="detail-action-bar"', "div");
+  assert.deepEqual([...bar.matchAll(/<button id="([\w-]+)"/g)].map((match) => match[1]),
+    ["detail-edit", "export-dive-pdf", "open-share-dialog"]);
+  assert.ok(sheet.indexOf('id="detail-delete"') > sheet.indexOf('id="reflection-form"'));
+  assert.ok(sheet.indexOf('id="detail-delete"') < sheet.indexOf('class="detail-action-bar"'));
+});

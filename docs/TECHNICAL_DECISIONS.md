@@ -1556,3 +1556,42 @@ Consecuencias:
 Validacion:
 Pruebas de integracion del margen, de su limite, del cierre de sesion y de las
 cookies; pruebas de `api.js`; `sesion-flujo.js` 24/24 (antes fallaban 12).
+
+## TD-049 - Registro rapido en dos niveles y ficha con barra de acciones
+
+Contexto:
+Registrar una inmersion obligaba a recorrer un formulario largo, con todo
+desplegado y el boton de guardar al final (U4). En la ficha, editar, exportar y
+compartir estaban repartidos por la pagina (U9), y «Eliminar» aparecia en cada
+tarjeta de la bitacora, al lado de «Editar» (U6). La numeracion empezaba en 1
+aunque el buceador llegara con inmersiones anteriores (U7), y tras crear la
+cuenta habia que iniciar sesion otra vez (U11).
+
+Decision:
+- El formulario tiene dos niveles: «Lo esencial» (nombre, fecha, duracion,
+  profundidad y centro) y «Mas detalles», con secciones `<details>` plegadas
+  (equipo, condiciones, compañeros, fotos, ubicacion y notas). Cada resumen
+  dice lo que contiene o lo que espera. Al editar se abren las que tienen datos.
+- Una inmersion nueva empieza con la fecha de hoy. «Empezar desde la ultima»
+  copia de la inmersion mas reciente el centro, el equipo, el lastre, el tipo de
+  agua y los compañeros; nunca la fecha, los tiempos, las profundidades, las
+  presiones, las notas, la ubicacion ni las fotos. Se puede deshacer.
+- «Guardar» y «Cancelar» van en una barra fija al pie del dialogo. La ficha usa
+  la misma barra con Editar, PDF y Compartir. «Eliminar esta inmersion» queda al
+  final de la ficha y desaparece de las tarjetas.
+- La numeracion es calculada: `inmersiones previas + orden por fecha`. El
+  perfil guarda `previous_dives` (migracion 014, de 0 a 99999). Borrar una
+  inmersion renumera las siguientes; no hay numeros guardados que mantener.
+- `POST /auth/register` responde como un inicio de sesion (token, usuario y
+  cookies de refresh) y la app entra directamente.
+
+Consecuencias:
+- El numero de una inmersion puede cambiar si se borra otra anterior o se
+  cambia el numero de inmersiones previas; es lo que el propietario eligio.
+- El contrato del registro cambia: responde `LoginEnvelope` con 201.
+
+Validacion:
+Pruebas de integracion del registro con sesion y de la numeracion; pruebas de
+`dive-form-sections.js` y de la estructura de la pagina; recorrido manual en
+movil y escritorio, ambos temas, contra la instancia de pruebas;
+`tools/e2e/registro-rapido.js`.

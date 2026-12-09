@@ -7,10 +7,10 @@ const {
   readSessionCredentials
 } = require("../utils/auth-cookies");
 
-function sessionResponse(res, result) {
+function sessionResponse(res, result, status = 200) {
   setSessionCookies(res, result);
   res.set("Cache-Control", "no-store");
-  return res.status(200).json({
+  return res.status(status).json({
     data: {
       user: toUserResponse(result.user),
       accessToken: result.accessToken,
@@ -22,13 +22,9 @@ function sessionResponse(res, result) {
 
 async function register(req, res, next) {
   try {
+    // The new account starts signed in, as after a login (U11).
     const user = await authService.register(req.body);
-
-    return res.status(201).json({
-      data: {
-        user: toUserResponse(user)
-      }
-    });
+    return sessionResponse(res, await authService.startSession(user), 201);
   } catch (error) {
     return next(error);
   }

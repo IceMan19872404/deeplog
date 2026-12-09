@@ -37,6 +37,7 @@ const fieldLabels = {
   bio: ["descripción del perfil", "la"],
   certificationLevel: ["nivel o certificación", "el"],
   divingSince: ["año de inicio", "el"],
+  previousDives: ["número de inmersiones anteriores", "el"],
   photos: ["fotografías", "las"],
   wentWell: ["apartado «qué salió bien»", "el"],
   improveNext: ["apartado «qué quieres mejorar»", "el"],

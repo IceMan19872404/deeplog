@@ -2,21 +2,26 @@
 // previews and saved ones that can be removed), the ballast memory for the
 // chosen configuration (TD-021), the current location, the disappearing
 // examples under each field and the folded «Condiciones y gas» section with
-// its offer to fill it from the notes (TD-046).
+// its offer to fill it from the notes (TD-046). The form has two levels: the
+// essentials first and the rest in folded sections that summarise what they
+// hold, with «Guardar» always in view and «Empezar desde la última» to copy
+// what repeats from the most recent dive (U4, TD-049).
 
 import {
   createDive,
   deleteDivePhoto,
   getConfigurationMemory,
   getDive,
+  getDives,
   updateDive,
   uploadDivePhotos
-} from "./api.js?v=20261202-2";
+} from "./api.js?v=20261209-1";
 import { createUnsavedChanges, guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
-import { formatDecimalInput, syncDecimalValidity } from "./decimal.js?v=20261202-1";
-import { localIsoDate, populateDiveForm } from "./dive-form.js?v=20261202-1";
-import { CONDITION_FIELDS, hasConditions } from "./conditions.js?v=20261202-1";
-import { buddiesError, conditionsErrors, divePayload, photosError } from "./dive-form-data.js?v=20261202-1";
+import { formatDecimalInput, syncDecimalValidity } from "./decimal.js?v=20261209-1";
+import { localIsoDate, populateDiveForm } from "./dive-form.js?v=20261209-1";
+import { CONDITION_FIELDS } from "./conditions.js?v=20261202-1";
+import { buddiesError, conditionsErrors, divePayload, photosError } from "./dive-form-data.js?v=20261209-1";
+import { COPIED_FIELDS, copiedValues, sectionSummaries } from "./dive-form-sections.js?v=20261209-1";
 import { notesSuggestions, suggestionSummary } from "./notes-parser.js?v=20261202-1";
 import { formatNumber } from "./format.js?v=20261126-2";
 import {
@@ -27,14 +32,14 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261202-1";
+} from "./forms.js?v=20261209-1";
 import {
   PHOTO_LOADING_MARKUP,
   createUrlPool,
   loadPhotoUrls,
   photoCard,
   photoErrorMarkup
-} from "./photos.js?v=20261202-2";
+} from "./photos.js?v=20261209-1";
 import { countLabel, escapeHtml, formatDate } from "./text.js?v=20261126-2";
 
 const MEMORY_FIELDS = ["waterType", "suitType", "suitThicknessMm", "cylinderMaterial", "cylinderVolumeLiters"];
@@ -68,11 +73,22 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     suggestionText: document.querySelector("#notes-suggestion-text"),
     apply: document.querySelector("#apply-notes-suggestion")
   };
+  const sections = [...form.querySelectorAll(".form-section")];
+  const copyLast = {
+    section: document.querySelector("#copy-last-dive"),
+    title: document.querySelector("#copy-last-title"),
+    text: document.querySelector("#copy-last-text"),
+    button: document.querySelector("#copy-last-button"),
+    undo: document.querySelector("#undo-copy-last")
+  };
   const changes = createUnsavedChanges(form);
   const urls = { selected: createUrlPool(), existing: createUrlPool() };
   let editingDiveId = null;
   let savedPhotos = [];
   let pendingSuggestions = {};
+  let lastDive = null;
+  let valuesBeforeCopy = null;
+  let lastDiveRequest = 0;
 
   function formErrors() {
     const errors = [];
@@ -95,6 +111,79 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     });
   }
 
+  function summaries() {
+    const photoCount = form.elements.photos.files.length + savedPhotos.length;
+    return sectionSummaries(Object.fromEntries(new FormData(form)), { photoCount });
+  }
+
+  function updateSectionSummaries() {
+    const current = summaries();
+    sections.forEach((section) => {
+      const summary = section.querySelector("[data-section-summary]");
+      if (summary && current[section.id]) summary.textContent = current[section.id].text;
+    });
+  }
+
+  // Editing opens the sections that hold something, so the dive can be read
+  // and corrected without hunting for it.
+  function openFilledSections() {
+    const current = summaries();
+    sections.forEach((section) => { section.open = Boolean(current[section.id]?.filled); });
+  }
+
+  function setFieldValue(name, value) {
+    const input = form.elements[name];
+    input.value = value;
+    if (input.dataset.decimal !== undefined) syncDecimalValidity(input);
+    clearFieldError(input);
+  }
+
+  // Offered only for a new dive, once the most recent one is known.
+  async function loadLastDive() {
+    const request = ++lastDiveRequest;
+    try {
+      const response = await getDives(1, 1);
+      const dive = response.data.dives[0];
+      if (request !== lastDiveRequest || editingDiveId || !dialog.open || !dive) return;
+      lastDive = dive;
+      copyLast.text.textContent = `Copia de «${dive.name}» el centro, el equipo, el lastre y los compañeros.`;
+      copyLast.section.hidden = false;
+    } catch (error) {
+      handleUnauthorized(error); // Without it the form simply starts empty.
+    }
+  }
+
+  function copyFromLastDive() {
+    if (!lastDive) return;
+    valuesBeforeCopy = Object.fromEntries(COPIED_FIELDS.map((field) => [field, form.elements[field].value]));
+    Object.entries(copiedValues(lastDive)).forEach(([field, value]) => setFieldValue(field, value));
+    copyLast.title.textContent = `Copiado de «${lastDive.name}»`;
+    copyLast.text.textContent = "Centro, equipo, lastre y compañeros. Revisa y cambia lo que quieras.";
+    copyLast.button.hidden = true;
+    copyLast.undo.hidden = false;
+    copyLast.undo.focus();
+    syncDisappearingExamples();
+    updateSectionSummaries();
+  }
+
+  function undoCopy() {
+    if (!valuesBeforeCopy) return;
+    Object.entries(valuesBeforeCopy).forEach(([field, value]) => setFieldValue(field, value));
+    valuesBeforeCopy = null;
+    resetCopyLast();
+    copyLast.section.hidden = !lastDive;
+    if (lastDive) copyLast.text.textContent = `Copia de «${lastDive.name}» el centro, el equipo, el lastre y los compañeros.`;
+    copyLast.button.focus();
+    syncDisappearingExamples();
+    updateSectionSummaries();
+  }
+
+  function resetCopyLast() {
+    copyLast.title.textContent = "¿Repites centro y equipo?";
+    copyLast.button.hidden = false;
+    copyLast.undo.hidden = true;
+  }
+
   function renderSelectedPhotos() {
     urls.selected.revokeAll();
     const files = [...form.elements.photos.files];
@@ -109,6 +198,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     savedPhotos = photos;
     existingPhotos.hidden = photos.length === 0;
     existingPhotos.innerHTML = photos.length ? PHOTO_LOADING_MARKUP : "";
+    updateSectionSummaries();
     if (photos.length === 0) return;
 
     const loaded = await loadPhotoUrls(photos, urls.existing);
@@ -194,6 +284,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
       syncDecimalValidity(input);
       clearFieldError(input);
     });
+    updateSectionSummaries();
   }
 
   // The map and its data load only when the diver asks for them (TD-047).
@@ -203,7 +294,10 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
       openMapPicker({
         form,
         dives: getMapDives(),
-        onPicked: () => { place.message.textContent = "Ubicación elegida en el mapa. Revisa la precisión antes de guardar."; }
+        onPicked: () => {
+          place.message.textContent = "Ubicación elegida en el mapa. Revisa la precisión antes de guardar.";
+          updateSectionSummaries();
+        }
       });
     } catch (_error) {
       place.message.textContent = "No se pudo abrir el mapa. Puedes escribir la ubicación.";
@@ -214,6 +308,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     setCoordinates("", "");
     form.elements.locationPrecision.value = "approximate";
     place.message.textContent = "La ubicación no se guardará.";
+    updateSectionSummaries();
   }
 
   // The oxygen percentage only exists for nitrox. A disabled field is left
@@ -256,6 +351,7 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     conditions.apply.hidden = true;
     conditions.suggestionText.textContent = "Datos copiados de tus notas. Revísalos y guarda los cambios.";
     syncDisappearingExamples();
+    updateSectionSummaries();
     form.elements[fields[0]].focus();
   }
 
@@ -266,6 +362,9 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
 
   function reset() {
     editingDiveId = null;
+    lastDiveRequest += 1;
+    lastDive = null;
+    valuesBeforeCopy = null;
     form.reset();
     form.elements.date.max = localIsoDate();
     title.textContent = "Registrar inmersión";
@@ -281,7 +380,9 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     memory.message.textContent = "";
     memory.results.replaceChildren();
     place.message.textContent = "";
-    conditions.section.open = false;
+    sections.forEach((section) => { section.open = false; });
+    copyLast.section.hidden = true;
+    resetCopyLast();
     syncGasFields();
     pendingSuggestions = {};
     conditions.suggestion.removeAttribute("data-active");
@@ -289,13 +390,19 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
     conditions.apply.hidden = true;
     setMessage(message, "");
     syncDisappearingExamples();
+    updateSectionSummaries();
     changes.markClean();
   }
 
+  // A new dive starts today: most dives are logged the same day.
   function openCreate() {
     reset();
+    form.elements.date.value = form.elements.date.max;
+    syncDisappearingExamples();
+    changes.markClean();
     dialog.showModal();
     form.elements.name.focus();
+    loadLastDive();
   }
 
   // `fillFromNotes` comes from the dive sheet's «Revisar y rellenar».
@@ -314,9 +421,9 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
       const dive = response.data.dive;
       populateDiveForm(form, dive);
       syncGasFields();
-      conditions.section.open = hasConditions(dive);
       updateNotesSuggestion();
       await renderSavedPhotos(dive.photos, dive.id);
+      openFilledSections();
       changes.markClean();
       syncDisappearingExamples();
       if (fillFromNotes && Object.keys(pendingSuggestions).length) applyNotesSuggestion();
@@ -402,6 +509,10 @@ export function createDiveEditor({ handleUnauthorized, confirmDiscard, onCreated
   });
   form.addEventListener("input", syncDisappearingExamples);
   form.addEventListener("change", syncDisappearingExamples);
+  form.addEventListener("input", updateSectionSummaries);
+  form.addEventListener("change", updateSectionSummaries);
+  copyLast.button.addEventListener("click", copyFromLastDive);
+  copyLast.undo.addEventListener("click", undoCopy);
   memory.button.addEventListener("click", searchConfigurationMemory);
   form.elements.gasType.addEventListener("change", syncGasFields);
   form.elements.comments.addEventListener("change", updateNotesSuggestion);

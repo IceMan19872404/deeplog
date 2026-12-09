@@ -127,9 +127,10 @@ const spec = {
     },
     "/auth/register": {
       post: {
-        tags: ["Authentication"], operationId: "registerUser", summary: "Create an account",
+        tags: ["Authentication"], operationId: "registerUser", summary: "Create an account and start its session",
+        description: "Sets the same session cookies as a login, so the new account is already signed in.",
         requestBody: body(ref("RegisterInput")),
-        responses: { "201": json("Account created", ref("UserEnvelope")), ...validationError, "409": { $ref: "#/components/responses/Conflict" } }
+        responses: { "201": json("Account created and signed in", ref("LoginEnvelope")), ...validationError, "409": { $ref: "#/components/responses/Conflict" } }
       }
     },
     "/auth/login": {
@@ -318,7 +319,7 @@ const spec = {
       UserEnvelope: { type: "object", required: ["data"], properties: { data: { type: "object", required: ["user"], properties: { user: ref("User") } } } },
       LoginEnvelope: { type: "object", required: ["data"], properties: { data: { type: "object", required: ["user", "accessToken", "tokenType", "expiresIn"], properties: { user: ref("User"), accessToken: { type: "string" }, tokenType: { const: "Bearer" }, expiresIn: { type: "string", example: "15m" } } } } },
       MessageEnvelope: { type: "object", required: ["data"], properties: { data: { type: "object", required: ["message"], properties: { message: { type: "string" }, resetToken: { type: "string", description: "Development only" } } } } },
-      ProfileInput: { type: "object", additionalProperties: false, required: ["shareNameByDefault"], properties: { bio: { type: ["string", "null"], maxLength: 500 }, certificationLevel: { type: ["string", "null"], enum: ["beginner", "open_water", "advanced", "rescue", "divemaster", "instructor", null] }, divingSince: { type: ["integer", "null"], minimum: 1950 }, shareNameByDefault: { type: "boolean" } } },
+      ProfileInput: { type: "object", additionalProperties: false, required: ["shareNameByDefault"], properties: { bio: { type: ["string", "null"], maxLength: 500 }, certificationLevel: { type: ["string", "null"], enum: ["beginner", "open_water", "advanced", "rescue", "divemaster", "instructor", null] }, divingSince: { type: ["integer", "null"], minimum: 1950 }, previousDives: { type: ["integer", "null"], minimum: 0, maximum: 99999 }, shareNameByDefault: { type: "boolean" } } },
       Profile: { allOf: [ref("ProfileInput"), { type: "object", required: ["photoUrl"], properties: { photoUrl: { type: ["string", "null"] }, updatedAt: { type: ["string", "null"], format: "date-time" } } }] },
       ProfileEnvelope: { type: "object", required: ["data"], properties: { data: { type: "object", required: ["profile"], properties: { profile: ref("Profile") } } } },
       DiveInput: { type: "object", additionalProperties: false, required: ["name", "date", "durationMinutes", "maxDepthMeters"], properties: { name: { type: "string", minLength: 2, maxLength: 100 }, date: { type: "string", format: "date", description: "Cannot be in the future" }, durationMinutes: { type: "integer", minimum: 1, maximum: 300 }, maxDepthMeters: { type: "number", exclusiveMinimum: 0, maximum: 150, multipleOf: 0.01 }, ballastKg: { type: "number", minimum: 0, maximum: 20, multipleOf: 0.01 }, equipmentOwnership: { type: "string", enum: ["owned", "rented"] }, suitType: { type: "string", enum: ["wetsuit", "drysuit", "shorty", "none"] }, suitThicknessMm: { type: "number", minimum: 0, maximum: 15, multipleOf: 0.1 }, cylinderMaterial: { type: "string", enum: ["steel", "aluminum"] }, cylinderVolumeLiters: { type: "number", minimum: 3, maximum: 20, multipleOf: 0.1 }, waterType: { type: "string", enum: ["salt", "fresh"] }, buddies: { type: "array", maxItems: 10, default: [], items: { type: "string", minLength: 2, maxLength: 80 } }, diveCenter: { type: "string", maxLength: 120 }, comments: { type: "string", maxLength: 5000 }, ...conditionInputProperties }, description: "Conditions and gas are optional. startPressureBar and endPressureBar go together and the end must be lower; oxygenPercent is required with nitrox and only allowed with it; averageDepthMeters cannot exceed maxDepthMeters." },

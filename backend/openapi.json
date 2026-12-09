@@ -377,7 +377,8 @@
           "Authentication"
         ],
         "operationId": "registerUser",
-        "summary": "Create an account",
+        "summary": "Create an account and start its session",
+        "description": "Sets the same session cookies as a login, so the new account is already signed in.",
         "requestBody": {
           "required": true,
           "content": {
@@ -390,11 +391,11 @@
         },
         "responses": {
           "201": {
-            "description": "Account created",
+            "description": "Account created and signed in",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserEnvelope"
+                  "$ref": "#/components/schemas/LoginEnvelope"
                 }
               }
             }
@@ -2366,6 +2367,14 @@
               "null"
             ],
             "minimum": 1950
+          },
+          "previousDives": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 99999
           },
           "shareNameByDefault": {
             "type": "boolean"

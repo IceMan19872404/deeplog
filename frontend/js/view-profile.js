@@ -8,9 +8,9 @@ import {
   getProfilePhotoBlob,
   updateProfile,
   uploadProfilePhoto
-} from "./api.js?v=20261202-2";
+} from "./api.js?v=20261209-1";
 import { createUnsavedChanges, guardDialogClose, requestDialogClose } from "./dialogs.js?v=20261126-2";
-import { parseDecimal, syncDecimalValidity } from "./decimal.js?v=20261202-1";
+import { parseDecimal, syncDecimalValidity } from "./decimal.js?v=20261209-1";
 import { CERTIFICATION_LABELS } from "./dive-labels.js?v=20261126-2";
 import {
   clearFieldError,
@@ -21,16 +21,24 @@ import {
   setMessage,
   showApiFieldErrors,
   validateForm
-} from "./forms.js?v=20261202-1";
-import { profilePhotoMessage } from "./validation-messages.js?v=20261202-1";
+} from "./forms.js?v=20261209-1";
+import { countLabel } from "./text.js?v=20261126-2";
+import { profilePhotoMessage } from "./validation-messages.js?v=20261209-1";
 
 function profileFormErrors(form) {
   const photoMessage = profilePhotoMessage(form.elements.photo.files[0]);
   return photoMessage ? [["photo", photoMessage]] : [];
 }
 
-// `getUser()` gives the signed-in user, for the avatar's initials.
-export function createProfileView({ getUser, handleUnauthorized, confirmDiscard }) {
+// The hint under «Inmersiones antes de DeepLog» (U7): the number the first
+// dive in DeepLog takes. Anything that is not a whole count keeps the default.
+function firstDiveNumber(previousDives) {
+  return Number.isInteger(previousDives) && previousDives >= 0 ? previousDives + 1 : 1;
+}
+
+// `getUser()` gives the signed-in user, for the avatar's initials;
+// `onSaved()` refreshes what depends on the profile (the dive numbers).
+export function createProfileView({ getUser, handleUnauthorized, confirmDiscard, onSaved = () => {} }) {
   const dialog = document.querySelector("#profile-dialog");
   const form = document.querySelector("#profile-form");
   const message = document.querySelector("#profile-message");
@@ -39,9 +47,11 @@ export function createProfileView({ getUser, handleUnauthorized, confirmDiscard 
     copy: document.querySelector("#profile-summary-copy"),
     certification: document.querySelector("#profile-certification"),
     since: document.querySelector("#profile-since"),
+    previousDives: document.querySelector("#profile-previous-dives"),
     privacy: document.querySelector("#profile-privacy")
   };
   const avatars = document.querySelectorAll("#header-avatar, #profile-avatar, #profile-form-avatar");
+  const previousDivesHint = document.querySelector("#previous-dives-hint");
   const changes = createUnsavedChanges(form);
   let profile = null;
   let photoUrl = null;
@@ -79,6 +89,9 @@ export function createProfileView({ getUser, handleUnauthorized, confirmDiscard 
     summary.copy.textContent = current.bio || "Completa tu perfil para reunir trayectoria y preferencias.";
     summary.certification.textContent = CERTIFICATION_LABELS[current.certificationLevel] || "Sin indicar";
     summary.since.textContent = current.divingSince || "Sin indicar";
+    summary.previousDives.textContent = current.previousDives
+      ? countLabel(current.previousDives, "inmersión", "inmersiones")
+      : "Sin indicar";
     summary.privacy.textContent = current.shareNameByDefault
       ? "Nombre incluido por defecto"
       : "Nombre oculto por defecto";
@@ -113,12 +126,20 @@ export function createProfileView({ getUser, handleUnauthorized, confirmDiscard 
     form.elements.divingSince.value = current.divingSince || "";
     form.elements.divingSince.dataset.max = new Date().getFullYear();
     syncDecimalValidity(form.elements.divingSince);
+    form.elements.previousDives.value = current.previousDives ?? "";
+    syncDecimalValidity(form.elements.previousDives);
+    updatePreviousDivesHint();
     form.elements.shareNameByDefault.checked = Boolean(current.shareNameByDefault);
     form.elements.photo.value = "";
     setMessage(message, "");
     clearFormErrors(form);
     changes.markClean();
     dialog.showModal();
+  }
+
+  function updatePreviousDivesHint() {
+    const number = firstDiveNumber(parseDecimal(form.elements.previousDives.value).value);
+    previousDivesHint.textContent = `Tu primera inmersión en DeepLog será la nº ${number}.`;
   }
 
   function closeDialog() {
@@ -137,9 +158,12 @@ export function createProfileView({ getUser, handleUnauthorized, confirmDiscard 
         bio: fields.bio.value.trim() || null,
         certificationLevel: fields.certificationLevel.value || null,
         divingSince: parseDecimal(fields.divingSince.value).value,
+        previousDives: parseDecimal(fields.previousDives.value).value,
         shareNameByDefault: fields.shareNameByDefault.checked
       });
       let saved = response.data.profile;
+      // The dive numbers depend on the count of earlier dives.
+      if ((saved.previousDives || null) !== (profile?.previousDives || null)) onSaved();
       if (photo) {
         try {
           saved = (await uploadProfilePhoto(photo)).data.profile;
@@ -180,6 +204,7 @@ export function createProfileView({ getUser, handleUnauthorized, confirmDiscard 
   document.querySelector("#close-profile").addEventListener("click", closeDialog);
   document.querySelector("#cancel-profile").addEventListener("click", closeDialog);
   form.addEventListener("submit", handleSubmit);
+  form.elements.previousDives.addEventListener("input", updatePreviousDivesHint);
   removePhotoButton.addEventListener("click", handlePhotoDelete);
   form.elements.photo.addEventListener("change", (event) => {
     const photoMessage = profilePhotoMessage(event.target.files[0]);

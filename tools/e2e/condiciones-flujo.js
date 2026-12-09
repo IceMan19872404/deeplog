@@ -73,6 +73,7 @@ const check = (name, ok, extra = "") => { if (!ok) failed += 1; console.log(`${o
     await field("currentStrength").selectOption("light");
     await field("startPressureBar").fill("60");
     await field("endPressureBar").fill("200");
+    await page.locator("#equipment-details > summary").click(); // folded since TD-049
     await field("cylinderVolumeLiters").fill("12");
     await field("averageDepthMeters").fill("30");
     check("el oxígeno está oculto sin nitrox", await page.locator("#oxygen-percent-field").isHidden());
@@ -155,6 +156,8 @@ const check = (name, ok, extra = "") => { if (!ok) failed += 1; console.log(`${o
 
     // --- Rellenar desde las notas
     await openForm(second);
+    await page.locator("#equipment-details > summary").click();
+    await page.locator("#notes-details > summary").click();
     await field("cylinderVolumeLiters").fill("12");
     await field("comments").fill("Temperatura del aire 25 ºC, agua 19 ºC. Visibilidad de 22 m. Inicio con 200 bar y salida con 65 bar.");
     await field("comments").blur();

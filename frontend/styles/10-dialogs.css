@@ -27,7 +27,9 @@
 
 .dive-form,
 .dive-detail {
-  padding: clamp(24px, 5vw, 48px);
+  /* Also read by the sticky action bars, which reach the dialog's edges. */
+  --dialog-pad: clamp(24px, 5vw, 48px);
+  padding: var(--dialog-pad);
 }
 
 .detail-loading {
@@ -114,33 +116,16 @@
   accent-color: var(--aqua-dark);
 }
 
-.detail-export-section {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 16px 24px;
-  align-items: center;
-  margin-top: 8px;
-  padding: 22px;
-  border: 1px solid var(--c-line-23);
-  border-radius: 20px;
-  background: linear-gradient(135deg, var(--c-bg-52), var(--c-bg-53));
-}
-
-.detail-export-section h3 {
-  margin: 3px 0 5px;
-  font-size: 1.12rem;
-}
-
-.detail-export-section div > p:last-child,
 .detail-export-message {
-  margin: 0;
+  margin: 14px 0 0;
   color: var(--muted);
   font-size: 0.8rem;
   line-height: 1.45;
+  text-align: center;
 }
 
-.detail-export-message {
-  grid-column: 1 / -1;
+.detail-export-message:empty {
+  display: none;
 }
 
 .dialog-heading {
@@ -404,17 +389,18 @@
   justify-content: center;
 }
 
-/* «Condiciones y gas» (TD-046): a closed <details> keeps the form short.
-   Marker drawn with ::before next to the label (MWG «accordion»): rotated
-   for the closed state, animated only without reduced motion. */
-.conditions-section {
-  margin: 4px 0 22px;
+/* The «Más detalles» sections of the dive form (TD-046, TD-049): closed
+   <details> keep the form short. Marker drawn with ::before next to the
+   label (MWG «accordion»): rotated for the closed state, animated only
+   without reduced motion. */
+.form-section {
+  margin: 0 0 12px;
   border: 1px solid var(--c-line-23);
   border-radius: 18px;
   background: var(--c-bg-51);
 }
 
-.conditions-section > summary {
+.form-section > summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -428,11 +414,11 @@
   cursor: pointer;
 }
 
-.conditions-section > summary::-webkit-details-marker {
+.form-section > summary::-webkit-details-marker {
   display: none;
 }
 
-.conditions-section > summary::before {
+.form-section > summary::before {
   flex-shrink: 0;
   width: 0.5em;
   height: 0.5em;
@@ -442,17 +428,17 @@
   rotate: -45deg;
 }
 
-.conditions-section[open] > summary::before {
+.form-section[open] > summary::before {
   rotate: 45deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .conditions-section > summary::before {
+  .form-section > summary::before {
     transition: rotate 0.2s;
   }
 }
 
-.conditions-section > summary .optional {
+.form-section > summary .optional {
   font-weight: 600;
 }
 

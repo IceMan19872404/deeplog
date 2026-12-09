@@ -25,6 +25,7 @@ function response(profile) {
     bio: profile?.bio || null,
     certificationLevel: profile?.certification_level || null,
     divingSince: profile?.diving_since || null,
+    previousDives: profile?.previous_dives || null,
     shareNameByDefault: profile?.share_name_by_default || false,
     photoUrl: profile?.photo_storage_key ? "/api/v1/profile/photo" : null,
     updatedAt: profile?.updated_at || null

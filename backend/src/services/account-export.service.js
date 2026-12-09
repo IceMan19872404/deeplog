@@ -30,6 +30,7 @@ function mapProfile(profile) {
     bio: profile.bio,
     certificationLevel: profile.certification_level,
     divingSince: profile.diving_since,
+    previousDives: profile.previous_dives,
     shareNameByDefault: profile.share_name_by_default,
     hasPhoto: Boolean(profile.photo_storage_key),
     updatedAt: profile.updated_at

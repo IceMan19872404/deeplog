@@ -95,6 +95,8 @@
   --c-line-21: #cfddd9;
   --c-line-22: rgba(255, 255, 255, 0.9);
   --c-bg-49: rgba(247, 252, 255, 0.96);
+  /* The dialogs' colour without transparency, for bars that cover content. */
+  --dialog-bar-background: rgb(247, 252, 255);
   --c-shadow-16: rgba(9, 42, 76, 0.28);
   --c-bg-50: rgba(11, 35, 62, 0.42);
   --c-bg-51: rgba(223, 246, 255, 0.38);
@@ -225,6 +227,7 @@
   --c-line-21: rgba(92, 242, 227, 0.34);
   --c-line-22: rgba(92, 242, 227, 0.31);
   --c-bg-49: rgba(12, 26, 41, 0.916);
+  --dialog-bar-background: rgb(12, 26, 41);
   --c-shadow-16: rgba(0, 0, 0, 0.6);
   --c-bg-50: rgba(232, 243, 255, 0.14);
   --c-bg-51: rgba(12, 42, 53, 0.423);
